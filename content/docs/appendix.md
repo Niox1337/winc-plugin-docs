@@ -85,6 +85,7 @@ plugin.json
     ├── menus              [{ command, where, title?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
     ├── settings           [{ key, title, description?, type, default, options? }]
-    └── inputs             [{ key, title, description?, type, default?, required?, remember?,
-                              placeholder?, min?, max?, options?, extensions? }]
+    ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
+    │                         placeholder?, min?, max?, options?, extensions? }]
+    └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
 ```

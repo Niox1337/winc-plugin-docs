@@ -31,7 +31,9 @@ weight: 30
     "commands": [],
     "menus": [],
     "buttons": [],
-    "settings": []
+    "settings": [],
+    "inputs": [],
+    "dialogs": []
   }
 }
 ```
