@@ -22,7 +22,7 @@ weight: 100
 | `"editor"`    | 编辑区的右键菜单                                     |
 | `"selection"` | 有非空选区时编辑区的右键菜单                         |
 
-- `command` 的写法与快捷键相同，见 5.7 节。代码片段只能用于 `"editor"` 和 `"selection"`。
+- `command` 的写法与快捷键相同，见 [5.7 节](/docs/contributions/keybindings.md)。代码片段只能用于 `"editor"` 和 `"selection"`。
   片段在有选区时把选中文本作为 `TM_SELECTED_TEXT`，可用于包裹选中内容。
 - 未写 `title` 时，插件命令显示其标题，内置命令显示命令面板中的名称，代码片段显示片段名称。
 - 文件树中选中多项时，右键菜单不显示插件条目。
@@ -64,7 +64,7 @@ weight: 100
 
 ## 最小示例
 
-以下插件在 Markdown 文件和编辑区的右键菜单中加入「导出为 PDF」，命令沿用 5.8 节的示例：
+以下插件在 Markdown 文件和编辑区的右键菜单中加入「导出为 PDF」，命令沿用 [5.8 节](/docs/contributions/commands.md)的示例：
 
 ```jsonc
 {
