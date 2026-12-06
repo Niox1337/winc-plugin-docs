@@ -88,6 +88,20 @@
 
         {{- partialCached (printf "%s/%s" ($.Scratch.Get "pathName") "footer/footer-scripts.html") . -}}
 
+        <!-- Smooth Navigation JS -->
+        {{ $smoothNav := resources.Get "js/smooth-nav.js" }}
+        {{- if hugo.IsProduction }}
+            {{- $smoothNav = $smoothNav | minify | fingerprint "sha384" }}
+        {{- end }}
+        <script id="smooth-nav-script" src="{{ $smoothNav.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $smoothNav.Data.Integrity }}" crossorigin="anonymous"{{ end }} data-base-path="{{ "" | relURL }}" defer></script>
+
+        <!-- Cross-Reference Return Chip JS -->
+        {{ $returnChip := resources.Get "js/return-chip.js" }}
+        {{- if hugo.IsProduction }}
+            {{- $returnChip = $returnChip | minify | fingerprint "sha384" }}
+        {{- end }}
+        <script id="return-chip-script" src="{{ $returnChip.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $returnChip.Data.Integrity }}" crossorigin="anonymous"{{ end }} defer></script>
+
         <!-- DocSearch Config -->
         {{ if and (.Site.Params.docsearch.appID) (.Site.Params.docsearch.apiKey) -}}
             {{- partialCached (printf "%s/%s" ($.Scratch.Get "pathName") "footer/docsearch.html") . -}}

@@ -67,6 +67,11 @@
         {{- $style = $style | minify | fingerprint "sha384" }}
     {{- end -}}
     <link rel="stylesheet" href="{{ $style.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $style.Data.Integrity }}"{{ end -}} crossorigin="anonymous">
+    {{- $smoothNavCSS := resources.Get "css/smooth-nav.css" }}
+    {{- if hugo.IsProduction }}
+        {{- $smoothNavCSS = $smoothNavCSS | minify | fingerprint "sha384" }}
+    {{- end }}
+    <link rel="stylesheet" href="{{ $smoothNavCSS.RelPermalink }}" {{ if hugo.IsProduction }}integrity="{{ $smoothNavCSS.Data.Integrity }}"{{ end -}} crossorigin="anonymous">
     <!-- Katex CSS -->
     {{- if .Params.katex -}}
     {{- $options := dict "enableSourceMap" true }}
