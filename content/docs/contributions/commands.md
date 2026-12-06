@@ -74,6 +74,7 @@ weight: 80
 - 这些变量只能用于插件命令。语言服务器、格式化和修复的命令行使用各自的占位符，其中出现
   `${file:...}`、`${project:...}` 或 `${selection:...}` 时，该条目被丢弃并报告。
 - 程序名中含有变量时，条目须由 `"process"` 覆盖，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。
+- 需要用户在运行时填写的值使用 `${input:<key>}`，见 [5.13 节](/docs/contributions/inputs.md)。
 
 以下插件把当前 Markdown 文件导出为同目录下的同名 PDF 文件：
 

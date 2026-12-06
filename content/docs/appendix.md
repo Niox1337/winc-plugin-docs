@@ -56,6 +56,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | 用户 `config.json`       | `plugins.settings` | 插件标识到设置值的映射       |
 | 用户 `config.json`       | `plugins.dev`      | 开发插件目录的路径列表       |
 | `state.json`             | `approvedPlugins`  | 批准记录，由 Winc 维护       |
+| `state.json`             | `pluginInputs`     | 按项目记住的运行时输入值     |
 | 项目 `.winc/config.json` | `plugins.active`   | 按项目启用或关闭插件         |
 
 ## 14.5 清单字段一览
@@ -83,5 +84,7 @@ plugin.json
     ├── commands           [{ id, title, command, args?, cwd?, env?, in }]     启动程序
     ├── menus              [{ command, where, title?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
-    └── settings           [{ key, title, description?, type, default, options? }]
+    ├── settings           [{ key, title, description?, type, default, options? }]
+    └── inputs             [{ key, title, description?, type, default?, required?, remember?,
+                              placeholder?, min?, max?, options?, extensions? }]
 ```
