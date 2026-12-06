@@ -13,7 +13,7 @@ weight: 130
 | `title`       | 字符串     | 是   | 对话框中显示的标题                                                                       |
 | `description` | 字符串     | 否   | 显示在标题下方的说明                                                                     |
 | `type`        | 字符串     | 是   | 见下表                                                                                   |
-| `default`     | 与类型一致 | 否   | 默认值                                                                                   |
+| `default`     | 与类型一致 | 否   | 默认值，也可以引用本插件的设置，见下文                                                   |
 | `required`    | 布尔值     | 否   | 是否必须填写，默认为 `true`。只对 `text`、`file`、`folder` 和 `saveFile` 有效            |
 | `remember`    | 布尔值     | 否   | 是否允许按项目记住，默认为 `true`。为 `false` 时该字段从不保存，每次运行都询问           |
 
@@ -30,6 +30,10 @@ weight: 130
 - `text`、`file`、`folder` 和 `saveFile` 的 `default` 可以使用 [5.8 节](/docs/contributions/commands.md)的 `${file:...}`、
   `${project:root}` 以及 `${setting:<key>}`，在对话框打开时展开。`${selection:text}` 和 `${input:...}`
   不能用于默认值。变量在当时不可用时，该字段留空。
+- `number`、`boolean` 和 `choice` 的 `default` 可以写成字符串 `"${setting:<key>}"`，整个值只能是这一个
+  引用。所引用的设置须为同类型：`number` 引用 `number` 设置，`boolean` 引用 `boolean` 设置，`choice`
+  引用 `choice` 或 `string` 设置。设置的当前值不满足字段的范围或不在 `options` 中时，按没有默认值处理。
+- 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，`text` 和路径字段为空，`number` 为空。
 - `key` 无效或重复、缺少 `title`、`type` 未知、`default` 与类型或范围不符、`options` 有误、`min` 大于
   `max`、含有该类型不允许的字段的条目无效，被丢弃并报告。超出 16 项的条目同样被报告。
 
@@ -52,7 +56,8 @@ weight: 130
 从命令面板、快捷键、菜单或按钮运行命令时：
 
 1. Winc 按声明顺序收集命令引用的输入。没有引用时照常运行。
-2. 每个被引用的输入都有当前项目记住的有效值，且没有 `remember` 为 `false` 的字段时，直接以记住的值运行。
+2. 当前项目已为该插件保存过输入，且没有 `remember` 为 `false` 的字段时，不显示对话框直接运行。记住了值
+   的字段使用记住的值，其余字段使用当时的默认值。任一字段的值无效或没有可用的值时，改为显示对话框。
 3. 否则显示对话框。已记住的字段填入记住的值，其余字段填入默认值。记住的值已经无效时，例如文件已被
    删除、选项已不在 `options` 中或数值超出范围，该字段标出错误，需要重新填写。
 4. 点击「运行」时校验全部字段，勾选了「为此项目记住这些值」时保存，然后运行命令。从右键菜单运行时，
@@ -77,6 +82,10 @@ weight: 130
 不写入用户 `config.json`。未打开项目时的单个文件共用一组记住的值。最多保留 50 个项目，超出时丢弃
 最久未使用的项目。保存的值与字段类型不再相符时被忽略。
 
+保存时只记下与默认值不同的字段，与默认值相同的字段不保存，以后继续跟随默认值。默认值引用了设置时，
+这类字段跟随全局设置：修改插件设置后，下一次运行即使用新值。把字段改回默认值并保存，就取消了该项目
+对这个字段的覆盖。所有字段都与默认值相同时，Winc 仍记下该项目已确认过输入，以后运行不再询问。
+
 记住的值可以在以下位置修改或清除：
 
 - 插件设置页面的「此项目记住的值」分组，见 [6.3 节](/docs/settings.md#63-显示)。「编辑…」打开同一对话框，主按钮为「保存」，
@@ -94,10 +103,13 @@ weight: 130
   "winc": ">=0.2.441",
   "permissions": [{ "kind": "process", "command": "clang++" }],
   "contributes": {
+    "settings": [
+      { "key": "defaultJobs", "title": "Parallel jobs", "type": "number", "default": 4 }
+    ],
     "inputs": [
       { "key": "output", "title": "Output file", "type": "saveFile", "default": "build/${file:stem}" },
       { "key": "std", "title": "C++ standard", "type": "choice", "options": ["c++17", "c++20", "c++23"], "default": "c++20" },
-      { "key": "jobs", "title": "Parallel jobs", "type": "number", "default": 4, "min": 1, "max": 64 },
+      { "key": "jobs", "title": "Parallel jobs", "type": "number", "default": "${setting:defaultJobs}", "min": 1, "max": 64 },
       { "key": "message", "title": "Message", "type": "text", "remember": false }
     ],
     "commands": [
@@ -112,6 +124,9 @@ weight: 130
   }
 }
 ```
+
+Parallel jobs 默认取全局设置 `defaultJobs` 的值。某个项目把它改成别的数字并记住后，这个项目固定使用
+改过的值，其他项目仍然跟随全局设置。
 
 运行 `C++: Compile` 时显示输入对话框。下图中 Parallel jobs 超出范围，控件下方显示错误，「运行」不可用：
 
