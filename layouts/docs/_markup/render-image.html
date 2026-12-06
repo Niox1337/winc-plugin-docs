@@ -1,0 +1,42 @@
+{{- $dest := .Destination -}}
+{{- $text := .PlainText -}}
+{{- $url := urls.Parse $dest -}}
+{{- $res := "" -}}
+{{- if $url.Scheme -}}
+  {{- $res = resources.GetRemote $dest -}}
+{{- else -}}
+  {{- $res = .Page.Resources.Get $dest -}}
+  {{- if not $res -}}
+    {{- $res = resources.Get (strings.TrimPrefix "/" $dest) -}}
+  {{- end -}}
+{{- end -}}
+{{- $src := "" -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- if $res -}}
+  {{- $src = $res.RelPermalink -}}
+  {{- if ne $res.MediaType.SubType "svg" -}}
+    {{- $width = $res.Width -}}
+    {{- $height = $res.Height -}}
+  {{- end -}}
+{{- else if $url.Scheme -}}
+  {{- $src = $dest -}}
+{{- else -}}
+  {{- $src = strings.TrimPrefix "/" $dest | relURL -}}
+{{- end -}}
+{{- if .Title -}}
+<figure>
+  {{- if and $res (eq $res.MediaType.SubType "svg") -}}
+    {{ $res.Content | safeHTML }}
+  {{- else -}}
+    <img src="{{ $src | safeURL }}" alt="{{ $text }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy">
+  {{- end -}}
+  <figcaption>{{ .Title | markdownify }}</figcaption>
+</figure>
+{{- else -}}
+  {{- if and $res (eq $res.MediaType.SubType "svg") -}}
+    {{ $res.Content | safeHTML }}
+  {{- else -}}
+    <img src="{{ $src | safeURL }}" alt="{{ $text }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy">
+  {{- end -}}
+{{- end -}}
