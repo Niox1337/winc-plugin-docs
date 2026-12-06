@@ -84,8 +84,8 @@ plugin.json
     ├── commands           [{ id, title, command, args?, cwd?, env?, in }]     启动程序
     ├── menus              [{ command, where, title?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
-    ├── settings           [{ key, title, description?, type, default, options? }]
+    ├── settings           [{ key, title, description?, type, default, options?, optionLabels? }]
     ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
-    │                         placeholder?, min?, max?, options?, extensions? }]
+    │                         placeholder?, min?, max?, options?, optionLabels?, extensions? }]
     └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
 ```

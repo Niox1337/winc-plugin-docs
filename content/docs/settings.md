@@ -13,6 +13,7 @@ weight: 60
 | `type`        | 字符串     | 是              | `"string"`、`"boolean"`、`"number"` 或 `"choice"`                                                      |
 | `default`     | 与类型一致 | 是              | 默认值                                                                                                 |
 | `options`     | 字符串数组 | `choice` 时必需 | 可选值，不得重复。其他类型不得填写                                                                     |
+| `optionLabels`| 字符串数组 | 否              | `choice` 时各选项的显示文字，长度与 `options` 相同，见 [3.10 节](/docs/manifest.md#310-多语言)。其他类型不得填写         |
 
 | `type`    | 值                 | 设置页面中的控件 |
 | --------- | ------------------ | ---------------- |

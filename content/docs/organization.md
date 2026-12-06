@@ -24,6 +24,9 @@ weight: 20
 plugins/
 └── acme.zig/
     ├── plugin.json
+    ├── locales/
+    │   ├── en-US.json
+    │   └── zh-CN.json
     └── themes/
         └── night.json
 ```
@@ -34,6 +37,7 @@ plugins/
   插件标识命名的目录中。
 - 名称以 `~winc-plugin-` 开头的目录是安装过程使用的临时目录，会被忽略。插件不得使用该前缀。
 - 文件 `.winc-plugin-lock` 是安装与移除时使用的锁文件，不得删除或修改。
+- 可选的 `locales/` 目录存放界面文字的翻译，见 [3.10 节](/docs/manifest.md#310-多语言)。
 
 ## 2.3 路径规则
 

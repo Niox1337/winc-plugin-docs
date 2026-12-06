@@ -22,7 +22,7 @@ weight: 130
 | `text`     | 字符串               | 文本框                 | `placeholder`：空白时显示的提示                  |
 | `number`   | 有限数值             | 数值输入框             | `min`、`max`：可选的范围，`min` 不得大于 `max`   |
 | `boolean`  | `true` 或 `false`    | 复选框                 | 无                                               |
-| `choice`   | `options` 中的一项   | 菜单                   | `options`：必需，非空且不重复                    |
+| `choice`   | `options` 中的一项   | 菜单                   | `options`：必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言) |
 | `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写且不含点号的扩展名列表   |
 | `folder`   | 已有文件夹的路径     | 文本框和「浏览」按钮   | 无                                               |
 | `saveFile` | 将要创建或覆盖的文件 | 文本框和「浏览」按钮   | `extensions`：同上                               |
