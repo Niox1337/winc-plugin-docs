@@ -3,7 +3,7 @@ title = "Winc 插件开发文档"
 locale = "zh-CN"
 defaultContentLanguage = "zh"
 hasCJKLanguage = true
-disableKinds = ["taxonomy", "term"]
+disableKinds = ["home", "taxonomy", "term"]
 
 [module]
   [[module.imports]]
@@ -23,12 +23,6 @@ disableKinds = ["taxonomy", "term"]
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 4
-
-[[menu.primary]]
-  name = "文档"
-  url = "docs/"
-  identifier = "docs"
-  weight = 10
 
 [params]
   [params.docs]
