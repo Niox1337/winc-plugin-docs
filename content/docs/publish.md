@@ -59,8 +59,8 @@ gh repo edit acme/winc-zig --add-topic winc-plugin
 3. 在 About 中填写仓库说明。列表中显示的是 GitHub 仓库的说明，而非 `plugin.json` 中的
    `description`。说明中的控制字符会被移除，过长的说明会被截断。
 
-列表按星标数排序，最多显示前 100 个仓库。Winc 只在用户打开列表或点击「刷新」时请求 GitHub，
-新加入的仓库在 GitHub 的搜索索引更新之后出现。
+列表按星标数排序，最多显示前 100 个仓库。用户确认加载后，Winc 在每次启动后首次打开插件页面以及
+点击「社区插件」旁的刷新按钮时请求 GitHub，新加入的仓库在 GitHub 的搜索索引更新之后出现。
 
 ## 11.5 发布更新
 
