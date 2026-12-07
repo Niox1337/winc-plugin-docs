@@ -31,7 +31,7 @@ weight: 110
   完成的修改应在其他分支上进行。
 - Winc 不下载子模块和 Git LFS 文件，插件所需的文件须直接提交到仓库中。
 - 在说明文档中给出仓库的 HTTPS 克隆地址，例如 `https://github.com/acme/winc-zig.git`。用户在
-  「安装插件… → 从 Git 地址安装…」中粘贴此地址即可安装。
+  「添加插件 → 从 Git 地址安装」中粘贴此地址即可安装。
 
 ## 11.3 以压缩包发布
 
@@ -43,7 +43,7 @@ weight: 110
 git archive --format=zip --prefix=acme-zig/ -o acme-zig-1.2.0.zip HEAD
 ```
 
-- 压缩包可以附在仓库的 Release 中或放在任意下载站点。用户通过「安装插件…」选择 `.zip` 文件安装。
+- 压缩包可以附在仓库的 Release 中或放在任意下载站点。用户通过「添加插件 → 选择 ZIP 压缩包」安装。
 
 ## 11.4 加入社区插件列表
 
