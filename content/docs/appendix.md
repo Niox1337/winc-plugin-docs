@@ -60,6 +60,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | `state.json`             | `pluginInputs`     | 按项目记住的运行时输入值     |
 | `state.json`             | `pluginUpdates`    | 更新检查的时刻与结果，由 Winc 维护 |
 | 项目 `.winc/config.json` | `plugins.active`   | 按项目启用或关闭插件         |
+| 系统凭据存储             | `Winc GitHub`      | 「GitHub 令牌」，见 [9.4 节](/docs/install.md#94-社区插件列表) |
 
 ## 14.5 清单字段一览
 
