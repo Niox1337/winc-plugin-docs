@@ -19,22 +19,25 @@ weight: 130
 
 | `type`     | 值                   | 对话框中的控件         | 附加字段                                         |
 | ---------- | -------------------- | ---------------------- | ------------------------------------------------ |
-| `text`     | 字符串               | 文本框                 | `placeholder`：空白时显示的提示                  |
-| `number`   | 有限数值             | 数值输入框             | `min`、`max`：可选的范围，`min` 不得大于 `max`   |
+| `text`     | 字符串               | 文本框                 | `placeholder`：空白时显示的提示。`pattern`、`patternMessage`：见 [6.1 节](/docs/settings.md#61-声明) |
+| `number`   | 有限数值             | 数值输入框             | `min`、`max`：可选的范围，`min` 不得大于 `max`。`integer`：为 `true` 时只接受整数 |
 | `boolean`  | `true` 或 `false`    | 复选框                 | 无                                               |
 | `choice`   | `options` 中的一项   | 菜单                   | `options`：必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言) |
 | `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写且不含点号的扩展名列表   |
 | `folder`   | 已有文件夹的路径     | 文本框和「浏览」按钮   | 无                                               |
 | `saveFile` | 将要创建或覆盖的文件 | 文本框和「浏览」按钮   | `extensions`：同上                               |
+| `secret`   | 字符串               | 遮盖内容的文本框       | `placeholder`、`pattern`、`patternMessage`：同 `text` |
 
 - `text`、`file`、`folder` 和 `saveFile` 的 `default` 可以使用 [5.8 节](/docs/contributions/commands.md)的 `${file:...}`、
-  `${project:root}` 以及 `${setting:<key>}`，在对话框打开时展开。`${selection:text}` 和 `${input:...}`
+  `${project:root}`、`${host:...}` 以及 `${setting:<key>}`，在对话框打开时展开。`${selection:text}` 和 `${input:...}`
   不能用于默认值。变量在当时不可用时，该字段留空。
 - `number`、`boolean` 和 `choice` 的 `default` 可以写成字符串 `"${setting:<key>}"`，整个值只能是这一个
   引用。所引用的设置须为同类型：`number` 引用 `number` 设置，`boolean` 引用 `boolean` 设置，`choice`
   引用 `choice` 或 `string` 设置。设置的当前值不满足字段的范围或不在 `options` 中时，按没有默认值处理。
 - 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，`text` 和路径字段为空，`number` 为空。
-- `key` 无效或重复、缺少 `title`、`type` 未知、`default` 与类型或范围不符、`options` 有误、`min` 大于
+- `secret` 输入不能有 `default`，`remember` 只能省略或为 `false`。对话框每次打开时该字段为空，值从不
+  保存。`${input:<key>}` 引用机密输入时只能用于 `env` 的值，见 [6.6 节](/docs/settings.md#66-机密设置)。
+- `key` 无效或重复、缺少 `title`、`type` 未知、`default` 与类型、范围、`integer` 或 `pattern` 不符、`options` 有误、`min` 大于
   `max`、含有该类型不允许的字段的条目无效，被丢弃并报告。超出 16 项的条目同样被报告。
 
 ## 引用

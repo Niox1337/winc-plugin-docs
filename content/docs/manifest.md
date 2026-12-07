@@ -12,6 +12,7 @@ weight: 30
 
 ```jsonc
 {
+  "$schema": "https://niox1337.github.io/winc-plugin-docs/schema/plugin.schema.json",
   "id": "acme.zig",
   "name": "Zig tools",
   "version": "1.2.0",
@@ -40,6 +41,7 @@ weight: 30
 
 | 字段          | 类型   | 必需 | 说明                  |
 | ------------- | ------ | ---- | --------------------- |
+| `$schema`     | 字符串 | 否   | 结构说明地址，见 [3.11 节](/docs/manifest.md#311-结构说明与编辑器支持) |
 | `id`          | 字符串 | 是   | 插件标识              |
 | `name`        | 字符串 | 是   | 显示名称              |
 | `version`     | 字符串 | 是   | 插件版本              |
@@ -110,7 +112,9 @@ weight: 30
   见 [4.2 节](/docs/permissions.md#42-覆盖规则)。
 - 适用系统互不重叠的条目不冲突，见 [8.2 节](/docs/priority.md#82-插件之间的冲突)。因此同一语言或同一命令标识可以按系统分别提供。
 - 菜单项和按钮没有 `platforms` 字段，按所引用的命令判定。命令在当前系统上不适用时，菜单项和按钮
-  不显示，也不作为问题报告。
+  不显示，也不作为问题报告。需要单独按系统显示时，在 `when` 中写 `platforms`，见 [5.10 节](/docs/contributions/menus.md)。
+- 命令需要在同一条目中按系统使用不同的值时，可以引用 `${host:os}` 和 `${host:arch}`，见
+  [5.8 节](/docs/contributions/commands.md)。
 - 顶层 `platforms` 不含本机系统时，插件页面中注明「仅支持 …」。插件仍可开启，以便用于远程项目。
 
 示例：Windows 上的 `typescript-language-server` 由 npm 安装为 `.cmd` 文件，须单独提供一项：
@@ -198,7 +202,7 @@ weight: 30
 | 清单顶层             | `name`、`description`                                       |
 | `settings`           | `title`、`description`、`optionLabels`                      |
 | `inputs`             | `title`、`description`、`placeholder`、`optionLabels`       |
-| `commands`           | `title`                                                     |
+| `commands`           | `title`、`confirm`                                          |
 | `menus`、`buttons`   | `title`                                                     |
 | `dialogs`            | `title`、`description`，按钮行的 `title`、`description`、`label`，底部按钮的 `title` |
 
@@ -277,3 +281,32 @@ weight: 30
 
 界面语言为中文时，设置项显示为「构建配置」，菜单中为「调试」和「发布」，命令代入的仍是 `debug` 或
 `release`。
+
+## 3.11 结构说明与编辑器支持
+
+清单的结构以 JSON Schema（draft 2020-12）描述，地址为：
+
+```text
+https://niox1337.github.io/winc-plugin-docs/schema/plugin.schema.json
+```
+
+在清单顶层写入 `"$schema"` 指向该地址后，支持 JSON Schema 的编辑器可以校验清单并补全字段。Winc
+读取清单时忽略 `$schema`。
+
+Winc 自身也为清单提供检查与补全。名为 `plugin.json` 且满足以下任一条件的文档按插件清单处理：
+
+- 位于已安装插件的目录中。
+- 位于已登记的开发插件目录中，见[第 10 节](/docs/develop.md)。
+- 顶层 `$schema` 的值以 `plugin.schema.json` 结尾。
+
+文档打开、改名或另存时判断一次，其他文档不受影响。按插件清单处理的文档具有以下行为：
+
+- **实时检查。** 停止编辑约 0.3 秒后，Winc 以加载插件时相同的规则检查编辑中的内容，把问题显示为
+  编辑器中的诊断，来源为「Winc」。能定位到键或值时标在相应位置，否则标在第 1 行。清单级错误与
+  条目级的无效条目为错误，其余为警告。这些诊断与语言服务器的诊断分开保存，互不覆盖。
+- **补全。** 在对象中补全当前位置可用的字段名，并显示字段说明。插入的形式为 `"字段名": `，光标停在
+  值的位置。光标位于有固定取值的字符串中时，补全可用的取值。同时运行 JSON 语言服务器时，两者的
+  候选合并显示，同名候选只保留一项。
+
+检查只针对清单本身。主题文件、语言文件等其他文件中的问题仍在插件页面中显示，见
+[12.1 节](/docs/diagnostics.md#121-插件页面中的提示)。

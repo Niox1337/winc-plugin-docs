@@ -10,6 +10,7 @@ weight: 20
 | `language`   | 字符串     | 是   | 内置语言或插件定义的语言的标识 |
 | `extensions` | 字符串数组 | 否   | 扩展名，不含点号               |
 | `fileNames`  | 字符串数组 | 否   | 完整文件名                     |
+| `editor`     | 对象       | 否   | 该语言的编辑器默认值，见 [5.3 节](/docs/contributions/language-definitions.md)「编辑器默认值」 |
 
 - 扩展名不含 `.` 和 `/`，比较时不区分大小写。不支持多段扩展名。
 - 文件名不含 `/`，比较时区分大小写。

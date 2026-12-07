@@ -55,14 +55,17 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | 用户 `config.json`       | `plugins.active`   | 插件标识到启用状态的映射     |
 | 用户 `config.json`       | `plugins.settings` | 插件标识到设置值的映射       |
 | 用户 `config.json`       | `plugins.dev`      | 开发插件目录的路径列表       |
+| 用户 `config.json`       | `plugins.checkUpdates` | 是否检查从 Git 安装的插件的更新，默认为 `true` |
 | `state.json`             | `approvedPlugins`  | 批准记录，由 Winc 维护       |
 | `state.json`             | `pluginInputs`     | 按项目记住的运行时输入值     |
+| `state.json`             | `pluginUpdates`    | 更新检查的时刻与结果，由 Winc 维护 |
 | 项目 `.winc/config.json` | `plugins.active`   | 按项目启用或关闭插件         |
 
 ## 14.5 清单字段一览
 
 ```text
 plugin.json
+├── $schema            字符串    可选   结构说明地址，读取时忽略
 ├── id                 字符串    必需   小写字母、数字、. - _
 ├── name               字符串    必需
 ├── version            字符串    必需   语义化版本
@@ -71,21 +74,29 @@ plugin.json
 ├── permissions        数组      可选   "process" 或 { kind, command }
 └── contributes        对象      可选
     ├── themes             [路径]
-    ├── languages          [{ language, extensions?, fileNames? }]
+    ├── languages          [{ language, extensions?, fileNames?, editor? }]
     │                      [{ id, name, extensions?, fileNames?, lineComments?, blockComments?,
     │                         nestedComments?, indentUnit?, indentAfter?, singleQuotes?,
-    │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar? }]
+    │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar?, editor? }]
+    │                      editor: { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
     ├── grammarFragments   [路径]
     ├── languageServers    [{ language, command }]                             启动程序
     ├── formatters         [{ language, command }]                             启动程序
     ├── fixers             [{ language, command }]                             启动程序
     ├── snippets           [{ language, path }]
     ├── keybindings        [{ key, command | snippet, language? }]
-    ├── commands           [{ id, title, command, args?, cwd?, env?, in }]     启动程序
+    ├── commands           [{ id, title, command, args?, cwd?, env?, in, stdin?, output?,  启动程序
+    │                         save?, problemPattern?, runOnSave?, when?, confirm? }]
     ├── menus              [{ command, where, title?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
-    ├── settings           [{ key, title, description?, type, default, options?, optionLabels? }]
+    ├── settings           [{ key, title, description?, type, default?, options?, optionLabels?,
+    │                         placeholder?, multiline?, extensions?, min?, max?, integer?,
+    │                         pattern?, patternMessage? }]
     ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
-    │                         placeholder?, min?, max?, options?, optionLabels?, extensions? }]
+    │                         placeholder?, min?, max?, integer?, pattern?, patternMessage?,
+    │                         options?, optionLabels?, extensions? }]
     └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
+                           fields: [key | { key, when? } | { title, label, command, when? }]
+when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }
+      values 只用于对话框行
 ```
