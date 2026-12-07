@@ -72,7 +72,8 @@ plugin.json
 ├── version            字符串    必需   语义化版本
 ├── winc               字符串    必需   比较式，以逗号分隔
 ├── description        字符串    可选
-├── permissions        数组      可选   "process" 或 { kind, command }
+├── permissions        数组      可选   "process" 或 { kind, command, args? }
+├── problemPatterns    对象      可选   名称到问题模式的映射
 └── contributes        对象      可选
     ├── themes             [路径]
     ├── languages          [{ language, extensions?, fileNames?, editor? }]
@@ -81,14 +82,16 @@ plugin.json
     │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar?, editor? }]
     │                      editor: { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
     ├── grammarFragments   [路径]
-    ├── languageServers    [{ language, command }]                             启动程序
-    ├── formatters         [{ language, command }]                             启动程序
-    ├── fixers             [{ language, command }]                             启动程序
+    ├── languageServers    [{ language, command, localBin? }]                  启动程序
+    ├── formatters         [{ language, command, formatOnSave?, localBin? }]   启动程序
+    ├── fixers             [{ language, command, localBin? }]                  启动程序
     ├── snippets           [{ language, path }]
     ├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
-    ├── commands           [{ id, title, command, args?, cwd?, env?, in, stdin?, output?,  启动程序
-    │                         save?, problemPattern?, runOnSave?, when?, confirm? }]
-    ├── menus              [{ command, where, title?, when? }]
+    ├── commands           [{ id, title, command, shell?, args?, cwd?, env?, in,       启动程序
+    │                         stdin?, output?, save?, problemPattern?, runOnSave?,
+    │                         when?, confirm? }]
+    │                      command、args、cwd、env 可写成 { macos?, linux?, windows?, default? }
+    ├── menus              [{ command, where, title?, icon?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
     ├── settings           [{ key, title, description?, type, default?, options?, optionLabels?,
     │                         placeholder?, multiline?, extensions?, min?, max?, integer?,

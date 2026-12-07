@@ -20,6 +20,7 @@ weight: 30
   "description": "Zig 语言支持",
   "permissions": [{ "kind": "process", "command": "zig" }],
   "platforms": ["macos", "linux", "windows"],
+  "problemPatterns": {},
   "contributes": {
     "themes": [],
     "languages": [],
@@ -49,6 +50,7 @@ weight: 30
 | `description` | 字符串 | 否   | 插件说明              |
 | `permissions` | 数组   | 否   | 权限列表，见[第 4 节](/docs/permissions.md)   |
 | `platforms`   | 数组   | 否   | 支持的系统，见 [3.7 节](/docs/manifest.md#37-platforms) |
+| `problemPatterns` | 对象 | 否 | 命名的问题模式，供命令按名称引用，见 [5.8 节](/docs/contributions/commands.md#命名的模式) |
 | `contributes` | 对象   | 否   | 各项用法，见[第 5 节](/docs/contributions/_index.md)   |
 
 ## 3.3 `id`
@@ -113,8 +115,8 @@ weight: 30
 - 适用系统互不重叠的条目不冲突，见 [8.2 节](/docs/priority.md#82-插件之间的冲突)。因此同一语言或同一命令标识可以按系统分别提供。
 - 菜单项和按钮没有 `platforms` 字段，按所引用的命令判定。命令在当前系统上不适用时，菜单项和按钮
   不显示，也不作为问题报告。需要单独按系统显示时，在 `when` 中写 `platforms`，见 [5.10 节](/docs/contributions/menus.md)。
-- 命令需要在同一条目中按系统使用不同的值时，可以引用 `${host:os}` 和 `${host:arch}`，见
-  [5.8 节](/docs/contributions/commands.md)。
+- 命令需要在同一条目中按系统使用不同的值时，可以把 `command`、`args`、`cwd` 和 `env` 写成按系统取值的
+  对象，见 [5.8 节](/docs/contributions/commands.md#按系统取值)，也可以引用 `${host:os}` 和 `${host:arch}`。
 - 顶层 `platforms` 不含本机系统时，插件页面中注明「仅支持 …」。插件仍可开启，以便用于远程项目。
 
 示例：Windows 上的 `typescript-language-server` 由 npm 安装为 `.cmd` 文件，须单独提供一项：
@@ -321,8 +323,8 @@ Winc 自身也为清单提供检查与补全。名为 `plugin.json` 且满足以
   一层的开头。JSONC 语法错误标在解析停下的位置。清单级错误与条目级的无效条目为错误，其余为警告。
   这些诊断与语言服务器的诊断分开保存，互不覆盖。
 - **命令目标。** 实时检查还核对菜单、按钮、快捷键与对话框按钮的 `command`：以本插件标识加 `.` 开头的
-  须是本插件中的命令，`dialog:` 引用本插件时须是本插件中的对话框，不带 `.` 的须是内置命令，否则报告为
-  错误。指向其他插件的命令和代码片段不检查。
+  须是本插件中的命令，`dialog:` 引用本插件时须是本插件中的对话框，不带 `.` 的须是本插件的命令或内置
+  命令，否则报告为错误。指向其他插件的命令和代码片段不检查。
 - **补全。** 在对象中补全当前位置可用的字段名，并显示字段说明。插入的形式为 `"字段名": `，光标停在
   值的位置。光标位于有固定取值的字符串中时，补全可用的取值。同时运行 JSON 语言服务器时，两者的
   候选合并显示，同名候选只保留一项。

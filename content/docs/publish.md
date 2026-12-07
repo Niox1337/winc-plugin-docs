@@ -86,6 +86,7 @@ gh repo edit acme/winc-zig --add-topic winc-plugin
 `winc` 可执行文件提供 `plugin` 子命令，不打开窗口，输出使用系统语言：
 
 ```text
+winc plugin new <插件标识> [-o 目录]
 winc plugin check [目录]
 winc plugin pack [目录] [-o 文件.zip]
 winc plugin import-vscode <扩展目录> [-o 输出目录]
@@ -94,6 +95,15 @@ winc plugin import-vscode <扩展目录> [-o 输出目录]
 未给出目录时使用当前目录。当前目录中有名为 `plugin` 的文件或目录、且其后不是已知命令时，
 `winc plugin` 仍按打开该文件或目录处理。Windows 上从命令提示符或 PowerShell 运行时，输出写到
 该控制台。
+
+### `new`
+
+生成与「新建插件」相同的插件目录，见 [10.4 节](/docs/develop.md#104-新建插件)。未给出 `-o` 时写到当前目录中以插件标识命名的
+目录。插件名称按标识最后一个 `.` 之后的部分拟定，按 `-` 和 `_` 分词并将各词首字母大写，例如
+`acme.zig-tools` 得到 `Zig Tools`，可在语言文件中修改。生成后对该目录执行 `check` 并输出结果。
+
+标识无效时不生成，输出用法。目录已存在且不为空时不写入任何文件，退出码为 2。`new` 不登记开发插件，
+在 Winc 中选择「设置 → 插件 → 加载开发插件」加载它，见 [10.1 节](/docs/develop.md#101-登记)。
 
 ### `check`
 

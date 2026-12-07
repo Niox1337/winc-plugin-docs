@@ -10,10 +10,10 @@ weight: 110
 
 | 字段      | 类型   | 必需 | 说明                                                   |
 | --------- | ------ | ---- | ------------------------------------------------------ |
-| `command` | 字符串 | 是   | 写法与菜单相同，代码片段插入当前编辑器，对话框引用打开对话框 |
+| `command` | 字符串 | 是   | 命令目标，写法见 [5.7 节](/docs/contributions/keybindings.md#命令目标)。代码片段插入当前编辑器，对话框引用打开对话框 |
 | `where`   | 字符串 | 是   | `"toolbar"`（插件栏）、`"tabBar"`（标签栏右端）或 `"statusBar"`（状态栏） |
 | `title`   | 字符串 | 是   | 悬停提示。没有图标时作为按钮上的文字                   |
-| `icon`    | 字符串 | 否   | 图标文件的相对路径，扩展名须为 `.svg`，不区分大小写    |
+| `icon`    | 字符串 | 否   | 内置图标 `winc:<名称>`，或图标文件的相对路径，扩展名须为 `.svg`，不区分大小写 |
 | `when`    | 对象   | 否   | 显示条件，字段与菜单相同，以当前文档和当前项目为对象   |
 
 ## 行为
@@ -21,8 +21,9 @@ weight: 110
 - 按钮作用于当前文档，`${file:...}` 等变量与命令面板中相同。
 - 插件栏位于标签栏与编辑区之间，按钮靠右排列。当前文档没有可显示的插件栏按钮时，插件栏不出现，
   不占用编辑区的高度。
-- `when` 不满足或命令不可用时，按钮不显示。按钮集合在切换文档、语言变化、项目变化或插件变化时
-  重新计算，绘制时只读取缓存。
+- `when` 不满足或命令不可用时，按钮不显示。插件命令自己写的 `when` 因此同样作用于按钮，按钮的
+  `when` 只需写出比命令更窄的条件。按钮集合在切换文档、语言变化、项目变化或插件变化时重新计算，
+  绘制时只读取缓存。
 - 每个插件在同一栏上最多提供 4 个按钮，多出的按钮被忽略，并在该插件的页面中报告「每个插件在同一栏上
   最多提供 4 个按钮，已忽略 …。」。
 - 每一栏同时最多显示 4 个插件按钮：按插件标识和清单中的顺序，取前 4 个 `when` 对当前文档成立的按钮。
@@ -31,6 +32,27 @@ weight: 110
 - 按钮的悬停、按下和提示与同一栏的内置按钮相同。
 
 ## 图标
+
+`icon` 以 `winc:` 开头时使用 Winc 的内置图标，不必在插件中附带图标文件。内置图标与 Winc 自己的按钮出自同一套
+图标，粗细和风格一致，随主题变化：
+
+| 用途       | 名称 |
+| ---------- | ---- |
+| 运行与调试 | `winc:run`（三角形）、`winc:launch`（方框中的三角形）、`winc:stop`、`winc:pause`、`winc:restart`（逆时针箭头）、`winc:refresh`、`winc:sync`、`winc:debug`（虫子） |
+| 构建与测试 | `winc:test`（圆圈中的勾）、`winc:check`（勾）、`winc:task`（方框中的勾）、`winc:build`（扳手）、`winc:settings`、`winc:configure`（齿轮）、`winc:package`（盒子）、`winc:deploy`（火箭） |
+| 终端与脚本 | `winc:terminal`、`winc:script`（命令提示符） |
+| 传送       | `winc:export`（外部链接）、`winc:upload`、`winc:download`、`winc:send`、`winc:share` |
+| 编辑       | `winc:format`、`winc:lint`（带勾的盾牌）、`winc:diff`、`winc:search`、`winc:filter`、`winc:clean`（橡皮擦）、`winc:delete`（垃圾桶）、`winc:copy`、`winc:save`、`winc:list`、`winc:generate`（星光）、`winc:print` |
+| 状态       | `winc:history`、`winc:clock`、`winc:info`、`winc:warning`、`winc:error`、`winc:help` |
+| 文件       | `winc:code`、`winc:file`、`winc:file-code`、`winc:document`、`winc:folder`、`winc:open`（打开的目录）、`winc:preview`（眼睛）、`winc:markdown`、`winc:archive` |
+| 服务       | `winc:server`、`winc:cloud`、`winc:globe`（地球）、`winc:database`、`winc:container`、`winc:cpu`、`winc:layers` |
+| 版本控制   | `winc:git-branch`、`winc:git-commit`、`winc:tag`、`winc:link` |
+| 安全       | `winc:key`、`winc:lock` |
+
+- 名称不在上表中时条目被丢弃并报告，报告中列出全部内置图标。
+- 菜单项也可以使用这些图标，见 [5.10 节](/docs/contributions/menus.md)。
+
+`icon` 为文件路径时：
 
 - 图标与清单一同在后台读取，路径规则见 [2.3 节](/docs/organization.md#23-路径规则)，不能经过符号链接，大小上限为 16 KiB。
 - 图标按 16 像素的边长和屏幕缩放栅格化，每种尺寸只栅格化一次。
@@ -86,15 +108,15 @@ weight: 110
     ],
     "buttons": [
       {
-        "command": "acme.python-run.run",
+        "command": "run",
         "where": "toolbar",
         "title": "Run Python File",
-        "icon": "icons/run.svg",
+        "icon": "winc:run",
         "when": { "languages": ["python"] }
       }
     ],
     "menus": [
-      { "command": "acme.python-run.run", "where": ["file"], "when": { "extensions": ["py"] } }
+      { "command": "run", "where": ["file"], "when": { "extensions": ["py"] } }
     ]
   }
 }
@@ -128,14 +150,14 @@ weight: 110
     ],
     "buttons": [
       {
-        "command": "acme.maven.package",
+        "command": "package",
         "where": "statusBar",
         "title": "Maven: Package",
         "when": { "projectFiles": ["pom.xml"] }
       }
     ],
     "menus": [
-      { "command": "acme.maven.test", "where": ["file"], "title": "Maven: Test", "when": { "fileNames": ["pom.xml"] } }
+      { "command": "test", "where": ["file"], "title": "Maven: Test", "when": { "fileNames": ["pom.xml"] } }
     ]
   }
 }

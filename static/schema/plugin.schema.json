@@ -41,6 +41,12 @@
       "description": "Systems the plugin runs on. Entries inherit this list and may only narrow it.",
       "$ref": "#/$defs/platforms"
     },
+    "problemPatterns": {
+      "description": "Named problem patterns that commands refer to by name in problemPattern.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9._-]*$" },
+      "additionalProperties": { "$ref": "#/$defs/problemPatternList" }
+    },
     "contributes": {
       "description": "What the plugin adds to Winc.",
       "$ref": "#/$defs/contributes"
@@ -114,7 +120,7 @@
           "const": "process"
         },
         {
-          "description": "Start only the named program.",
+          "description": "Start only the named program. With args, or with a file in the plugin folder, it covers only commands with \"shell\": false that start this program with these leading arguments.",
           "type": "object",
           "required": ["kind", "command"],
           "additionalProperties": false,
@@ -124,9 +130,13 @@
               "const": "process"
             },
             "command": {
-              "description": "Program name without a path, such as zig.",
+              "description": "Program name without a path, such as zig, or a file in the plugin folder, such as ${plugin:dir}/scripts/build.sh.",
               "type": "string",
-              "pattern": "^[^\\s/\\\\]+$"
+              "pattern": "^(?:[^\\s/\\\\$]+|\\$\\{plugin:dir\\}/[^\\\\]+)$"
+            },
+            "args": {
+              "description": "Arguments the command must start with, compared word by word. They may use ${plugin:dir}.",
+              "$ref": "#/$defs/stringList"
             }
           }
         }
@@ -170,7 +180,7 @@
         "formatters": {
           "description": "Formatter commands that read the document on standard input.",
           "type": "array",
-          "items": { "$ref": "#/$defs/tool" }
+          "items": { "$ref": "#/$defs/formatter" }
         },
         "fixers": {
           "description": "Fixer commands that read the document on standard input.",
@@ -372,6 +382,49 @@
         "platforms": {
           "description": "Systems the tool runs on.",
           "$ref": "#/$defs/platforms"
+        },
+        "localBin": {
+          "description": "Project folders searched for the program before PATH, such as node_modules/.bin or .venv/bin, relative to the file's folder, or the server root for language servers, and each folder above it. On Windows .exe, .cmd and .bat are tried, and a folder ending in bin is also tried as Scripts.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "pattern": "(^/|\\\\|(^|/)\\.\\.?(/|$)|\\$\\{)" }
+          }
+        }
+      }
+    },
+    "formatter": {
+      "type": "object",
+      "required": ["language", "command"],
+      "properties": {
+        "language": {
+          "description": "Identifier of the language the formatter serves.",
+          "$ref": "#/$defs/identifier"
+        },
+        "command": {
+          "description": "Command line. It may contain ${setting:key}.",
+          "type": "string",
+          "minLength": 1
+        },
+        "platforms": {
+          "description": "Systems the formatter runs on.",
+          "$ref": "#/$defs/platforms"
+        },
+        "localBin": {
+          "description": "Project folders searched for the program before PATH, such as node_modules/.bin or .venv/bin, relative to the file's folder, or the server root for language servers, and each folder above it. On Windows .exe, .cmd and .bat are tried, and a folder ending in bin is also tried as Scripts.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": { "pattern": "(^/|\\\\|(^|/)\\.\\.?(/|$)|\\$\\{)" }
+          }
+        },
+        "formatOnSave": {
+          "description": "Whether documents of the language are formatted when saved, the same as editor.formatOnSave of the language.",
+          "type": "boolean"
         }
       }
     },
@@ -438,22 +491,36 @@
           "$ref": "#/$defs/localized"
         },
         "command": {
-          "description": "Program and arguments. It may contain variables such as ${file:path}.",
-          "type": "string",
-          "minLength": 1
+          "description": "Program and arguments. It may contain variables such as ${file:path}. With \"shell\": false it is a single program. An object gives a value per system.",
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "$ref": "#/$defs/platformCommand" }
+          ]
         },
         "args": {
-          "description": "Extra arguments passed without shell processing.",
-          "$ref": "#/$defs/stringList"
+          "description": "Extra arguments passed without shell processing. An object gives a list per system.",
+          "anyOf": [
+            { "$ref": "#/$defs/stringList" },
+            { "$ref": "#/$defs/platformArgs" }
+          ]
         },
         "cwd": {
-          "description": "Working folder, relative to the project root, ${file:dir} or ${project:root}. null uses the default.",
-          "type": ["string", "null"]
+          "description": "Working folder, relative to the project root, ${file:dir} or ${project:root}. null uses the default. An object gives a value per system.",
+          "anyOf": [
+            { "type": ["string", "null"] },
+            { "$ref": "#/$defs/platformCwd" }
+          ]
         },
         "env": {
-          "description": "Environment variables for the program.",
-          "type": "object",
-          "additionalProperties": { "type": "string" }
+          "description": "Environment variables for the program. An object of objects keyed by system gives variables per system.",
+          "anyOf": [
+            { "type": "object", "additionalProperties": { "type": "string" } },
+            { "$ref": "#/$defs/platformEnv" }
+          ]
+        },
+        "shell": {
+          "description": "false runs command as one program with args, without a shell. Defaults to true.",
+          "type": "boolean"
         },
         "in": {
           "description": "Where the command runs.",
@@ -472,15 +539,8 @@
           "enum": ["none", "file", "all"]
         },
         "problemPattern": {
-          "description": "Pattern, or up to 4 patterns, that find problems in the output.",
-          "anyOf": [
-            { "$ref": "#/$defs/problemPattern" },
-            {
-              "type": "array",
-              "maxItems": 4,
-              "items": { "$ref": "#/$defs/problemPattern" }
-            }
-          ]
+          "description": "Pattern, pattern name, or up to 4 of them, that find problems in the output.",
+          "$ref": "#/$defs/problemPatternList"
         },
         "runOnSave": {
           "description": "Run the command after a document is saved: true, false, or a condition.",
@@ -506,6 +566,74 @@
           ]
         }
       }
+    },
+    "platformCommand": {
+      "description": "Command per system. A system without its own key uses default.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "macos": { "type": "string", "minLength": 1 },
+        "linux": { "type": "string", "minLength": 1 },
+        "windows": { "type": "string", "minLength": 1 },
+        "default": { "type": "string", "minLength": 1 }
+      }
+    },
+    "platformArgs": {
+      "description": "Arguments per system. A system without its own key uses default.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "macos": { "$ref": "#/$defs/stringList" },
+        "linux": { "$ref": "#/$defs/stringList" },
+        "windows": { "$ref": "#/$defs/stringList" },
+        "default": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "platformCwd": {
+      "description": "Working folder per system. A system without its own key uses default.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "macos": { "type": ["string", "null"] },
+        "linux": { "type": ["string", "null"] },
+        "windows": { "type": ["string", "null"] },
+        "default": { "type": ["string", "null"] }
+      }
+    },
+    "platformEnv": {
+      "description": "Environment variables per system. The value of a system replaces default entirely. A system without its own key uses default.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "macos": { "type": "object", "additionalProperties": { "type": "string" } },
+        "linux": { "type": "object", "additionalProperties": { "type": "string" } },
+        "windows": { "type": "object", "additionalProperties": { "type": "string" } },
+        "default": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "problemPatternList": {
+      "anyOf": [
+        { "$ref": "#/$defs/problemPatternItem" },
+        {
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/problemPatternItem" }
+        }
+      ]
+    },
+    "problemPatternItem": {
+      "anyOf": [
+        { "$ref": "#/$defs/problemPattern" },
+        {
+          "description": "Name of a pattern in problemPatterns, or a built-in pattern: winc:gcc (gcc, clang and tools with file:line:column: severity: message), winc:rustc (rustc and cargo), winc:tsc (TypeScript), winc:go (go build, vet and test), winc:python (tracebacks, mypy, ruff and flake8).",
+          "type": "string",
+          "examples": ["winc:gcc", "winc:rustc", "winc:tsc", "winc:go", "winc:python"]
+        }
+      ]
     },
     "commandOutput": {
       "anyOf": [
@@ -702,6 +830,10 @@
           "description": "Entry text. The command title is used when omitted.",
           "$ref": "#/$defs/localized"
         },
+        "icon": {
+          "description": "Built-in icon shown before the entry text.",
+          "$ref": "#/$defs/builtinIcon"
+        },
         "when": {
           "description": "Condition under which the entry is shown.",
           "$ref": "#/$defs/when"
@@ -726,15 +858,33 @@
           "$ref": "#/$defs/localized"
         },
         "icon": {
-          "description": "SVG icon relative to the plugin folder.",
-          "type": "string",
-          "pattern": "\\.[sS][vV][gG]$"
+          "description": "SVG icon relative to the plugin folder, or a built-in icon such as winc:run.",
+          "anyOf": [
+            { "type": "string", "pattern": "\\.[sS][vV][gG]$" },
+            { "$ref": "#/$defs/builtinIcon" }
+          ]
         },
         "when": {
           "description": "Condition under which the button is shown.",
           "$ref": "#/$defs/when"
         }
       }
+    },
+    "builtinIcon": {
+      "description": "Winc built-in icon.",
+      "enum": [
+        "winc:run", "winc:launch", "winc:stop", "winc:pause", "winc:restart", "winc:refresh",
+        "winc:sync", "winc:debug", "winc:test", "winc:check", "winc:task", "winc:build",
+        "winc:settings", "winc:configure", "winc:package", "winc:deploy", "winc:terminal",
+        "winc:script", "winc:export", "winc:upload", "winc:download", "winc:format", "winc:lint",
+        "winc:diff", "winc:search", "winc:filter", "winc:clean", "winc:delete", "winc:history",
+        "winc:clock", "winc:info", "winc:warning", "winc:error", "winc:help", "winc:code",
+        "winc:file", "winc:file-code", "winc:document", "winc:folder", "winc:open", "winc:preview",
+        "winc:markdown", "winc:server", "winc:cloud", "winc:globe", "winc:database",
+        "winc:git-branch", "winc:git-commit", "winc:tag", "winc:link", "winc:copy", "winc:save",
+        "winc:key", "winc:lock", "winc:list", "winc:layers", "winc:cpu", "winc:archive",
+        "winc:container", "winc:send", "winc:share", "winc:generate", "winc:print"
+      ]
     },
     "setting": {
       "type": "object",

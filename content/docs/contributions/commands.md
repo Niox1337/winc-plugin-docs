@@ -9,21 +9,24 @@ weight: 80
 | ----------- | --------------- | ---- | ---------------------------------------- |
 | `id`        | 字符串          | 是   | 插件内的命令标识，只含小写字母、数字、`-` 和 `_` |
 | `title`     | 字符串          | 是   | 命令面板中显示的标题                     |
-| `command`   | 字符串          | 是   | 交由 shell 执行的命令行                  |
-| `args`      | 字符串数组      | 否   | 追加在命令行之后的参数，每项原样传给程序 |
-| `cwd`       | 字符串或 `null` | 否   | 工作目录，相对于项目目录                 |
+| `command`   | 字符串或对象    | 是   | 交由 shell 执行的命令行。`shell` 为 `false` 时为要启动的程序 |
+| `shell`     | 布尔值          | 否   | 为 `false` 时不经 shell 直接启动程序，默认为 `true`，见下文「直接启动」 |
+| `args`      | 字符串数组或对象 | 否  | 追加在命令行之后的参数，每项原样传给程序 |
+| `cwd`       | 字符串、`null` 或对象 | 否 | 工作目录，相对于项目目录             |
 | `env`       | 对象            | 否   | 额外的环境变量，键和值均为字符串         |
 | `in`        | 字符串          | 是   | 运行方式，`"terminal"` 或 `"background"` |
 | `platforms` | 字符串数组      | 否   | 适用的系统，见 [3.7 节](/docs/manifest.md#37-platforms)                    |
 | `stdin`     | 字符串          | 否   | 写入标准输入的文本，见下文「标准输入与输出」，默认值以外只用于后台运行 |
 | `output`    | 字符串或对象    | 否   | 标准输出的去向，见下文「标准输入与输出」，默认值以外只用于后台运行 |
 | `save`      | 字符串          | 否   | 运行前保存的范围，见下文「运行前保存」     |
-| `problemPattern` | 对象或数组 | 否   | 从输出中识别问题位置，见下文「问题位置」   |
+| `problemPattern` | 字符串、对象或数组 | 否 | 从输出中识别问题位置，见下文「问题位置」 |
 | `runOnSave` | 布尔值或对象    | 否   | 保存文档后自动运行，见下文「保存时运行」   |
 | `confirm`   | 字符串          | 否   | 运行前请用户确认的文字，见下文「运行前确认」 |
 | `when`      | 对象            | 否   | 命令可用的条件，字段与菜单的 `when` 相同，见 [5.10 节](/docs/contributions/menus.md) |
 
-除 `id`、`title`、`in`、`platforms`、`confirm` 和 `when` 外，各字段与运行配置文件 `.winc/run.json` 相同。条目中的未知字段被忽略并作为问题报告，条目照常加载。
+除 `id`、`title`、`in`、`shell`、`platforms`、`confirm` 和 `when` 外，各字段与运行配置文件 `.winc/run.json` 相同。
+`command`、`args`、`cwd` 和 `env` 写成对象时按系统分别取值，见下文「按系统取值」。按系统取值和问题模式的名称
+只用于插件。条目中的未知字段被忽略并作为问题报告，条目照常加载。
 
 ## 标识与显示
 
@@ -63,12 +66,68 @@ weight: 80
 
 ## 执行方式
 
-- `command` 交由 shell 执行，使用的 shell 取决于运行方式，见下文「运行方式」。
+- `command` 交由 shell 执行，使用的 shell 取决于运行方式，见下文「运行方式」。`"shell": false` 的命令见下文
+  「直接启动」。
 - `args` 中的每一项按所用 shell 的规则加引号后追加到命令行末尾，参数内容原样传给程序。
   需要 shell 展开的内容应写在 `command` 中。
 - 基准目录为当前项目目录。未打开项目时为当前文件所在目录，再无当前文件时为用户主目录。
   `cwd` 相对于基准目录，须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。`cwd` 为 `"."` 或 `null` 时使用基准目录本身。
 - `env` 中的变量追加在 Winc 的环境变量之上。变量名不能为空，不能包含 `=`。
+
+### 直接启动
+
+`"shell": false` 时，`command` 只写要启动的程序，参数写在 `args` 中，命令行不经 shell 解释：
+
+- `command` 为程序名或程序路径。含有 `/` 或 `\` 的路径可以含空格。不含路径分隔符的值中有空白时视为带有参数，
+  条目被丢弃并报告。`${files:paths}` 和 `${files:names}` 不能用于 `command`。
+- `args` 中的每一项成为程序的一个参数，变量按原文替换，`*`、`$`、`|` 等字符没有特殊含义。
+- 本机的后台命令由 Winc 直接启动，环境与后台运行相同，见下文「运行方式」。在终端中运行的命令以及 WSL 和远程
+  项目中的命令仍经所用的 shell 启动，但程序和每个参数都按该 shell 的规则写成一个词，不做任何展开，终端中
+  加载的 shell 配置（例如 `PATH`）照常生效。
+- Windows 上没有扩展名的程序按 `<程序名>.exe` 查找，规则与 [4.2 节](/docs/permissions.md#42-覆盖规则)相同，`.cmd`、`.bat` 程序须写明
+  扩展名。程序名含有控制字符，或终端 shell 为 `cmd.exe` 时含有 `"`、`%`、`!`，命令不运行并显示提示。
+- 进程权限按程序和参数判断，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。程序名中含有变量时，除以 `${plugin:dir}/` 开头的插件文件外，
+  条目须由 `"process"` 覆盖。
+
+```jsonc
+{
+  "id": "check",
+  "title": "Cargo Check",
+  "shell": false,
+  "command": "cargo",
+  "args": ["check", "--message-format=short"],
+  "in": "background",
+  "save": "all",
+  "problemPattern": "winc:rustc"
+}
+```
+
+### 按系统取值
+
+`command`、`args`、`cwd` 和 `env` 可以写成以系统为键的对象，键为 `macos`、`linux`、`windows` 和 `default`。
+命令在每个系统上取该系统的值，没有该系统的键时取 `default`。以下命令在 Windows 上启动 `rebar3.cmd`，
+在其他系统上启动 `rebar3`：
+
+```jsonc
+{
+  "id": "compile",
+  "title": "Rebar3: Compile",
+  "shell": false,
+  "command": { "default": "rebar3", "windows": "rebar3.cmd" },
+  "args": ["compile"],
+  "cwd": "${project:root}",
+  "in": "background"
+}
+```
+
+- `env` 的值中有对象时按系统取值，每个系统的值是一组环境变量。不需要额外变量的系统写空对象，例如
+  `"env": { "default": {}, "windows": { "PYTHONUTF8": "1" } }`。
+- 命令适用的系统由 `platforms` 决定，未写时为全部系统。某个适用的系统既没有自己的键也没有 `default` 时，
+  条目被丢弃并报告。键不是上述四种之一时条目同样被丢弃，报告中列出可用的键。某个键不会用于任何适用的
+  系统时只作为问题报告。
+- 一个按系统取值的条目等同于按 `platforms` 拆开、共用同一命令标识的几个条目。各系统的值分别按本节的规则
+  检查，问题报告注明出错的是哪个系统的值。进程权限同样按各系统实际启动的程序判断，上例须同时声明
+  `rebar3` 和 `rebar3.cmd` 的权限。
 
 ## 运行方式
 
@@ -102,12 +161,14 @@ weight: 80
 | `${files:names}`    | 文件树中选中的各项的名称           |
 | `${host:os}`        | 运行命令的主机的系统：`macos`、`linux` 或 `windows` |
 | `${host:arch}`      | 运行命令的主机的处理器架构：`x86_64` 或 `aarch64` |
+| `${file:nearest:<名称>}` | 从当前文件所在目录向上，最近一个含有该名称的目录 |
+| `${plugin:dir}`     | 插件所在的目录，用于启动插件自带的脚本 |
 
 - 替换规则与设置引用相同，见 [6.4 节](/docs/settings.md#64-在命令中引用设置)：在 `command` 中按所用 shell 的规则加引号，在 `args`、
   `cwd` 和 `env` 的值中原样替换。
 - 路径采用命令运行所在主机的形式。远程项目中为远程主机上的路径。
-- `cwd` 以 `${file:dir}` 或 `${project:root}` 开头时，以该目录为起点，其余部分仍须符合 [2.3 节](/docs/organization.md#23-路径规则)的
-  路径规则。
+- `cwd` 以 `${file:dir}`、`${project:root}`、`${plugin:dir}` 或 `${file:nearest:<名称>}` 开头时，以该目录为起点，
+  其余部分仍须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。
 - 引用了 `${file:...}` 的命令要求当前文档对应运行主机上的一个文件，引用了 `${project:root}`
   的命令要求已打开项目。条件不满足时，命令不出现在命令面板中，其快捷键不起作用。
 - 写了 `when` 的命令只在条件对当前文件和项目成立时可用。不可用时命令不出现在命令面板中，快捷键不起
@@ -126,7 +187,16 @@ weight: 80
 - 变量的值须为有效的 UTF-8 文本。用户把终端 shell 设为 `cmd.exe` 时，终端运行的命令中含有 `"`、`%`、`!`
   或换行的值无法安全传递，命令不运行并显示提示。PowerShell 和后台运行没有这一限制。终端 shell 为
   Nushell 时，写在单引号或反引号内的变量的值不能含有同一种引号。
-- `file:`、`project:`、`selection:` 或 `host:` 之后的名称不在上表中时，该条目被丢弃并报告。其他形式的 `${...}`，
+- `${file:nearest:<名称>}` 的名称是单个文件名或目录名，不能含有 `/` 或 `\`，不能为 `.` 或 `..`，例如
+  `${file:nearest:Cargo.toml}`、`${file:nearest:package.json}`、`${file:nearest:.git}`。查找从当前文件所在目录
+  开始逐级向上，当前文件在项目目录之内时到项目目录为止，否则到文件系统的根目录为止。远程项目中在远程主机上
+  查找，各级一次问完。查找在运行时于后台进行，不阻塞界面。找不到时命令不运行，并提示「当前文件的上级目录中
+  没有「<名称>」，命令不可用。」。
+- `${plugin:dir}` 是插件目录在本机上的路径，`command`、`args` 和 `cwd` 可以用它引用插件自带的脚本，权限的写法见
+  [4.2 节](/docs/permissions.md#42-覆盖规则)。插件目录只在本机上，因此引用了它的命令只在本机运行：命令的基准目录位于 WSL 发行版或远程
+  主机时，命令不可用。
+- `${file:nearest:...}` 和 `${plugin:dir}` 不能用于输入的默认值。
+- `file:`、`project:`、`selection:`、`host:` 或 `plugin:` 之后的名称不在上表中时，该条目被丢弃并报告。其他形式的 `${...}`，
   例如 `${HOME}`，不做替换，交由 shell 处理。
 - 这些变量只能用于插件命令。语言服务器、格式化和修复的命令行使用各自的占位符，其中出现
   `${file:...}`、`${project:...}`、`${selection:...}` 或 `${host:...}` 时，该条目被丢弃并报告，说明中列出该处
@@ -250,7 +320,8 @@ weight: 80
 
 ## 问题位置
 
-`problemPattern` 是一个对象或至多 4 个对象的数组，每个对象用正则表达式从输出中识别一个问题：
+`problemPattern` 可以是一个模式对象、一个模式名称，或至多 4 项的数组，数组的每一项是模式对象或名称。名称
+见下文「命名的模式」和「内置模式」。每个模式对象用正则表达式从输出中识别一个问题：
 
 | 字段        | 类型   | 必需 | 说明                                       |
 | ----------- | ------ | ---- | ------------------------------------------ |
@@ -284,6 +355,96 @@ weight: 80
   "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
 }
 ```
+
+### 命名的模式
+
+多个命令使用同一组模式时，在清单顶层的 `problemPatterns` 中为它命名，命令中只写名称：
+
+```jsonc
+{
+  "id": "acme.maven",
+  "name": "Maven",
+  "version": "1.0.0",
+  "winc": ">=0.2.441",
+  "permissions": [{ "kind": "process", "command": "mvn" }],
+  "problemPatterns": {
+    "maven": {
+      "regexp": "^\\[(ERROR|WARNING)\\] (.+?):\\[(\\d+),(\\d+)\\] (.*)$",
+      "severity": 1, "file": 2, "line": 3, "column": 4, "message": 5
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "id": "compile", "title": "Maven: Compile", "command": "mvn", "args": ["compile"],
+        "in": "background", "problemPattern": "maven" },
+      { "id": "test", "title": "Maven: Test", "command": "mvn", "args": ["test"],
+        "in": "background", "problemPattern": "maven" }
+    ]
+  }
+}
+```
+
+- `problemPatterns` 是对象，键为名称，以 ASCII 字母开头，只含字母、数字、`.`、`-` 和 `_`。值的写法与命令的
+  `problemPattern` 相同，可以引用内置模式，不能引用本插件的其他名称。
+- 名称只在本插件内有效。命令引用了未定义的名称时条目被丢弃，报告中列出可用的名称。
+- 命名的模式有误时作为问题报告，引用它的命令随之被丢弃。
+- 数组至多 4 项，一个名称算一项，名称展开出的多个模式不另计。
+
+### 内置模式
+
+以 `winc:` 开头的名称是 Winc 内置的模式，不必声明，可以单独使用，也可以与自己的模式写在同一个数组中，例如
+`["winc:gcc", { "regexp": ..., ... }]`：
+
+| 名称          | 识别的输出                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| `winc:gcc`    | gcc、clang 及格式相同的工具：`文件:行:列: 级别: 说明`。列可以省略，级别为 `error`、`warning` 或 `note`，可带 `fatal ` 或 `runtime ` 前缀，末尾的 `[-W…]` 作为问题代码 |
+| `winc:rustc`  | rustc 与 cargo：`--message-format=short` 的单行格式，默认格式中的 `--> 文件:行:列`，以及 `panicked at 文件:行:列` |
+| `winc:tsc`    | TypeScript 编译器：`文件(行,列): error TS…: 说明`，以及 `--pretty` 的 `文件:行:列 - error TS…: 说明` |
+| `winc:go`     | go build、go vet 与 go test：`文件.go:行:列: 说明`，列可以省略，可带 `vet: ` 前缀。另有测试失败时缩进的 `文件.go:行: 说明` |
+| `winc:python` | Python 回溯中的 `File "文件", line 行`，跳过 `<frozen …>`、`<string>` 等不是文件的项。另有 mypy 的 `文件:行: 级别: 说明  [代码]` 和 Ruff 的 `文件:行:列: 代码 说明` |
+
+各模式识别的输出示例：
+
+```text
+src/main.c:12:5: error: use of undeclared identifier 'count'
+src/main.c:8:9: warning: unused variable 'tmp' [-Wunused-variable]
+```
+
+`winc:gcc` 识别出 `src/main.c` 第 12 行第 5 列的错误，以及第 8 行第 9 列的警告，后者的问题代码为
+`-Wunused-variable`。
+
+```text
+src/lib.rs:4:5: error[E0308]: mismatched types
+  --> src/lib.rs:10:9
+thread 'tests::parse' panicked at src/lib.rs:31:9:
+```
+
+`winc:rustc` 识别出三个问题。第一行为错误，问题代码为 `E0308`。后两行没有级别，按错误处理，说明分别为
+`--> src/lib.rs:10:9` 和 `thread 'tests::parse' panicked`。
+
+```text
+src/app.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
+src/app.ts:9:13 - error TS6133: 'unused' is declared but its value is never read.
+```
+
+`winc:tsc` 识别出两个错误，问题代码分别为 `TS2322` 和 `TS6133`。
+
+```text
+./main.go:9:2: undefined: Printl
+vet: ./server.go:21:3: unreachable code
+    handler_test.go:42: got 404, want 200
+```
+
+`winc:go` 识别出三个问题，均按错误处理，第三行没有列号。
+
+```text
+  File "/home/me/app/main.py", line 7, in <module>
+main.py:12: error: Incompatible return value type (got "str", expected "int")  [return-value]
+main.py:3:1: F401 `os` imported but unused
+```
+
+`winc:python` 识别出三个问题。第一行的说明为 `File "/home/me/app/main.py", line 7, in <module>`。第二行为
+错误，问题代码为 `return-value`。第三行没有级别，按错误处理，问题代码为 `F401`，说明从 `F401` 起到行尾为止。
 
 ## 保存时运行
 

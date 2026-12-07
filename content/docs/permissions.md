@@ -6,12 +6,15 @@ weight: 40
 ## 4.1 进程权限
 
 启动外部程序的用法，即语言服务器、格式化、修复和命令，须被插件声明的进程权限覆盖。
-进程权限有两种形式：
+进程权限有三种形式：
 
 | 形式                                           | 含义             | 批准时的显示  |
 | ---------------------------------------------- | ---------------- | ------------- |
 | `"process"`                                    | 可以启动任意程序 | 启动程序      |
 | `{ "kind": "process", "command": "<程序名>" }` | 只能启动指定程序 | 启动 <程序名> |
+| `{ "kind": "process", "command": "<程序>", "args": [...] }` | 只能不经 shell 启动指定程序，参数须以所列各项开头 | 启动 <程序> <参数…> |
+
+第三种形式用于启动插件自带的脚本，见下文「插件自带的脚本」。批准时 `${plugin:dir}` 显示为「<插件目录>」。
 
 `permissions` 中可以同时列出多项。重复项会被合并。无法识别的权限使清单无效。
 
@@ -21,6 +24,8 @@ weight: 40
 
 1. 插件声明了 `"process"`。
 2. 插件声明了 `{ "kind": "process", "command": P }`，且条目的命令行是单一程序，其程序名与 `P` 相同。
+3. 插件声明了 `{ "kind": "process", "command": P, "args": A }`，条目是 `"shell": false` 的命令，程序与 `P` 相同，
+   且 `args` 的开头逐项与 `A` 相同。
 
 程序名是命令行的第一个词。比较时只取文件名部分，忽略目录。程序名 `P` 只能由字母、数字和
 `. _ - +` 组成。条目适用于多种系统时，须在每一种系统的规则下都被覆盖。
@@ -37,6 +42,8 @@ weight: 40
   其他 shell 特殊字符，以及换行。引号可用于包住含空格的参数。
 - **语言服务器、格式化和修复**的命令行不经过 shell，由 Winc 拆分为参数。第一个参数即程序名，
   其余参数及 `{file}` 等占位符均视为普通参数。
+- **`"shell": false` 的插件命令**以 `command` 为程序名，`args` 中的各项均视为普通参数，见
+  [5.8 节](/docs/contributions/commands.md#直接启动)。
 
 程序名本身引用了设置值时（见 [6.4 节](/docs/settings.md#64-在命令中引用设置)），条目只能由 `"process"` 覆盖。
 
@@ -52,6 +59,52 @@ Windows 主机相同：
 - 用户在设置中填写的命令不受此规则影响，仍按 `PATHEXT` 查找。
 
 未被覆盖的条目被丢弃，插件页面中注明原因。
+
+### 插件自带的脚本
+
+较长的命令可以写成插件目录中的脚本，以 `${plugin:dir}` 引用，再用第三种形式只允许以指定的解释器启动这个脚本：
+
+```jsonc
+{
+  "id": "acme.rust-tests",
+  "name": "Rust tests",
+  "version": "1.0.0",
+  "winc": ">=0.2.441",
+  "permissions": [
+    { "kind": "process", "command": "sh", "args": ["${plugin:dir}/scripts/test.sh"] },
+    { "kind": "process", "command": "powershell",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${plugin:dir}/scripts/test.ps1"] }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "test-file",
+        "title": "Test Current File",
+        "shell": false,
+        "command": { "default": "sh", "windows": "powershell" },
+        "args": {
+          "default": ["${plugin:dir}/scripts/test.sh", "${file:path}", "${file:nearest:Cargo.toml}"],
+          "windows": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                      "${plugin:dir}/scripts/test.ps1", "${file:path}", "${file:nearest:Cargo.toml}"]
+        },
+        "in": "terminal",
+        "problemPattern": "winc:rustc"
+      }
+    ]
+  }
+}
+```
+
+- 第三种形式只覆盖 `"shell": false` 的命令。程序与 `P` 比较：`P` 是程序名时按上文的程序名规则比较，`P` 以
+  `${plugin:dir}/` 开头时须与命令的 `command` 原文相同，这时可以省略 `args`，表示以任意参数直接启动该文件。
+- `args` 按替换变量之前的原文逐项比较，命令的参数须以这几项开头，之后可以有其他参数。上例只允许
+  `sh <插件目录>/scripts/test.sh …`，不允许 `sh -c …` 或启动其他脚本。
+- 权限中只能引用 `${plugin:dir}`，引用其他变量时清单无效。`${plugin:dir}` 可以出现在 `args` 的任意一项中，
+  在 `command` 中只能写在开头，其后的部分须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。
+- 交由 shell 执行的命令不受第三种形式覆盖。`{ "kind": "process", "command": "sh" }` 这样的单个程序权限仍然
+  覆盖以任何参数启动 `sh`，只声明第三种形式才能把 `sh` 限定在插件自带的脚本上。
+- 脚本是插件文件的一部分，与清单一同安装和更新。引用 `${plugin:dir}` 的命令只在本机运行，见
+  [5.8 节](/docs/contributions/commands.md#引用当前文件与项目)。
 
 ## 4.3 最小示例
 
