@@ -52,7 +52,8 @@ weight: 30
 - 项目配置中的 `format.onSave`，以及 `.editorconfig` 中的缩进和制表符宽度，同样优先于插件默认值。
   状态栏中的选择和从文件内容检测出的缩进也优先于插件默认值。
 - `formatOnSave` 遵守用户配置和项目配置中的 `format.onSaveExclude`，被排除的语言不格式化。
-  格式化条目中的 `formatOnSave` 与它等同，见 [5.5 节](/docs/contributions/formatters.md)。
+  格式化条目中的 `formatOnSave` 只在该条目是实际使用的格式化命令时生效，见
+  [5.5 节](/docs/contributions/formatters.md)。两者都写时以这里的值为准。
 - 文档的语言确定或改变时，以及插件或设置改变时查找默认值，绘制时不再计算。
 - 自动换行的默认值按当前文档的语言判断。差异视图沿用用户设置。
 - 用户没有设置自动换行而插件为某些语言给出了自动换行的默认值时，切换自动换行以当前生效的值为起点，

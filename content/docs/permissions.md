@@ -27,8 +27,25 @@ weight: 40
 3. 插件声明了 `{ "kind": "process", "command": P, "args": A }`，条目是 `"shell": false` 的命令，程序与 `P` 相同，
    且 `args` 的开头逐项与 `A` 相同。
 
-程序名是命令行的第一个词。比较时只取文件名部分，忽略目录。程序名 `P` 只能由字母、数字和
-`. _ - +` 组成。条目适用于多种系统时，须在每一种系统的规则下都被覆盖。
+程序名是命令行的第一个词。程序名 `P` 只能由字母、数字和 `. _ - +` 组成，只覆盖在 `PATH` 中查找的同名
+程序。条目的程序名含有 `/` 或 `\`，或在 Windows 上含有 `:` 时是一个程序路径，不由程序名权限覆盖，
+即使路径的最后一部分与 `P` 相同。启动程序路径的条目须由 `"process"` 覆盖，插件自带的程序用下文
+「插件自带的脚本」中的写法。条目适用于多种系统时，须在每一种系统的规则下都被覆盖。
+
+插件命令的 `env` 设置以下变量时，条目只能由 `"process"` 覆盖，因为这些变量会改变程序的查找方式，或使
+程序和它启动的解释器加载其他代码：
+
+- `PATH`、`PATHEXT`、`ComSpec`、`PSModulePath`、`HOME`、`ZDOTDIR`、`ENV`、`BASH_ENV`、`SHELLOPTS`、
+  `BASHOPTS`、`PS4`、`XDG_CONFIG_HOME`、`XDG_CONFIG_DIRS`、`XDG_DATA_DIRS`、`GCONV_PATH`。
+- `NODE_OPTIONS`、`NODE_PATH`、`PYTHONPATH`、`PYTHONHOME`、`PYTHONSTARTUP`、`PERL5OPT`、`PERL5LIB`、
+  `PERLLIB`、`RUBYOPT`、`RUBYLIB`、`LUA_INIT`、`JAVA_TOOL_OPTIONS`、`JDK_JAVA_OPTIONS`、`_JAVA_OPTIONS`。
+- 以 `LD_`、`DYLD_` 或 `BASH_FUNC_` 开头的变量。
+
+变量名的比较不区分大小写。用户撤销 `"process"` 后，设置了这些变量的命令同样不再被覆盖。
+
+开启插件时的确认对话框逐项列出权限。含有空白、引号、`<` 或 `>` 的程序名和参数加上引号显示，以便分清各项
+的边界。权限的参数中含有控制字符时清单无效。权限不覆盖某个命令时，插件页面写明原因，例如带参数的权限
+只覆盖 `"shell": false` 的命令，或命令的 `args` 与权限要求的开头不符。
 
 在 Windows 上，比较不区分大小写，没有扩展名的程序名按 `<程序名>.exe` 比较。因此 `zls` 覆盖
 `zls` 与 `zls.exe`，但不覆盖 `zls.cmd`，`prettier.cmd` 只覆盖 `prettier.cmd`。只由数字组成的
@@ -105,6 +122,8 @@ Windows 主机相同：
   覆盖以任何参数启动 `sh`，只声明第三种形式才能把 `sh` 限定在插件自带的脚本上。
 - 脚本是插件文件的一部分，与清单一同安装和更新。引用 `${plugin:dir}` 的命令只在本机运行，见
   [5.8 节](/docs/contributions/commands.md#引用当前文件与项目)。
+- 上例的脚本中运行 cargo 时，建议加上 `--message-format=short`，`winc:rustc` 能从每一行中取得问题的级别和
+  说明，见 [5.8 节](/docs/contributions/commands.md#内置模式)。
 
 ## 4.3 最小示例
 

@@ -79,11 +79,13 @@ weight: 80
 `"shell": false` 时，`command` 只写要启动的程序，参数写在 `args` 中，命令行不经 shell 解释：
 
 - `command` 为程序名或程序路径。含有 `/` 或 `\` 的路径可以含空格。不含路径分隔符的值中有空白时视为带有参数，
-  条目被丢弃并报告。`${files:paths}` 和 `${files:names}` 不能用于 `command`。
+  条目被丢弃并报告。程序路径之后又写了以 `-` 或 `${` 开头的词时同样视为带有参数。相对的程序路径相对于
+  命令的工作目录。`${files:paths}` 和 `${files:names}` 不能用于 `command`。
 - `args` 中的每一项成为程序的一个参数，变量按原文替换，`*`、`$`、`|` 等字符没有特殊含义。
 - 本机的后台命令由 Winc 直接启动，环境与后台运行相同，见下文「运行方式」。在终端中运行的命令以及 WSL 和远程
   项目中的命令仍经所用的 shell 启动，但程序和每个参数都按该 shell 的规则写成一个词，不做任何展开，终端中
-  加载的 shell 配置（例如 `PATH`）照常生效。
+  加载的 shell 配置（例如 `PATH`）照常生效。与 shell 内建命令同名的程序（例如 `eval`、`cd`）经 `env` 启动，
+  运行的是 `PATH` 中的程序。`cmd.exe` 中程序名总是加双引号，且不在当前目录中查找程序。
 - Windows 上没有扩展名的程序按 `<程序名>.exe` 查找，规则与 [4.2 节](/docs/permissions.md#42-覆盖规则)相同，`.cmd`、`.bat` 程序须写明
   扩展名。程序名含有控制字符，或终端 shell 为 `cmd.exe` 时含有 `"`、`%`、`!`，命令不运行并显示提示。
 - 进程权限按程序和参数判断，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。程序名中含有变量时，除以 `${plugin:dir}/` 开头的插件文件外，
@@ -142,7 +144,8 @@ weight: 80
 - 后台运行不使用用户的 shell 和终端 shell 设置：macOS 与 Linux 由 `/bin/sh` 执行，Windows 由 PowerShell
   执行。环境变量与语言服务器和格式化工具相同，macOS 与 Linux 上取自用户登录 shell 的环境，`PATH` 中有
   用户自己安装的程序。环境中另设 `NO_COLOR=1`。
-- WSL 项目中的命令在发行版内由用户的登录 shell 执行，远程项目见下文「远程项目」。
+- WSL 项目中的命令在发行版内运行：用户的登录 shell 先设置环境，命令行再由 `/bin/sh` 执行，因此命令行
+  按 POSIX shell 的规则书写，与登录 shell 是哪一种无关。远程项目见下文「远程项目」。
 
 ## 引用当前文件与项目
 
@@ -185,21 +188,26 @@ weight: 80
   中展开为按 shell 规则加引号、以空格分隔的各项。不能用于 `cwd`、`env` 和 `output.path`。从命令面板、快捷键、
   标签或编辑区运行时，目标只有当前文件，此时命令同样要求当前文档对应一个文件。文件树中的多选见 [5.10 节](/docs/contributions/menus.md)。
 - 变量的值须为有效的 UTF-8 文本。用户把终端 shell 设为 `cmd.exe` 时，终端运行的命令中含有 `"`、`%`、`!`
-  或换行的值无法安全传递，命令不运行并显示提示。PowerShell 和后台运行没有这一限制。终端 shell 为
+  或换行的值无法安全传递，命令不运行并显示提示。经 PowerShell 运行的命令行中，PowerShell 传给外部程序时
+  会被拆开或丢弃的值，即含有 `"`、同时含有空白并以 `\` 结尾的值，以及 `args` 中的空值，同样使命令不运行
+  并显示提示。由 Winc 直接启动的命令没有这些限制。终端 shell 为
   Nushell 时，写在单引号或反引号内的变量的值不能含有同一种引号。
-- `${file:nearest:<名称>}` 的名称是单个文件名或目录名，不能含有 `/` 或 `\`，不能为 `.` 或 `..`，例如
+- `${file:nearest:<名称>}` 的名称是单个文件名或目录名，不能含有 `/` 或 `\`，其余须符合
+  [2.3 节](/docs/organization.md#23-路径规则)的路径规则，例如
   `${file:nearest:Cargo.toml}`、`${file:nearest:package.json}`、`${file:nearest:.git}`。查找从当前文件所在目录
   开始逐级向上，当前文件在项目目录之内时到项目目录为止，否则到文件系统的根目录为止。远程项目中在远程主机上
   查找，各级一次问完。查找在运行时于后台进行，不阻塞界面。找不到时命令不运行，并提示「当前文件的上级目录中
   没有「<名称>」，命令不可用。」。
-- `${plugin:dir}` 是插件目录在本机上的路径，`command`、`args` 和 `cwd` 可以用它引用插件自带的脚本，权限的写法见
-  [4.2 节](/docs/permissions.md#42-覆盖规则)。插件目录只在本机上，因此引用了它的命令只在本机运行：命令的基准目录位于 WSL 发行版或远程
-  主机时，命令不可用。
+- `${plugin:dir}` 是插件目录在本机上的路径，只能用于 `command`、`args` 和 `cwd`，用于引用插件自带的脚本，权限
+  的写法见 [4.2 节](/docs/permissions.md#42-覆盖规则)。写在 `env` 或 `output.path` 中时条目被丢弃并报告。引用了它的命令只在
+  本机运行：插件目录不在本机上、命令的基准目录位于 WSL 发行版或远程主机，或终端 shell 为 `wsl.exe` 时，
+  命令不可用。
 - `${file:nearest:...}` 和 `${plugin:dir}` 不能用于输入的默认值。
 - `file:`、`project:`、`selection:`、`host:` 或 `plugin:` 之后的名称不在上表中时，该条目被丢弃并报告。其他形式的 `${...}`，
   例如 `${HOME}`，不做替换，交由 shell 处理。
 - 这些变量只能用于插件命令。语言服务器、格式化和修复的命令行使用各自的占位符，其中出现
-  `${file:...}`、`${project:...}`、`${selection:...}` 或 `${host:...}` 时，该条目被丢弃并报告，说明中列出该处
+  `${file:...}`（包括 `${file:nearest:...}`）、`${files:...}`、`${project:...}`、`${selection:...}`、`${host:...}`、
+  `${plugin:...}` 或 `${input:...}` 时，该条目被丢弃并报告，说明中列出该处
   可用的写法。格式化和修复的命令行中 `${file:path}` 是个例外，与 `{file}` 相同。
 - 程序名中含有变量时，条目须由 `"process"` 覆盖，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。
 - 需要用户在运行时填写的值使用 `${input:<key>}`，见 [5.13 节](/docs/contributions/inputs.md)。
@@ -420,7 +428,8 @@ thread 'tests::parse' panicked at src/lib.rs:31:9:
 ```
 
 `winc:rustc` 识别出三个问题。第一行为错误，问题代码为 `E0308`。后两行没有级别，按错误处理，说明分别为
-`--> src/lib.rs:10:9` 和 `thread 'tests::parse' panicked`。
+`--> src/lib.rs:10:9` 和 `thread 'tests::parse' panicked`。默认格式中的 `-->` 行不含错误说明和级别，
+因此 cargo 与 rustc 的命令建议加上 `--message-format=short`，使每个问题的级别、问题代码和说明都在同一行中。
 
 ```text
 src/app.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
@@ -461,8 +470,9 @@ main.py:3:1: F401 `os` imported but unused
 
 ## 远程项目
 
-当前项目位于远程主机时，命令经 SSH 在远程主机上运行，工作目录为远程项目目录。POSIX 主机使用
-远程用户的登录 shell，Windows 主机使用 PowerShell。命令所需的程序须安装在远程主机上。
+当前项目位于远程主机时，命令经 SSH 在远程主机上运行，工作目录为远程项目目录。POSIX 主机上由远程用户的
+登录 shell 设置环境，命令行再由 `/bin/sh` 执行，命令行按 POSIX shell 的规则书写。Windows 主机使用 PowerShell。
+命令所需的程序须安装在远程主机上。
 
 ## 停用时
 

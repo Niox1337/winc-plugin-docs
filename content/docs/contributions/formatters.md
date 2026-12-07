@@ -67,11 +67,16 @@ weight: 50
 "formatters": [{ "language": "zig", "command": "zig fmt --stdin", "formatOnSave": true }]
 ```
 
-- 它等同于在 `languages` 中为该语言写 `"editor": { "formatOnSave": true }`，规则见
-  [5.3 节](/docs/contributions/language-definitions.md)「编辑器默认值」：用户 `config.json` 或项目配置
-  设置了 `format.onSave` 时以设置为准，`format.onSaveExclude` 中的语言不格式化。
-- 条目写了 `platforms` 时，只在列出的系统上开启。
-- 保存时使用的格式化命令与手动格式化相同，不一定是写了 `formatOnSave` 的这一条。
+- 只有这一条是该语言实际使用的格式化命令时才生效。条目因冲突落选、权限未覆盖或引用的设置不可用而
+  不生效时，它的 `formatOnSave` 也不生效。用户或项目为该语言设置了自己的格式化命令（`format.commands`）
+  时同样不生效，插件不会为用户自己的命令开启保存时格式化。
+- 条目写了 `platforms` 时，按文件所在的系统判断，WSL 和 SSH 项目中的文件按远端的系统判断。
+- 用户 `config.json` 或项目配置设置了 `format.onSave` 时以设置为准，`format.onSaveExclude` 中的语言
+  不格式化。在 `languages` 中为该语言写了 `"editor": { "formatOnSave": ... }` 时，以那里的值为准，见
+  [5.3 节](/docs/contributions/language-definitions.md)「编辑器默认值」。
+- 用户没有设置 `format.onSave` 时，「设置 → 格式化」中保存时的「格式化」开关显示为开启，说明中列出
+  插件开启了此项的语言。关闭开关即写入 `false`，对所有语言关闭，说明中注明哪些插件默认值不再生效，
+  「恢复默认」回到按插件的设置。
 - `formatOnSave` 只能写在格式化条目中。写在语言服务器或修复条目中时作为未知字段报告。
 
 ## 最小示例
