@@ -76,6 +76,18 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "pathDefault": {
+      "anyOf": [
+        { "type": "string" },
+        {
+          "description": "Candidate paths in the project folder. The first one that exists becomes the default. * matches any text within a segment.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "type": "string" }
+        }
+      ]
+    },
     "platforms": {
       "type": "array",
       "minItems": 1,
@@ -395,6 +407,10 @@
         "platforms": {
           "description": "Systems where the shortcut works.",
           "$ref": "#/$defs/platforms"
+        },
+        "when": {
+          "description": "Condition under which the shortcut works.",
+          "$ref": "#/$defs/when"
         }
       }
     },
@@ -891,7 +907,7 @@
           "enum": ["text", "number", "boolean", "choice", "file", "folder", "saveFile", "secret"]
         },
         "default": {
-          "description": "Value filled in first, or ${setting:key} to use a setting of the same type. Not allowed for secret."
+          "description": "Value filled in first, or ${setting:key} to use a setting of the same type. For file and folder, also a list of candidate paths in the project folder. Not allowed for secret."
         },
         "required": {
           "description": "Whether text and path fields must not be empty. Defaults to true.",
@@ -940,6 +956,7 @@
         {
           "properties": {
             "type": { "const": "text" },
+            "default": { "type": "string" },
             "min": false,
             "max": false,
             "integer": false,
@@ -951,6 +968,7 @@
         {
           "properties": {
             "type": { "const": "number" },
+            "default": { "type": ["number", "string"] },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,
@@ -962,6 +980,7 @@
         {
           "properties": {
             "type": { "const": "boolean" },
+            "default": { "type": ["boolean", "string"] },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,
@@ -977,6 +996,7 @@
           "required": ["options"],
           "properties": {
             "type": { "const": "choice" },
+            "default": { "type": "string" },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,
@@ -989,6 +1009,7 @@
         {
           "properties": {
             "type": { "const": "file" },
+            "default": { "$ref": "#/$defs/pathDefault" },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,
@@ -1002,6 +1023,7 @@
         {
           "properties": {
             "type": { "const": "folder" },
+            "default": { "$ref": "#/$defs/pathDefault" },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,
@@ -1016,6 +1038,7 @@
         {
           "properties": {
             "type": { "const": "saveFile" },
+            "default": { "type": "string" },
             "placeholder": false,
             "pattern": false,
             "patternMessage": false,

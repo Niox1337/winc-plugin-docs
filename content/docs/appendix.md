@@ -85,7 +85,7 @@ plugin.json
     ├── formatters         [{ language, command }]                             启动程序
     ├── fixers             [{ language, command }]                             启动程序
     ├── snippets           [{ language, path }]
-    ├── keybindings        [{ key, command | snippet, language? }]
+    ├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
     ├── commands           [{ id, title, command, args?, cwd?, env?, in, stdin?, output?,  启动程序
     │                         save?, problemPattern?, runOnSave?, when?, confirm? }]
     ├── menus              [{ command, where, title?, when? }]
