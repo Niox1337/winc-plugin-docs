@@ -31,6 +31,8 @@ weight: 70
   `numpad9`、`numpad_add`、`numpad_subtract`、`numpad_multiply`、`numpad_divide`、`numpad_decimal`。
   键名为 `+` 时写作 `ctrl++`。
 - 写法不区分大小写。
+- 第一段不能是不带修饰键或只带 `shift` 的字符键、小键盘键或 `space`，例如 `a`、`shift+1`。这些键
+  用于输入文字，这样的条目不生效，作为问题报告。两段组合键的第二段不受此限制，例如 `ctrl+k a`。
 
 ## 命令目标
 
