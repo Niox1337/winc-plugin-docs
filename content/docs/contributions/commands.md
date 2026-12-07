@@ -30,6 +30,36 @@ weight: 80
 命令的完整标识为 `<插件标识>.<命令标识>`。命令在命令面板中显示标题与插件名称，按标题、
 插件名称或完整标识均可检索。
 
+同一插件中的多个条目可以使用相同的命令标识，作为同一命令的不同写法。适用的系统互不重叠，
+或者 `when` 互斥的条目之间不冲突。两个条目都写了下列某一字段且取值没有交集时，`when` 互斥：
+
+- `settings` 中的同一个键。
+- `extensions`，不区分大小写。
+- `languages`。
+- `fileNames`，两个条目都适用于 Windows 时不区分大小写。
+- `remote`。
+- `when` 中的 `platforms`。
+
+不同字段之间不比较，例如一个条目写 `extensions`、另一个写 `languages` 时仍然冲突。运行时
+使用第一个条件满足的条目。命令面板、「快捷键」页面和用户快捷键按命令标识只列出一项，设置
+改变后，快捷键、菜单项和按钮随之使用条件满足的条目。
+
+示例：按设置选择编译器，三个条目共用标识 `compile-file`：
+
+```jsonc
+"commands": [
+  { "id": "compile-file", "title": "%command.compileFile%", "command": "gcc",
+    "args": ["-fsyntax-only", "${file:path}"], "in": "background",
+    "when": { "extensions": ["c"], "settings": { "cCompiler": "gcc" } } },
+  { "id": "compile-file", "title": "%command.compileFile%", "command": "clang",
+    "args": ["-fsyntax-only", "${file:path}"], "in": "background",
+    "when": { "extensions": ["c"], "settings": { "cCompiler": "clang" } } },
+  { "id": "compile-file", "title": "%command.compileFile%", "command": "g++",
+    "args": ["-fsyntax-only", "${file:path}"], "in": "background",
+    "when": { "extensions": ["cpp"], "settings": { "cxxCompiler": "g++" } } }
+]
+```
+
 ## 执行方式
 
 - `command` 交由 shell 执行。macOS 与 Linux 使用用户的 shell（`$SHELL`，未设置时为 `/bin/sh`），
