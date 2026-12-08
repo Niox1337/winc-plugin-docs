@@ -468,7 +468,7 @@ weight: 80
 | `winc:rustc`  | rustc 与 cargo：`--message-format=short` 的单行格式，默认格式中的 `--> 文件:行:列`，以及 `panicked at 文件:行:列` |
 | `winc:tsc`    | TypeScript 编译器：`文件(行,列): error TS…: 说明`，以及 `--pretty` 的 `文件:行:列 - error TS…: 说明` |
 | `winc:go`     | go build、go vet 与 go test：`文件.go:行:列: 说明`，列可以省略，可带 `vet: ` 前缀。另有测试失败时缩进的 `文件.go:行: 说明` |
-| `winc:python` | Python 回溯中的 `File "文件", line 行`，跳过 `<frozen …>`、`<string>` 等不是文件的项。另有 mypy 的 `文件:行: 级别: 说明  [代码]` 和 Ruff 的 `文件:行:列: 代码 说明` |
+| `winc:python` | Python 回溯中的 `File "文件", line 行`，跳过 `<frozen …>`、`<string>` 等不是文件的项。pytest 默认回溯末尾的 `文件.py:行: 异常类名`，类名以大写字母开头。另有 mypy 的 `文件:行: 级别: 说明  [代码]` 和 Ruff 的 `文件:行:列: 代码 说明` |
 
 各模式识别的输出示例：
 
@@ -509,10 +509,14 @@ vet: ./server.go:21:3: unreachable code
   File "/home/me/app/main.py", line 7, in <module>
 main.py:12: error: Incompatible return value type (got "str", expected "int")  [return-value]
 main.py:3:1: F401 `os` imported but unused
+tests/test_total.py:14: AssertionError
 ```
 
-`winc:python` 识别出三个问题。第一行的说明为 `File "/home/me/app/main.py", line 7, in <module>`。第二行为
+`winc:python` 识别出四个问题。第一行的说明为 `File "/home/me/app/main.py", line 7, in <module>`。第二行为
 错误，问题代码为 `return-value`。第三行没有级别，按错误处理，问题代码为 `F401`，说明从 `F401` 起到行尾为止。
+第四行是 pytest 默认的 `--tb=auto` 在一项测试失败时写出的最后一行，按错误处理，说明为 `AssertionError`。
+回溯中其他帧的 `文件.py:行: in 函数` 不算问题。用 `--tb=native` 时 pytest 写出 Python 回溯，由第一种格式识别，
+每一帧各为一个问题。`--tb=short`、`--tb=line` 和 `--tb=no` 的输出不被识别。
 
 ## 保存时运行
 
