@@ -134,9 +134,10 @@ weight: 60
 | ---------------------------- | ------------------------------------------------------------------------ |
 | 写了 `flag` 的 `boolean`     | 值为 `true` 时为 `flag` 的各项，为 `false` 时为 `offFlag` 的各项         |
 | `flags`                      | 勾选的各个选项，按 `options` 的顺序排列                                  |
-| `choice`，值为空文字，包括带 `discover` 时的「自动」 | 不代入参数                                       |
+| `choice`，值为空文字，包括带 `discover` 而没有写 `auto` 时的「自动」 | 不代入参数                       |
 
-没有可代入的参数时，`args` 中的这一项和命令行中的这个词被去掉，不会留下空参数。
+没有可代入的参数时，`args` 中的这一项和命令行中的这个词被去掉，不会留下空参数。带 `discover` 的 `choice`
+写了 `auto` 时，「自动」代入 `auto` 的值，作为一个参数，见 [6.7 节](/docs/settings.md#自动代入的值)。
 
 ```jsonc
 { "key": "optimize", "title": "Optimize", "type": "boolean", "default": true,
@@ -261,9 +262,10 @@ weight: 60
 | `path`    | 字符串数组，或按系统取值的对象 | 程序名模式，在 `PATH` 的各目录中查找                         |
 | `command` | 对象                           | 列出候选值的命令，见下文「列出命令」                         |
 | `browse`  | `"file"` 或 `"folder"`         | 菜单末尾显示「浏览…」，选择文件或文件夹                      |
+| `auto`    | 字符串，或按系统取值的对象     | 选择「自动」时代入的值，见下文「自动代入的值」               |
 
-- `discover` 至少写其中一项。写了 `discover` 的 `choice` 可以省略 `options` 和 `default`，写了 `optionLabels` 时
-  仍须写 `options`。
+- `discover` 至少写 `files`、`path`、`command` 和 `browse` 中的一项。写了 `discover` 的 `choice` 可以省略
+  `options` 和 `default`，写了 `optionLabels` 时仍须写 `options`。
 - `discover` 写法有误时条目无效并报告，问题标在出错的字段上。`winc plugin check` 报告同样的问题。
 
 ### 文件和程序名
@@ -304,7 +306,8 @@ weight: 60
 - 只在打开菜单时查找，设置页面、输入对话框和插件对话框都是如此。运行命令时直接使用保存的值，不再查找。
 - 菜单立即打开，列出「自动」、`options` 中的各项和当前值，下面一行为「正在查找…」，查找结束后补上找到的各项。
   这种菜单在 macOS 上同样绘制在窗口内，以便更新。
-- 「自动」总是第一项，保存为空文字。`options` 列在找到的各项前面。同一个值只列一次，找到的值至多列出 200 项。
+- 「自动」总是第一项，保存为空文字，写了 `auto` 时写成「自动（python3）」。`options` 列在找到的各项前面。
+  同一个值只列一次，找到的值至多列出 200 项。
 - 当前值不在列表中时仍然列出，查找结束后仍然没有找到时标为「未找到」。
 - 一项也没有找到时显示「没有找到」。
 - 写了 `browse` 时末尾有「浏览…」，打开系统的选择面板，从当前值所在的目录或主目录开始，选中的绝对路径成为
@@ -313,8 +316,33 @@ weight: 60
 - 关闭菜单时取消查找，仍在运行的列出命令被终止。
 - 运行时输入的值按项目记住，与其他输入相同，见 [5.13 节](/docs/contributions/inputs.md)。
 
-「自动」的值是空文字，单独作为 `args` 的一项或命令行中的一个词时不代入参数，见 [6.4 节](/docs/settings.md#展开为参数)。
-`requires` 中引用该设置的一项可以写 `fallback`，未选择时查找 `fallback`，见 [3.12 节](/docs/manifest.md#引用设置)。
+### 自动代入的值
+
+`auto` 给出值为空（「自动」）时代入的程序名或路径：
+
+```jsonc
+"discover": { "path": ["python3", "python3.?"], "auto": { "windows": "py", "default": "python3" } }
+```
+
+- `auto` 是一个程序名、绝对路径或以 `~/` 开头的路径，不能为空，不能含有变量和控制字符，至多 4096 个字符。
+- 写成对象时以 `macos`、`linux`、`windows` 和 `default` 为键，按运行命令的主机的系统取值，没有该系统的键时取
+  `default`。主机与 `${host:os}` 相同：本机项目为本机，WSL 项目为 `linux`，远程项目为远程主机，远程主机的
+  系统尚未识别时取 `default`。格式化、修复和语言服务器按它们运行的主机取值。没有可取的值时与没有写 `auto`
+  相同。
+- 值为空时，插件命令、格式化、修复和语言服务器中的 `${setting:<key>}` 以及插件命令中的 `${input:<key>}` 代入
+  `auto`，与选中这个值相同：单独作为 `args` 的一项或命令行中的一个词时代入一个参数，不被去掉，
+  `"shell": false` 的 `command` 整个写成引用时启动这个程序。`~/` 与 `file` 设置相同，本机运行插件命令时
+  展开为主目录，远程项目和 WSL 中原样传递。
+- 菜单中的「自动」、设置页面中收起的控件、输入对话框和记住的输入都写成「自动（python3）」，括号中是项目所在
+  主机的系统上的值。没有写 `auto` 时只写「自动」。
+- 保存的值仍是空文字。更新插件改变了 `auto`，或项目换到另一系统的主机时，代入的值随之改变。
+- `requires` 中引用该设置的一项为空时查找 `auto`，可以不写 `fallback`，见 [3.12 节](/docs/manifest.md#引用设置)。
+
+没有写 `auto` 时「自动」的值是空文字，单独作为 `args` 的一项或命令行中的一个词时不代入参数，见
+[6.4 节](/docs/settings.md#展开为参数)。依赖参数位置的写法因此容易出错：
+`"args": ["run.sh", "${setting:interpreter}", "${file:path}"]` 选择「自动」时文件路径成为 `run.sh` 的第一个
+参数，`"shell": false` 的 `command` 整个写成引用时没有可启动的程序。用这个值启动程序或作为位置参数时请写
+`auto`。
 
 ### 须选择的输入
 
@@ -323,8 +351,8 @@ weight: 60
 同样的提示和链接。提示取自清单顶层或任一命令的 `requires` 中的一项：
 
 1. 输入的 `default` 为 `"${setting:<key>}"` 时，`program` 为 `${setting:<key>}` 的一项。设置为空时提示中写出
-   `fallback`。
-2. 没有这样的一项时，`program` 与 `path` 中某个模式相符的一项，写了 `fallback` 时比较 `fallback`。
+   为空时查找的程序，即 `fallback` 或该设置的 `auto`。
+2. 没有这样的一项时，`program` 与 `path` 中某个模式相符的一项。引用设置的一项比较为空时查找的程序。
 
 都没有时提示中写出字段的标题。这个提示不阻止运行，也不影响对话框中的其他操作。设置不能写 `required`。
 
@@ -336,12 +364,10 @@ weight: 60
   "name": "Python Run",
   "version": "1.0.0",
   "winc": ">=0.2.441",
-  "platforms": ["macos", "linux"],
-  "permissions": [{ "kind": "process", "command": "sh", "args": ["${plugin:dir}/run.sh"] }],
+  "permissions": ["process"],
   "requires": [
     {
       "program": "${setting:interpreter}",
-      "fallback": "python3",
       "message": "Install Python 3, or choose an interpreter in the plugin settings.",
       "url": "https://www.python.org/downloads/"
     }
@@ -353,8 +379,12 @@ weight: 60
         "title": "Python interpreter",
         "type": "choice",
         "discover": {
-          "files": [".venv/bin/python", "venv/bin/python", "~/.pyenv/versions/*/bin/python"],
+          "files": {
+            "windows": [".venv/Scripts/python.exe", "venv/Scripts/python.exe"],
+            "default": [".venv/bin/python", "venv/bin/python", "~/.pyenv/versions/*/bin/python"]
+          },
           "path": ["python3", "python3.?", "python3.??"],
+          "auto": { "windows": "py", "default": "python3" },
           "browse": "file"
         }
       }
@@ -364,8 +394,8 @@ weight: 60
         "id": "run",
         "title": "Python: Run File",
         "shell": false,
-        "command": "sh",
-        "args": ["${plugin:dir}/run.sh", "${file:path}", "${setting:interpreter}"],
+        "command": "${setting:interpreter}",
+        "args": ["-X", "utf8", "${file:path}"],
         "in": "terminal"
       }
     ]
@@ -373,16 +403,14 @@ weight: 60
 }
 ```
 
-```sh
-#!/bin/sh
-# run.sh <文件> [解释器]
-exec "${2:-python3}" "$1"
-```
-
-- 打开「Python interpreter」的菜单时，Winc 列出项目中的 `.venv` 和 `venv`、pyenv 安装的各个版本，以及 `PATH`
-  中的 `python3` 和 `python3.12` 这类程序。`path` 没有写成 `python3*`，以免列出同样可执行的 `python3-config`。
-- 选择「自动」时 `${setting:interpreter}` 不代入参数，`run.sh` 使用 `python3`。运行前 Winc 在 `PATH` 中查找
-  `fallback` 的 `python3`，找不到时命令不运行并提示。
+- 打开「Python interpreter」的菜单时，Winc 列出项目中的 `.venv` 和 `venv`（Windows 上为 `Scripts` 目录中的
+  `python.exe`）、pyenv 安装的各个版本，以及 `PATH` 中的 `python3` 和 `python3.12` 这类程序。`path` 没有写成
+  `python3*`，以免列出同样可执行的 `python3-config`。
+- 选择「自动」时菜单和收起的控件写成「自动（python3）」，Windows 主机上为「自动（py）」。运行时
+  `${setting:interpreter}` 代入 `auto`，命令启动 `python3 -X utf8 <文件>`，Windows 上启动 Python 启动器 `py`。
+- 运行前 Winc 在运行命令的主机上查找要启动的程序：选择「自动」时为 `auto` 的值，因此 `requires` 不必写
+  `fallback`。找不到时命令不运行并提示。
 - 选择某个解释器时代入它的绝对路径。这个文件后来被删除时，运行前的查找提示它不存在，打开菜单时它标为
   「未找到」。
 - 「浏览…」可以选择列表之外的解释器，选中的路径标为「自定义」。
+- 程序名整个是引用，条目须由 `"process"` 覆盖，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。

@@ -409,14 +409,16 @@ Winc 显示提示：消息写出找不到的程序，下方是插件给出的说
   服务器根目录。
 - 以 `~` 加用户名开头的路径，例如 `~alice/bin/python3`，无法确认，不阻止运行。
 - 设置的值是程序名时，与 `program` 写程序名时一样查找。
-- 设置为空时查找 `fallback`。没有 `fallback` 时这一项无需查找。
+- 设置为空时查找 `fallback`。没有 `fallback` 时查找该设置的 `discover.auto`，与运行时代入的值相同，见
+  [6.7 节](/docs/settings.md#自动代入的值)。两者都没有时这一项无需查找。
 - `fallback` 可以写成以 `macos`、`linux`、`windows` 和 `default` 为键的对象，每个值都是程序名。按查找的主机的
   系统取值，没有该系统的键时取 `default`，主机的系统尚未识别时同样取 `default`。没有可取的值时与没有写
-  `fallback` 相同。例如 `"fallback": { "windows": "py", "default": "python3" }`。
-- 提示和插件页面写出实际查找的对象：设置有值时为设置的值，为空时为 `fallback`。
+  `fallback` 相同，查找 `discover.auto`。例如 `"fallback": { "windows": "py", "default": "python3" }`。
+- 提示和插件页面写出实际查找的对象：设置有值时为设置的值，为空时为 `fallback` 或 `discover.auto`。
 - 判断重复时比较 `program` 的写法，因此两项可以引用不同的设置。
 
-示例：插件的脚本使用设置中的 Python 解释器，未设置时使用 `PATH` 中的 `python3`。
+示例：插件的脚本使用设置中的 Python 解释器，未设置时使用 `PATH` 中的 `python3`。设置为 `choice` 并写了
+`discover.auto` 时不必写 `fallback`，见 [6.7 节](/docs/settings.md#示例python-解释器)。
 
 ```jsonc
 {
