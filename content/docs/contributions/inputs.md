@@ -14,7 +14,7 @@ weight: 130
 | `description` | 字符串     | 否   | 显示在标题下方的说明                                                                     |
 | `type`        | 字符串     | 是   | 见下表                                                                                   |
 | `default`     | 与类型一致 | 否   | 默认值，也可以引用本插件的设置。`file` 和 `folder` 还可以写候选路径数组，见下文          |
-| `required`    | 布尔值     | 否   | 是否必须填写，默认为 `true`。只对 `text`、`file`、`folder`、`saveFile` 和 `secret` 有效  |
+| `required`    | 布尔值     | 否   | 是否必须填写，默认为 `true`。只对 `text`、`file`、`folder`、`saveFile` 和 `secret` 有效。带 `discover` 的 `choice` 写 `true` 时，一项也没有找到时提示所需的程序，见 [6.7 节](/docs/settings.md#须选择的输入) |
 | `remember`    | 布尔值     | 否   | 是否允许按项目记住，默认为 `true`。为 `false` 时该字段从不保存，每次运行都询问           |
 
 | `type`     | 值                   | 对话框中的控件         | 附加字段                                         |
@@ -22,7 +22,7 @@ weight: 130
 | `text`     | 字符串               | 文本框                 | `placeholder`：空白时显示的提示。`pattern`、`patternMessage`：见 [6.1 节](/docs/settings.md#61-声明) |
 | `number`   | 有限数值             | 数值输入框             | `min`、`max`：可选的范围，`min` 不得大于 `max`。`integer`：为 `true` 时只接受整数 |
 | `boolean`  | `true` 或 `false`    | 复选框                 | `flag`、`offFlag`：作为整个参数引用时代入的参数，见 [6.4 节](/docs/settings.md#展开为参数) |
-| `choice`   | `options` 中的一项   | 菜单                   | `options`：必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言) |
+| `choice`   | `options` 中的一项，带 `discover` 时见 [6.7 节](/docs/settings.md#67-查找候选值) | 菜单 | `options`：没有 `discover` 时必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言)。`discover`：打开菜单时查找候选值，见 [6.7 节](/docs/settings.md#67-查找候选值) |
 | `flags`    | `options` 中任意几项组成的数组 | 每个选项一个复选框 | `options`：必需，规则同 `flags` 设置，见 [6.1 节](/docs/settings.md#61-声明)。`optionLabels`：同 `choice` |
 | `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写且不含点号的扩展名列表   |
 | `folder`   | 已有文件夹的路径     | 文本框和「浏览」按钮   | 无                                               |
@@ -37,8 +37,8 @@ weight: 130
   引用 `choice` 或 `string` 设置，`flags` 引用 `flags` 设置。设置的当前值不满足字段的范围或不在 `options`
   中时，按没有默认值处理。
 - `flags` 的 `default` 也可以直接写成选项组成的数组，同一选项只能出现一次。
-- 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，`flags` 不勾选任何一项，`text` 和路径字段为空，
-  `number` 为空。
+- 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，带 `discover` 的 `choice` 为空文字「自动」，`flags`
+  不勾选任何一项，`text` 和路径字段为空，`number` 为空。
 - `secret` 输入不能有 `default`，`remember` 只能省略或为 `false`。对话框每次打开时该字段为空，值从不
   保存。`${input:<key>}` 引用机密输入时只能用于 `env` 的值，见 [6.6 节](/docs/settings.md#66-机密设置)。
 - `key` 无效或重复、缺少 `title`、`type` 未知、`default` 与类型、范围、`integer` 或 `pattern` 不符、`options` 有误、`min` 大于
@@ -121,6 +121,8 @@ weight: 130
 - 按钮上方显示「将运行：…」，即按当前填写的值代入后的命令行，随输入更新。`${file:path}` 等运行时
   才确定的变量按原样显示，机密设置显示为圆点。空参数和含有空白或引号的参数加引号显示。
 - Tab 与 Shift+Tab 在字段之间移动，回车在全部字段有效时运行，Esc 取消。
+- 带 `discover` 的 `choice` 字段在打开菜单时查找候选值，见 [6.7 节](/docs/settings.md#67-查找候选值)。值为空时控件显示
+  「自动」。
 - `flags` 字段的每个选项一行复选框。焦点在该字段上时 ↑ 和 ↓ 在选项之间移动，空格勾选或取消焦点所在的
   选项，点击选项同样切换。预览中勾选的选项各为一个参数。
 - 「浏览」打开系统的文件或文件夹对话框，从当前值所在的目录或项目目录开始。远程项目中只有 `folder`
