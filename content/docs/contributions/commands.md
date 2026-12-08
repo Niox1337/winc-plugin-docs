@@ -22,9 +22,10 @@ weight: 80
 | `problemPattern` | 字符串、对象或数组 | 否 | 从输出中识别问题位置，见下文「问题位置」 |
 | `runOnSave` | 布尔值或对象    | 否   | 保存文档后自动运行，见下文「保存时运行」   |
 | `confirm`   | 字符串          | 否   | 运行前请用户确认的文字，见下文「运行前确认」 |
+| `requires`  | 数组            | 否   | 命令需要的程序，见下文「需要的程序」       |
 | `when`      | 对象            | 否   | 命令可用的条件，字段与菜单的 `when` 相同，见 [5.10 节](/docs/contributions/menus.md) |
 
-除 `id`、`title`、`in`、`shell`、`platforms`、`confirm` 和 `when` 外，各字段与运行配置文件 `.winc/run.json` 相同。
+除 `id`、`title`、`in`、`shell`、`platforms`、`confirm`、`requires` 和 `when` 外，各字段与运行配置文件 `.winc/run.json` 相同。
 `command`、`args`、`cwd` 和 `env` 写成对象时按系统分别取值，见下文「按系统取值」。按系统取值和问题模式的名称
 只用于插件。条目中的未知字段被忽略并作为问题报告，条目照常加载。
 
@@ -327,6 +328,38 @@ weight: 80
   再确认，取消时已应用的值保留。
 - 同一窗口同时只有一个确认。确认等待回答期间，再次运行写了 `confirm` 的命令不起作用。
 - 写了 `confirm` 的命令不能保存时运行。同时写了 `runOnSave` 时，`runOnSave` 被忽略并报告，命令本身保留。
+
+## 需要的程序
+
+`requires` 列出命令运行前须能找到的程序，写法与清单顶层的 `requires` 相同，见
+[3.12 节](/docs/manifest.md#312-requires)。命令实际需要的程序是清单顶层的列表加上命令自己的列表。命令写了与顶层
+相同的 `program` 时，以命令的这一项代替顶层的那一项，因此命令可以给出更具体的说明。
+
+```jsonc
+{
+  "id": "typecheck",
+  "title": "Type Check",
+  "command": "mypy",
+  "args": ["."],
+  "in": "background",
+  "output": "notify",
+  "requires": [
+    {
+      "program": "mypy",
+      "message": "%requires.mypy%",
+      "url": "https://mypy.readthedocs.io/en/stable/getting_started.html"
+    }
+  ]
+}
+```
+
+- 运行前在命令运行的主机上查找，先于运行时输入、确认和保存。有程序找不到时命令不运行，提示写出找不到的
+  程序和 `message`，按钮「安装方法」在浏览器中打开 `url`。
+- 查找时先查看插件的语言服务器、格式化和修复的 `localBin` 列出的目录，再按 `PATH` 查找。
+- 从命令面板、快捷键、菜单、按钮和对话框运行时每次都查找，每次都提示。保存时运行的命令找不到程序时
+  不运行，在同一窗口中对同一项目的同一程序只提示一次。
+- 命令、菜单项和按钮不因程序找不到而隐藏。
+- 命令的 `requires` 写法有误时，该命令无效并作为问题报告。
 
 ## 问题位置
 

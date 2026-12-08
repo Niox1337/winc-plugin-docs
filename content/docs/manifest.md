@@ -20,6 +20,7 @@ weight: 30
   "description": "Zig 语言支持",
   "permissions": [{ "kind": "process", "command": "zig" }],
   "platforms": ["macos", "linux", "windows"],
+  "requires": [],
   "problemPatterns": {},
   "contributes": {
     "themes": [],
@@ -50,6 +51,7 @@ weight: 30
 | `description` | 字符串 | 否   | 插件说明              |
 | `permissions` | 数组   | 否   | 权限列表，见[第 4 节](/docs/permissions.md)   |
 | `platforms`   | 数组   | 否   | 支持的系统，见 [3.7 节](/docs/manifest.md#37-platforms) |
+| `requires`    | 数组   | 否   | 插件需要的程序，见 [3.12 节](/docs/manifest.md#312-requires) |
 | `problemPatterns` | 对象 | 否 | 命名的问题模式，供命令按名称引用，见 [5.8 节](/docs/contributions/commands.md#命名的模式) |
 | `contributes` | 对象   | 否   | 各项用法，见[第 5 节](/docs/contributions/_index.md)   |
 
@@ -171,6 +173,7 @@ weight: 30
 - 某类用法不是数组。
 - 某一条目缺少必需字段、类型不符或路径不合规。
 - 条目的 `platforms` 写法有误，或含有顶层未列出的系统。
+- 清单顶层 `requires` 的某一项写法有误，只忽略这一项，见 [3.12 节](/docs/manifest.md#312-requires)。
 - 启动程序的条目未被权限覆盖。
 - 条目引用了未声明的设置项。
 - 条目与其他插件的用法冲突。
@@ -213,10 +216,10 @@ commands[2]（build）：缺少必需的字段「in」，可用的取值为 "ter
 
 | 位置                 | 字段                                                        |
 | -------------------- | ----------------------------------------------------------- |
-| 清单顶层             | `name`、`description`                                       |
+| 清单顶层             | `name`、`description`，`requires` 中的 `message`            |
 | `settings`           | `title`、`description`、`placeholder`、`patternMessage`、`optionLabels` |
 | `inputs`             | `title`、`description`、`placeholder`、`patternMessage`、`optionLabels` |
-| `commands`           | `title`、`confirm`                                          |
+| `commands`           | `title`、`confirm`，`requires` 中的 `message`               |
 | `menus`、`buttons`   | `title`                                                     |
 | `dialogs`            | `title`、`description`，按钮行的 `title`、`description`、`label`，底部按钮的 `title` |
 
@@ -331,3 +334,119 @@ Winc 自身也为清单提供检查与补全。名为 `plugin.json` 且满足以
 
 检查只针对清单本身。主题文件、语言文件等其他文件中的问题仍在插件页面中显示，见
 [12.1 节](/docs/diagnostics.md#121-插件页面中的提示)。
+
+## 3.12 `requires`
+
+`requires` 声明插件需要的程序。用户运行命令时，Winc 先确认这些程序存在。有程序找不到时命令不运行，
+Winc 显示提示：消息写出找不到的程序，下方是插件给出的说明，按钮「安装方法」在浏览器中打开插件给出的
+页面。Winc 只确认程序或文件存在，不运行它们。
+
+| 字段       | 类型   | 必需 | 说明                                                                 |
+| ---------- | ------ | ---- | -------------------------------------------------------------------- |
+| `program`  | 字符串 | 是   | 程序名，不含路径和参数，例如 `cargo`。也可以整个写成 `${setting:<键>}`，见下文「引用设置」 |
+| `fallback` | 字符串 | 否   | 引用的设置为空时查找的程序名，只能与引用设置的 `program` 一起使用    |
+| `message`  | 字符串 | 否   | 提示和插件页面中显示的说明，至多 500 个字符，可以写成 `%键%` 由语言文件翻译 |
+| `url`      | 字符串 | 否   | 安装或帮助页面的地址，须为带主机名的 `https://` 地址                 |
+
+- `requires` 至多 16 项，同一列表中 `program` 的写法不能重复。
+- 程序名的规则与[进程权限](/docs/permissions.md#41-进程权限)中的程序名相同。
+- 命令也可以写 `requires`，见 [5.8 节](/docs/contributions/commands.md#需要的程序)。命令实际需要的程序是清单顶层的列表加上
+  命令自己的列表，命令写了与顶层相同的 `program` 时，以命令的这一项代替顶层的那一项。
+- 顶层写法有误的项被忽略并作为问题报告，其余各项照常生效。问题标在出错的字段上：未知的键、空的或无效的
+  `program`、不是 `https://` 的 `url`，以及重复的 `program`。`winc plugin check` 报告同样的问题。
+
+### 何时查找
+
+- 用户运行命令时。从命令面板、快捷键、菜单、按钮和对话框运行时都会查找，查找先于运行时输入、确认和
+  保存。保存时运行的命令（`runOnSave`）同样先查找。
+- 插件提供的格式化、修复和语言服务器将要使用时。程序找不到时这一项跳过，不运行。提交前的格式化同样
+  跳过这一项。
+- 打开插件页面时，见下文「插件页面」。
+- 启动 Winc、打开项目和加载插件时不查找。命令、菜单项和按钮不因程序找不到而隐藏。
+
+用户运行命令、手动格式化或修复，以及要求启动语言服务器时，每次都提示。保存时自动运行的命令、保存时
+格式化和修复，以及打开文件时启动的语言服务器，在同一窗口中对同一项目的同一程序只提示一次，不在每次
+保存时重复提示。
+
+### 查找的位置
+
+查找在命令运行的主机上进行：本机项目在本机，WSL 项目在发行版内，远程项目在远程主机上。格式化和修复
+在文件所在的主机上查找，语言服务器在服务器根目录所在的主机上查找。本机项目的命令经 WSL 的 shell 运行时
+无法确定发行版，不查找。
+
+程序名先在项目中查找，再按 `PATH` 查找，与查找工具本身的方式相同：
+
+- 命令和插件页面查看插件的语言服务器、格式化和修复的 `localBin` 列出的全部目录。插件没有写 `localBin` 时
+  只按 `PATH` 查找。
+- 格式化和修复查看自己的 `localBin`，没有写时查看 `node_modules/.bin`、`.venv/bin` 和 `venv/bin`，见
+  [5.5 节](/docs/contributions/formatters.md#项目中的程序)。
+- 语言服务器查看自己的 `localBin`，见 [5.4 节](/docs/contributions/language-servers.md#项目中的程序)。
+
+无法查询时，例如远程主机没有应答，不阻止运行。
+
+### 引用设置
+
+`program` 整个写成 `${setting:<键>}` 时，查找的对象由该设置的当前值决定。引用的设置须为 `file` 类型，或
+每个选项都是程序名、绝对路径或以 `~/` 开头的路径的 `choice` 类型，选项也可以是空文字。引用其他设置、
+未声明的设置，或引用只是值的一部分时，该项无效。
+
+- 设置的值是绝对路径或以 `~/` 开头的路径时，该文件须存在。`~/` 相对于运行主机上用户的主目录。
+- 设置的值是程序名时，与 `program` 写程序名时一样查找。
+- 设置为空时查找 `fallback`。没有 `fallback` 时这一项无需查找。
+- 提示和插件页面写出实际查找的对象：设置有值时为设置的值，为空时为 `fallback`。
+- 判断重复时比较 `program` 的写法，因此两项可以引用不同的设置。
+
+示例：插件的脚本使用设置中的 Python 解释器，未设置时使用 `PATH` 中的 `python3`。
+
+```jsonc
+{
+  "id": "acme.pyscripts",
+  "name": "Python scripts",
+  "version": "1.0.0",
+  "winc": ">=0.2.441",
+  "permissions": ["process"],
+  "requires": [
+    {
+      "program": "${setting:python}",
+      "fallback": "python3",
+      "message": "%requires.python%",
+      "url": "https://www.python.org/downloads/"
+    }
+  ],
+  "contributes": {
+    "settings": [
+      { "key": "python", "title": "Python 解释器", "type": "file", "default": "", "placeholder": "python3" }
+    ],
+    "commands": [
+      {
+        "id": "report",
+        "title": "Project Report",
+        "command": "sh",
+        "args": ["${plugin:dir}/report.sh"],
+        "env": { "PYTHON": "${setting:python}" },
+        "in": "terminal"
+      }
+    ]
+  }
+}
+```
+
+```jsonc
+// locales/zh-CN.json
+{
+  "requires.python": "插件的脚本需要 Python 3.11 或更高版本。"
+}
+```
+
+`report.sh` 用 `"${PYTHON:-python3}"` 运行脚本。未设置解释器时，运行命令前在 `PATH` 中查找 `python3`。
+设置为 `/opt/homebrew/bin/python3.12` 而该文件不存在时，命令不运行，提示「未找到「/opt/homebrew/bin/python3.12」」，
+下方为说明，按钮「安装方法」打开 Python 的下载页面。
+
+### 插件页面
+
+插件页面的「需要的程序」一组列出插件和它的各命令需要的程序，同一程序只列一次。每行写出程序名或路径、
+说明和查找结果：「正在查找…」「已找到」「未找到」或「无法查找」。写了 `url` 的行带有「安装方法…」链接，
+点击后在浏览器中打开。
+
+打开插件页面和插件的设置改变时在后台查找，不影响页面的显示。查找在当前项目所在的主机上进行，没有打开
+项目时在本机，先查看插件的 `localBin` 列出的目录，再按 `PATH` 查找。

@@ -73,6 +73,7 @@ plugin.json
 ├── winc               字符串    必需   比较式，以逗号分隔
 ├── description        字符串    可选
 ├── permissions        数组      可选   "process" 或 { kind, command, args? }
+├── requires           数组      可选   { program, fallback?, message?, url? }
 ├── problemPatterns    对象      可选   名称到问题模式的映射
 └── contributes        对象      可选
     ├── themes             [路径]
@@ -89,7 +90,7 @@ plugin.json
     ├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
     ├── commands           [{ id, title, command, shell?, args?, cwd?, env?, in,       启动程序
     │                         stdin?, output?, save?, problemPattern?, runOnSave?,
-    │                         when?, confirm? }]
+    │                         when?, confirm?, requires? }]
     │                      command、args、cwd、env 可写成 { macos?, linux?, windows?, default? }
     ├── menus              [{ command, where, title?, icon?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
