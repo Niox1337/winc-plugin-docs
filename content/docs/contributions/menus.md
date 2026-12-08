@@ -72,7 +72,8 @@ weight: 100
 - Winc 只在有已启用的插件使用 `gitHosts` 时读取仓库的 `config` 文件，不运行 `git`，工作树和子模块的
   `.git` 文件所指的目录也会跟随。读取在后台进行，读完之前条件不满足。该文件改变后条件随之更新。
 - `settings` 的值须是该设置可以取到的值：与设置同类型，选项设置须为 `options` 之一，数值须在 `min` 与
-  `max` 之间，并满足 `integer` 与 `pattern` 等约束。未知的设置标识、机密设置和不符合声明的值使条目无效。
+  `max` 之间，并满足 `integer` 与 `pattern` 等约束。未知的设置标识、机密设置、`flags` 设置和不符合声明的值
+  使条目无效。
   设置改变后条件随之更新。
 - 目录没有扩展名，也没有语言。对目录使用 `languages` 或 `extensions` 时条件不满足。
 - `platforms` 按 [3.7 节](/docs/manifest.md#37-platforms)的规则确定主机：本机项目和未打开项目时为本机，WSL 项目为 Linux，

@@ -12,8 +12,10 @@ weight: 60
 | `description` | 字符串     | 否              | 说明                                                                                                   |
 | `type`        | 字符串     | 是              | 见下表                                                                                                 |
 | `default`     | 与类型一致 | `secret` 以外必需 | 默认值，须满足全部约束。`secret` 不得填写                                                            |
-| `options`     | 字符串数组 | `choice` 时必需 | 可选值，不得重复。其他类型不得填写                                                                     |
-| `optionLabels`| 字符串数组 | 否              | `choice` 时各选项的显示文字，长度与 `options` 相同，见 [3.10 节](/docs/manifest.md#310-多语言)。其他类型不得填写         |
+| `options`     | 字符串数组 | `choice` 和 `flags` 时必需 | 可选值，不得重复。`flags` 的每一项是原样传递的一个参数，不能为空，不能引用变量，至多 32 项。其他类型不得填写 |
+| `optionLabels`| 字符串数组 | 否              | `choice` 和 `flags` 时各选项的显示文字，长度与 `options` 相同，见 [3.10 节](/docs/manifest.md#310-多语言)。其他类型不得填写 |
+| `flag`        | 字符串或字符串数组 | 否      | `boolean` 作为整个参数引用、值为 `true` 时代入的参数，见 [6.4 节](/docs/settings.md#展开为参数)。其他类型不得填写 |
+| `offFlag`     | 字符串或字符串数组 | 否      | `boolean` 值为 `false` 时代入的参数，只能与 `flag` 一起使用。省略时不代入参数                          |
 | `placeholder` | 字符串     | 否              | 输入框空白时显示的提示，用于 `string`、`file`、`folder` 和 `secret`                                     |
 | `multiline`   | 布尔       | 否              | `string` 为 `true` 时使用多行输入框                                                                     |
 | `extensions`  | 字符串数组 | 否              | `file` 可选择的扩展名，小写且不含点号                                                                   |
@@ -28,6 +30,7 @@ weight: 60
 | `boolean` | `true` 或 `false`  | 开关                     |
 | `number`  | 有限数值           | 数值输入框               |
 | `choice`  | `options` 中的一项 | 菜单                     |
+| `flags`   | `options` 中任意几项组成的数组 | 每个选项一个复选框 |
 | `file`    | 文件路径           | 文本框和「…」按钮        |
 | `folder`  | 文件夹路径         | 文本框和「…」按钮        |
 | `secret`  | 字符串             | 遮盖内容的文本框，见 [6.6 节](/docs/settings.md#66-机密设置) |
@@ -37,6 +40,9 @@ weight: 60
   用户主目录。`${setting:<key>}` 代入展开后的路径。「…」按钮打开系统的选择面板，从当前
   值所在的目录或主目录开始，选中的路径显示为绝对路径。
 - 多行输入框中回车换行，⌘回车提交。设置页面的行中多行的值以「⏎」连接显示。
+- `flags` 的值是勾选的选项组成的数组，例如 `["-Wall", "-Wextra"]`，同一选项只能出现一次，可以为空数组。
+  设置页面中各选项的复选框在标题右侧从上往下排列。用键盘选中这一行后，↑ 和 ↓ 先在选项之间移动，空格或
+  回车勾选或取消焦点所在的选项。
 - 输入的值不满足约束时，控件下方显示 `patternMessage`，或通用的范围、整数、路径说明，值不保存。插件
   对话框中存在这样的值时「应用」和运行命令的按钮不可用。
 - `default` 与类型不符或不满足约束、`options` 有误、含有该类型不允许的字段、`pattern` 无法编译或 `key`
@@ -57,6 +63,7 @@ weight: 60
 ```
 
 - 未修改的设置项使用默认值。
+- `flags` 的值保存为数组，按 `options` 的顺序写入。
 - 保存的值与声明的类型不符，不在 `options` 之中，或不满足约束时，使用默认值。不满足约束的值在插件
   页面中报告一次。
 - 机密设置不写入 `config.json`，见 [6.6 节](/docs/settings.md#66-机密设置)。
@@ -102,9 +109,54 @@ weight: 60
 | 语言服务器、格式化、修复的 `command` | 按 Winc 的命令拆分规则加引号，值作为一个完整参数 |
 | `args`、`cwd`、`env` 的值            | 原样替换                                         |
 
-字符串和 `choice` 的值按文字替换，布尔值替换为 `true` 或 `false`，数值替换为其十进制写法。
+字符串和 `choice` 的值按文字替换，布尔值替换为 `true` 或 `false`，数值替换为其十进制写法。以下几种引用
+例外，见下文「展开为参数」。
 
 当前文件与项目的变量（[5.8 节](/docs/contributions/commands.md)）使用同一套替换规则。引用未声明的设置项时，该条目被丢弃并报告。机密设置只能在插件命令的 `env` 中引用，见 [6.6 节](/docs/settings.md#66-机密设置)。程序名中含有引用时，条目须由 `"process"` 覆盖，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。
+
+### 展开为参数
+
+以下引用单独构成 `args` 中的一项，或交给 shell 的 `command` 中单独的一个词时，展开为零到多个参数。在
+`command` 中每个参数按所用 shell 的规则单独加引号，在 `args` 中每个参数原样传递：
+
+| 引用的设置或输入             | 展开为                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| 写了 `flag` 的 `boolean`     | 值为 `true` 时为 `flag` 的各项，为 `false` 时为 `offFlag` 的各项         |
+| `flags`                      | 勾选的各个选项，按 `options` 的顺序排列                                  |
+| `choice`，值为空文字         | 不代入参数                                                               |
+
+没有可代入的参数时，`args` 中的这一项和命令行中的这个词被去掉，不会留下空参数。
+
+```jsonc
+{ "key": "optimize", "title": "Optimize", "type": "boolean", "default": true,
+  "flag": "-O2", "offFlag": ["-O0", "-g"] }
+```
+
+`"args": ["${setting:optimize}", "main.c"]` 在开启时传入 `-O2 main.c`，关闭时传入 `-O0 -g main.c`。
+
+```jsonc
+{ "key": "warnings", "title": "Warnings", "type": "flags", "default": ["-Wall"],
+  "options": ["-Wall", "-Wextra", "-Werror"], "optionLabels": ["All", "Extra", "As errors"] }
+```
+
+`"command": "cc ${setting:warnings} main.c"` 只勾选 All 时运行 `cc -Wall main.c`，全部取消时运行 `cc main.c`。
+
+```jsonc
+{ "key": "std", "title": "Standard", "type": "choice", "default": "",
+  "options": ["", "-std=c11", "-std=c17"], "optionLabels": ["Compiler default", "C11", "C17"] }
+```
+
+`"args": ["${setting:std}", "main.c"]` 选中 Compiler default 时只传入 `main.c`。
+
+- 写了 `flag` 的布尔设置或输入和 `flags` 只能这样引用。写在一项或一个词的中间（例如 `-W${setting:warnings}`）、
+  引号之内、`"shell": false` 的 `command`、`cwd`、`env` 的值、`output.path`、输入的默认值，或语言服务器、格式化
+  和修复的命令中时，条目无效并报告。`choice` 在这些位置仍按文字代入。
+- `flag`、`offFlag` 和 `flags` 的选项原样传递，不能引用变量。`flag` 和 `offFlag` 写成数组时不能为空，至多 32 项。
+- `flags` 不能用于 `when.settings` 和对话框行的 `when.values`。写了 `flag` 的布尔设置在条件中仍按 `true` 或
+  `false` 比较。
+- 带参数的进程权限按替换前的原文比较 `args` 的开头。展开为参数的引用不与权限中的任何一项相同，即使展开后
+  与之相同，因此权限要求的参数须原样写在这些引用之前，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。交给 shell 的
+  `command` 以这样的引用开头时，展开后可能没有参数，使下一个词成为程序，条目须由 `"process"` 覆盖。
 
 ## 6.5 最小示例
 

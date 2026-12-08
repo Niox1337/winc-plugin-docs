@@ -241,8 +241,8 @@ commands[2]（build）：缺少必需的字段「in」，可用的取值为 "ter
 
 ### 选项文字
 
-`choice` 类型的设置和运行时输入可以写 `optionLabels`，为 `options` 中的每一项提供显示文字。
-`optionLabels` 为字符串数组，长度须与 `options` 相同，每一项可以是 `%<键>%` 引用。菜单和对话框中
+`choice` 和 `flags` 类型的设置和运行时输入可以写 `optionLabels`，为 `options` 中的每一项提供显示文字。
+`optionLabels` 为字符串数组，长度须与 `options` 相同，每一项可以是 `%<键>%` 引用。菜单、复选框和对话框中
 显示 `optionLabels` 的文字，保存的值、`${setting:...}`、`${input:...}`、默认值和校验仍使用 `options`
 中的值。长度不符或含有非字符串项的条目无效。未写 `optionLabels` 时显示选项的值。
 

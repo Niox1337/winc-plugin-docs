@@ -95,10 +95,10 @@ plugin.json
     ├── buttons            [{ command, where, title, icon?, when? }]
     ├── settings           [{ key, title, description?, type, default?, options?, optionLabels?,
     │                         placeholder?, multiline?, extensions?, min?, max?, integer?,
-    │                         pattern?, patternMessage? }]
+    │                         pattern?, patternMessage?, flag?, offFlag? }]
     ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
     │                         placeholder?, min?, max?, integer?, pattern?, patternMessage?,
-    │                         options?, optionLabels?, extensions? }]
+    │                         options?, optionLabels?, extensions?, flag?, offFlag? }]
     └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
                            fields: [key | { key, when? } | { title, label, command, when? }]
 when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }

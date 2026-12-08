@@ -38,6 +38,9 @@ weight: 120
 | …设置的 … 会改变程序的查找或加载方式，需要 "process" 权限 | 命令的 `env` 设置了 `PATH` 等变量，插件没有声明 `"process"`，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
 | …经 shell 运行 …，但 … 的权限只覆盖 "shell": false 的命令 | 带参数的权限只覆盖直接启动的命令，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
 | …启动 …，但它的权限要求「args」以 … 开头            | 命令的 `args` 与带参数的权限不符，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
+| …中不能这样使用 …，它展开为完整的参数……             | 写了 `flag` 的布尔或 `flags` 的引用不是 `args` 中单独的一项或命令行中单独的一个词，见 [6.4 节](/docs/settings.md#展开为参数) |
+| …中不能引用 …，开关参数按原文传递                   | `flag`、`offFlag` 或 `flags` 的选项中写了变量                               |
+| …条件不能读取「flags」类型的设置或输入……           | `when.settings` 或对话框行的 `when.values` 引用了 `flags`                   |
 | …不是内置图标，内置图标有 …                         | 按钮或菜单项的 `winc:` 图标名称有误，见 [5.11 节](/docs/contributions/buttons.md#图标) |
 | …须为内置图标，例如 "winc:run"                      | 菜单项的 `icon` 不是 `winc:` 开头的名称                                    |
 | 已忽略未知的键「…」……                               | 条目或清单顶层有未知字段，照常加载。名称与某个可用字段相近时给出该字段      |

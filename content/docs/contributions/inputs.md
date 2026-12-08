@@ -21,8 +21,9 @@ weight: 130
 | ---------- | -------------------- | ---------------------- | ------------------------------------------------ |
 | `text`     | 字符串               | 文本框                 | `placeholder`：空白时显示的提示。`pattern`、`patternMessage`：见 [6.1 节](/docs/settings.md#61-声明) |
 | `number`   | 有限数值             | 数值输入框             | `min`、`max`：可选的范围，`min` 不得大于 `max`。`integer`：为 `true` 时只接受整数 |
-| `boolean`  | `true` 或 `false`    | 复选框                 | 无                                               |
+| `boolean`  | `true` 或 `false`    | 复选框                 | `flag`、`offFlag`：作为整个参数引用时代入的参数，见 [6.4 节](/docs/settings.md#展开为参数) |
 | `choice`   | `options` 中的一项   | 菜单                   | `options`：必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言) |
+| `flags`    | `options` 中任意几项组成的数组 | 每个选项一个复选框 | `options`：必需，规则同 `flags` 设置，见 [6.1 节](/docs/settings.md#61-声明)。`optionLabels`：同 `choice` |
 | `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写且不含点号的扩展名列表   |
 | `folder`   | 已有文件夹的路径     | 文本框和「浏览」按钮   | 无                                               |
 | `saveFile` | 将要创建或覆盖的文件 | 文本框和「浏览」按钮   | `extensions`：同上                               |
@@ -31,10 +32,13 @@ weight: 130
 - `text`、`file`、`folder` 和 `saveFile` 的 `default` 可以使用 [5.8 节](/docs/contributions/commands.md)的 `${file:...}`、
   `${project:root}`、`${host:...}` 以及 `${setting:<key>}`，在对话框打开时展开。`${selection:text}` 和 `${input:...}`
   不能用于默认值。变量在当时不可用时，该字段留空。
-- `number`、`boolean` 和 `choice` 的 `default` 可以写成字符串 `"${setting:<key>}"`，整个值只能是这一个
+- `number`、`boolean`、`choice` 和 `flags` 的 `default` 可以写成字符串 `"${setting:<key>}"`，整个值只能是这一个
   引用。所引用的设置须为同类型：`number` 引用 `number` 设置，`boolean` 引用 `boolean` 设置，`choice`
-  引用 `choice` 或 `string` 设置。设置的当前值不满足字段的范围或不在 `options` 中时，按没有默认值处理。
-- 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，`text` 和路径字段为空，`number` 为空。
+  引用 `choice` 或 `string` 设置，`flags` 引用 `flags` 设置。设置的当前值不满足字段的范围或不在 `options`
+  中时，按没有默认值处理。
+- `flags` 的 `default` 也可以直接写成选项组成的数组，同一选项只能出现一次。
+- 没有默认值时，`boolean` 为未勾选，`choice` 为第一项，`flags` 不勾选任何一项，`text` 和路径字段为空，
+  `number` 为空。
 - `secret` 输入不能有 `default`，`remember` 只能省略或为 `false`。对话框每次打开时该字段为空，值从不
   保存。`${input:<key>}` 引用机密输入时只能用于 `env` 的值，见 [6.6 节](/docs/settings.md#66-机密设置)。
 - `key` 无效或重复、缺少 `title`、`type` 未知、`default` 与类型、范围、`integer` 或 `pattern` 不符、`options` 有误、`min` 大于
@@ -70,7 +74,22 @@ weight: 130
 
 `${input:<key>}` 只能用于插件命令的 `command`、`args`、`cwd`、`env` 的值和 `output` 的 `path`，替换规则与
 `${setting:...}` 相同，见 [6.4 节](/docs/settings.md#64-在命令中引用设置)。布尔值替换为 `true` 或 `false`，数值替换为其
-十进制写法。
+十进制写法。写了 `flag` 的布尔输入、`flags` 输入和值为空文字的 `choice` 输入单独作为一项或一个词时展开为
+零到多个参数，见 [6.4 节](/docs/settings.md#展开为参数)。
+
+例如以下输入让用户在运行时选择警告选项，默认勾选全局设置 `warnings` 中勾选的选项，勾选 All 和 Extra
+时运行 `cc -fsyntax-only -Wall -Wextra <文件>`：
+
+```jsonc
+"inputs": [
+  { "key": "extra", "title": "Extra warnings", "type": "flags", "default": "${setting:warnings}",
+    "options": ["-Wall", "-Wextra", "-Werror"], "optionLabels": ["All", "Extra", "As errors"] }
+],
+"commands": [
+  { "id": "check", "title": "C: Check", "in": "terminal", "shell": false, "command": "cc",
+    "args": ["-fsyntax-only", "${input:extra}", "${file:path}"] }
+]
+```
 
 - `file`、`folder` 和 `saveFile` 代入的是绝对路径。用户输入的相对路径相对于项目目录，未打开项目时
   相对于当前文件所在目录。对话框中按用户输入的形式显示和保存路径，在项目目录内选择的路径显示为
@@ -102,6 +121,8 @@ weight: 130
 - 按钮上方显示「将运行：…」，即按当前填写的值代入后的命令行，随输入更新。`${file:path}` 等运行时
   才确定的变量按原样显示，机密设置显示为圆点。空参数和含有空白或引号的参数加引号显示。
 - Tab 与 Shift+Tab 在字段之间移动，回车在全部字段有效时运行，Esc 取消。
+- `flags` 字段的每个选项一行复选框。焦点在该字段上时 ↑ 和 ↓ 在选项之间移动，空格勾选或取消焦点所在的
+  选项，点击选项同样切换。预览中勾选的选项各为一个参数。
 - 「浏览」打开系统的文件或文件夹对话框，从当前值所在的目录或项目目录开始。远程项目中只有 `folder`
   显示「浏览」，使用 Winc 的远程文件夹选择器，`file` 和 `saveFile` 只能直接输入路径。
 - 远程项目中输入路径时只检查格式和扩展名，文件或文件夹是否存在在点击「运行」时检查。
@@ -113,7 +134,8 @@ weight: 130
 
 记住的值由 Winc 保存在 `state.json` 的 `pluginInputs` 中，按项目目录、插件标识和输入标识组织，
 不写入用户 `config.json`。未打开项目时的单个文件共用一组记住的值。最多保留 50 个项目，超出时丢弃
-最久未使用的项目。保存的值与字段类型不再相符时被忽略。
+最久未使用的项目。保存的值与字段类型不再相符时被忽略。`flags` 的值保存为按 `options` 顺序排列的数组，
+「此项目记住的值」中列出所勾选选项的显示文字，没有勾选时显示「无」。
 
 保存时只记下与默认值不同的字段，与默认值相同的字段不保存，以后继续跟随默认值。默认值引用了设置时，
 这类字段跟随全局设置：修改插件设置后，下一次运行即使用新值。把字段改回默认值并保存，就取消了该项目

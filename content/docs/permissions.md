@@ -116,6 +116,9 @@ Windows 主机相同：
   `${plugin:dir}/` 开头时须与命令的 `command` 原文相同，这时可以省略 `args`，表示以任意参数直接启动该文件。
 - `args` 按替换变量之前的原文逐项比较，命令的参数须以这几项开头，之后可以有其他参数。上例只允许
   `sh <插件目录>/scripts/test.sh …`，不允许 `sh -c …` 或启动其他脚本。
+- 展开为参数的引用（见 [6.4 节](/docs/settings.md#展开为参数)）不与权限中的任何一项相同，即使展开后与之相同。
+  例如 `{ "kind": "process", "command": "git", "args": ["status"] }` 覆盖 `"args": ["status", "${setting:format}"]`，
+  不覆盖 `"args": ["${setting:format}", "status"]`。
 - 权限中只能引用 `${plugin:dir}`，引用其他变量时清单无效。`${plugin:dir}` 可以出现在 `args` 的任意一项中，
   在 `command` 中只能写在开头，其后的部分须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。
 - 交由 shell 执行的命令不受第三种形式覆盖。`{ "kind": "process", "command": "sh" }` 这样的单个程序权限仍然
