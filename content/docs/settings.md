@@ -162,10 +162,11 @@ weight: 60
 - 写了 `flag` 的布尔设置或输入和 `flags` 只能这样引用。写在一项或一个词的中间（例如 `-W${setting:warnings}`）、
   引号之内、`"shell": false` 的 `command`、`cwd`、`env` 的值、`output.path`、输入的默认值，或语言服务器、格式化
   和修复的命令中时，条目无效并报告。`choice` 在这些位置仍按文字代入。
-- `command` 中单独的一个词指前后是空格、制表符或命令的开头与结尾，且在 Winc 可能使用的每种 shell 中都不在
-  引号之内、没有被转义的词。这些 shell 包括 POSIX shell、PowerShell、cmd、fish 和 Nushell。例如
+- `command` 中单独的一个词指前后是空格、制表符、换行或命令的开头与结尾，且在 Winc 可能使用的每种 shell 中
+  都不在引号之内、没有被转义的词。这些 shell 包括 POSIX shell、PowerShell、cmd、fish 和 Nushell。例如
   `cc a\ ${setting:warnings}` 中的反斜杠转义了前面的空格，`` cc a` ${setting:warnings} `` 中的反引号在 PowerShell
-  中转义了空格，这两种写法都无效。
+  中转义了空格，这两种写法都无效。行尾的引用之后须直接换行：POSIX shell 把换行前的回车（`\r\n` 中的 `\r`）
+  当作词的一部分，引用之后紧跟 `\r\n` 时同样无效。
 - `flag`、`offFlag` 和 `flags` 的选项原样传递，不能引用变量。`flag` 和 `offFlag` 写成数组时不能为空，至多 32 项。
 - `flags` 不能用于 `when.settings` 和对话框行的 `when.values`。写了 `flag` 的布尔设置在条件中仍按 `true` 或
   `false` 比较。
