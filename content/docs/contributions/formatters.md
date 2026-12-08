@@ -12,6 +12,7 @@ weight: 50
 | `platforms`    | 字符串数组 | 否   | 命令可运行的系统，与语言服务器相同           |
 | `formatOnSave` | 布尔       | 否   | 为 `true` 时该语言默认开启「保存时格式化」   |
 | `localBin`     | 字符串数组 | 否   | 先于 `PATH` 查找程序的项目目录，见下文「项目中的程序」 |
+| `when`         | 对象       | 否   | 按插件设置决定是否使用该条目，规则与[语言服务器](/docs/contributions/language-servers.md#按设置启用)相同 |
 
 ## 命令约定
 

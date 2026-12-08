@@ -83,9 +83,10 @@ plugin.json
     │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar?, editor? }]
     │                      editor: { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
     ├── grammarFragments   [路径]
-    ├── languageServers    [{ language, command, localBin? }]                  启动程序
-    ├── formatters         [{ language, command, formatOnSave?, localBin? }]   启动程序
-    ├── fixers             [{ language, command, localBin? }]                  启动程序
+    ├── languageServers    [{ language, command, localBin?, when? }]           启动程序
+    ├── formatters         [{ language, command, formatOnSave?, localBin?,     启动程序
+    │                         when? }]
+    ├── fixers             [{ language, command, localBin?, when? }]           启动程序
     ├── snippets           [{ language, path }]
     ├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
     ├── commands           [{ id, title, command, shell?, args?, cwd?, env?, in,       启动程序
@@ -104,5 +105,5 @@ plugin.json
     └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
                            fields: [key | { key, when? } | { title, label, command, when? }]
 when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }
-      values 只用于对话框行
+      values 只用于对话框行，languageServers、formatters、fixers 的 when 只用 settings
 ```
