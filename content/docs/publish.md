@@ -83,7 +83,7 @@ gh repo edit acme/winc-zig --add-topic winc-plugin
 
 ## 11.7 命令行工具
 
-`winc` 可执行文件提供 `plugin` 子命令，不打开窗口，输出使用系统语言：
+`winc` 可执行文件提供 `plugin` 子命令，不打开窗口：
 
 ```text
 winc plugin new <插件标识> [-o 目录]
@@ -95,6 +95,10 @@ winc plugin import-vscode <扩展目录> [-o 输出目录]
 未给出目录时使用当前目录。当前目录中有名为 `plugin` 的文件或目录、且其后不是已知命令时，
 `winc plugin` 仍按打开该文件或目录处理。Windows 上从命令提示符或 PowerShell 运行时，输出写到
 该控制台。
+
+输出的语言取环境变量 `LC_ALL`、`LC_MESSAGES`、`LANG` 中第一个非空的值，例如 `LANG=zh_CN.UTF-8` 时输出中文，
+值为 `C` 或 `POSIX` 时输出英文。这些变量都没有设置，或指定了 Winc 没有的语言时，使用系统语言：macOS 取系统
+设置中的首选语言，Windows 取显示语言。在 CI 中需要固定的输出语言时设置 `LC_ALL`。
 
 ### `new`
 
