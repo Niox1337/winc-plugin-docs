@@ -57,7 +57,7 @@ weight: 110
 | 用途       | 名称 |
 | ---------- | ---- |
 | 运行与调试 | `winc:run`（三角形）、`winc:launch`（方框中的三角形）、`winc:stop`、`winc:pause`、`winc:restart`（逆时针箭头）、`winc:refresh`、`winc:sync`、`winc:debug`（虫子） |
-| 构建与测试 | `winc:test`（圆圈中的勾）、`winc:check`（勾）、`winc:task`（方框中的勾）、`winc:build`（扳手）、`winc:settings`、`winc:configure`（齿轮）、`winc:package`（盒子）、`winc:deploy`（火箭） |
+| 构建与测试 | `winc:test`（圆圈中的勾）、`winc:check`（勾）、`winc:task`（方框中的勾）、`winc:checklist`（清单）、`winc:build`（扳手）、`winc:hammer`（锤子）、`winc:settings`、`winc:configure`（齿轮）、`winc:package`（盒子）、`winc:deploy`（火箭） |
 | 终端与脚本 | `winc:terminal`、`winc:script`（命令提示符） |
 | 传送       | `winc:export`（外部链接）、`winc:upload`、`winc:download`、`winc:send`、`winc:share` |
 | 编辑       | `winc:format`、`winc:lint`（带勾的盾牌）、`winc:diff`、`winc:search`、`winc:filter`、`winc:clean`（橡皮擦）、`winc:delete`（垃圾桶）、`winc:copy`、`winc:save`、`winc:list`、`winc:generate`（星光）、`winc:print` |
