@@ -54,7 +54,7 @@ weight: 70
 
 尚未安装任何插件时，「已安装」一组中除提示外还有两行：
 
-- 「官方插件」的「安装…」从 `https://github.com/Niox1337/winc-plugins` 安装官方插件，经过与「从 Git 地址
+- 「官方插件」的「安装…」从 `https://github.com/DEEIX-AI/winc-plugins` 安装官方插件，经过与「从 Git 地址
   安装」相同的流程，先选择要安装的插件，见 [9.1 节](/docs/install.md#一个来源中的多个插件)。
 - 「社区插件」的「浏览」加载社区插件列表并转到该组，见 [9.4 节](/docs/install.md#94-社区插件列表)。
 
