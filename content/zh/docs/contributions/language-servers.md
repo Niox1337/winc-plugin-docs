@@ -28,6 +28,28 @@ weight: 50
 - 清单写了 `requires` 时，服务器启动前先查找这些程序，见[需要的程序](/docs/manifest/requires.md#何时查找)。
 - 语言服务器设置中对应语言的行注明「来自 <插件名称>」。
 
+## 支持的功能
+
+Winc 只使用服务器在初始化时声明支持的功能。服务器未声明的功能保持 Winc 自带的行为。
+
+| 功能 | LSP 请求 | 说明 |
+| ---- | -------- | ---- |
+| 补全 | `textDocument/completion` | |
+| 悬停说明 | `textDocument/hover` | |
+| 参数提示 | `textDocument/signatureHelp` | |
+| 跳转到定义、声明、实现、类型定义 | `textDocument/definition` 等 | |
+| 查找引用 | `textDocument/references` | |
+| 高亮相同符号 | `textDocument/documentHighlight` | |
+| 文档符号与大纲 | `textDocument/documentSymbol` | |
+| 重命名 | `textDocument/prepareRename`、`textDocument/rename` | |
+| 代码操作 | `textDocument/codeAction` | |
+| 格式化 | `textDocument/formatting`、`textDocument/rangeFormatting` | |
+| 诊断 | `textDocument/publishDiagnostics`、`textDocument/diagnostic` | |
+| 语义着色 | `textDocument/semanticTokens/*` | |
+| 内嵌提示 | `textDocument/inlayHint` | |
+| 折叠范围 | `textDocument/foldingRange` | 服务器返回结果后，折叠箭头和折叠命令使用服务器的范围。没有结果时使用 Winc 按缩进和标题划分的范围 |
+| 联动编辑 | `textDocument/linkedEditingRange` | 光标在标签名等联动范围内停下后请求。修改其中一处时其余各处同步修改，一次撤销同时还原。只在单个光标时生效 |
+
 ## 参数与环境变量
 
 `command` 可以写成含参数的命令行，也可以只写程序，参数写在 `args` 中。

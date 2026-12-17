@@ -35,6 +35,29 @@ permission.
   [Required Programs](/docs/manifest/requires.md#when-programs-are-looked-up).
 - In the language server settings, the row for the language notes "From \<plugin name>".
 
+## Supported features
+
+Winc only uses features that the server declares when it initializes. Where a server does not declare a feature,
+Winc keeps its built-in behavior.
+
+| Feature | LSP request | Notes |
+| ------- | ----------- | ----- |
+| Completion | `textDocument/completion` | |
+| Hover | `textDocument/hover` | |
+| Signature help | `textDocument/signatureHelp` | |
+| Go to definition, declaration, implementation, type definition | `textDocument/definition` and related | |
+| Find references | `textDocument/references` | |
+| Highlight the same symbol | `textDocument/documentHighlight` | |
+| Document symbols and outline | `textDocument/documentSymbol` | |
+| Rename | `textDocument/prepareRename`, `textDocument/rename` | |
+| Code actions | `textDocument/codeAction` | |
+| Formatting | `textDocument/formatting`, `textDocument/rangeFormatting` | |
+| Diagnostics | `textDocument/publishDiagnostics`, `textDocument/diagnostic` | |
+| Semantic highlighting | `textDocument/semanticTokens/*` | |
+| Inlay hints | `textDocument/inlayHint` | |
+| Folding ranges | `textDocument/foldingRange` | Once the server has answered, the fold arrows and fold commands use its ranges. Without an answer Winc uses its own ranges from indentation and headings |
+| Linked editing | `textDocument/linkedEditingRange` | Requested when the caret stops inside a linked range such as a tag name. Editing one place changes the others too, and one undo reverts them together. Only with a single caret |
+
 ## Arguments and environment variables
 
 `command` can be a command line with arguments, or only a program with the arguments written in `args`.
