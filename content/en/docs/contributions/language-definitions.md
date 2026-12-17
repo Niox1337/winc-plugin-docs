@@ -24,6 +24,7 @@ An entry in `languages` that has an `id` field defines a new language.
 | `grammar`        | path         | No       | Syntax highlighting rule file, see [Syntax highlighting](#syntax-highlighting). Cannot be written together with `extends` |
 | `extends`        | string       | No       | Identifier of the built-in language whose coloring rules and editing settings are reused, see [Extending a built-in language](#extending-a-built-in-language). Cannot be written together with `grammar` |
 | `editor`         | object       | No       | Editor defaults for the language, see [Editor defaults](#editor-defaults) |
+| `folding`        | object       | No       | Folding rules for the language, see [Import folding](#import-folding) |
 
 ## Behavior
 
@@ -68,6 +69,32 @@ language.
 ```jsonc
 "languages": [
   { "language": "yaml", "editor": { "tabWidth": 2, "rulers": [80] } }
+]
+```
+
+## Import folding
+
+Any entry of `languages` can have a `folding` object so that adjacent import declarations in files of that language fold as one group.
+
+| Field     | Type   | Description                                                                                  |
+| --------- | ------ | -------------------------------------------------------------------------------------------- |
+| `imports` | string | Regular expression matched against each whole line. A matching line starts an import declaration. At most 1024 bytes |
+
+- A matching line starts a group. Following matching lines and continuation lines (indented, or starting with `)`, `]` or `}`) join the group, with blank lines and
+  comments of the language allowed between them. The group ends at the first other line, and blank lines and comments at its end are not included.
+- A group of one line does not fold. A file can have several groups that fold separately, with the fold arrow on the first line of each.
+- Multi-line import declarations (such as `import { … } from "x"` or `from x import ( … )`) stay in the group as continuation lines, and blocks found by indentation
+  inside them nest in the group.
+- Winc ships rules for JavaScript, TypeScript, TSX, Python, Rust, Go, Java, Kotlin, C, C++ and C#. A rule a plugin gives for the same language replaces the built-in rule.
+- When a language server provides folding ranges, its ranges are used.
+- When two plugins give a rule for the same language, it is handled as a conflict, as for editor defaults.
+- When `folding` is not an object, or `imports` is not a string, is too long or is not a valid regular expression, only `folding` is ignored and reported as a problem.
+  The other fields of the entry still take effect. Unknown fields in it are ignored and reported as problems.
+
+```jsonc
+"languages": [
+  { "language": "python", "folding": { "imports": "^(import|from)\\s" } },
+  { "language": "zig", "folding": { "imports": "^const \\w+ = @import\\(" } }
 ]
 ```
 
