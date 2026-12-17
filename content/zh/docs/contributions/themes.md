@@ -61,3 +61,11 @@ aliases:
 开启插件并在「设置 → 外观」的深色主题中选择 Dusk 后，强调色与关键字、字符串的颜色取自主题文件，其余颜色取自 `winc-night`。
 
 ![Dusk 主题](/images/g51-theme-dusk.png)
+
+## 转换其他编辑器的主题
+
+VS Code 配色主题可以用「设置 → 外观」中的「导入 VS Code 配色主题…」转换，也可以用
+[`winc plugin import-vscode`](/docs/usage/cli.md#import-vscode) 转换为插件。
+
+Zed 主题可以用社区工具 [zed2winc](https://github.com/Ameenz7/winc-gpui-themes#convert-a-zed-theme) 转换，
+它基于 `import-vscode`，不由 Winc 团队维护。
