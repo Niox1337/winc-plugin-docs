@@ -237,6 +237,7 @@ The text is written as UTF-8, standard input is closed after writing, and the li
 | -------------------- | ------------------------------------------------------------------- | ------------------------------ |
 | `"notify"`           | Shows the last 4 KiB of standard output in a notification, the default | `title`, an optional boolean. When `false`, a success notification does not include the command title |
 | `"replaceSelection"` | Replaces the primary selection. The command requires a non-empty selection | None                    |
+| `"replaceSelectionAndKeep"` | Same as `replaceSelection`, and selects the text written afterwards, keeping the direction of the selection. Requires Winc 0.3.978 or later | None |
 | `"insert"`           | Inserts at the primary cursor                                       | None                           |
 | `"replaceDocument"`  | Replaces the entire document, keeping the cursor at its original line and column | None              |
 | `"newDocument"`      | Creates a new untitled document                                     | `language`, an optional language identifier |
@@ -249,7 +250,7 @@ The text is written as UTF-8, standard input is closed after writing, and the li
 - `notify` shows the output with leading and trailing whitespace removed, and the notification message is "\<title> · \<output>". When `title` is `false`, the message is only the output, which suits
   commands whose output already says where it comes from. `title` can only be written together with `notify`, and an entry that writes it on another destination is invalid. The output is not shown when it is empty or when the command has a `problemPattern`, in which case a command run manually from the command palette or elsewhere
   shows a completion message in the status bar, and a command that declares `runOnSave` shows no message.
-- `replaceSelection` and `insert` remove a single trailing newline from the output. `replaceSelection` keeps it when the selected text itself ends with a newline.
+- `replaceSelection`, `replaceSelectionAndKeep` and `insert` remove a single trailing newline from the output. The first two keep it when the selected text itself ends with a newline.
 - `popup` shows the output in the editor area where the command was started, in the same kind of card as the hover documentation of language servers, with plain text content, only the last
   4 KiB, and trailing whitespace removed. The card is attached to the end of the selection, or to the cursor when there is no selection. It suits lookup commands, for example looking up the definition of the selected word.
   - When the output arrives, if the document has been modified, the selection has moved, focus is not in the editor area or the window has no focus, the output is not shown and no message appears. It is likewise not shown
@@ -259,7 +260,7 @@ The text is written as UTF-8, standard input is closed after writing, and the li
   - When the command did not act on the current document, for example when no document is open or it was run on another file from the file tree, the output is shown in the `notify` way,
     with the command title.
   - Like `notify`, a failed run shows a failure notification and no card.
-- The three destinations that modify the editor are combined into a single undo step. When the document is modified or closed during the run, the output is not written and a message is shown.
+- The four destinations that modify the editor are combined into a single undo step. When the document is modified or closed during the run, the output is not written and a message is shown.
 - On a nonzero exit, a timeout or a failure to start, the output is not used and a failure notification is shown as usual.
 - The `path` of `open` is relative to the base folder and can use [variables](/docs/manifest/variables.md), including `${input:<key>}`. Variables that expand to absolute paths, such as `${file:dir}`, `${file:path}` and
   `${project:root}`, can only be written at the start, and the expanded path must lie inside the base folder. The part after the base folder must follow the

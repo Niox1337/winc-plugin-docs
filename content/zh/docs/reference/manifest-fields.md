@@ -114,7 +114,7 @@ problemPattern   内置模式或命名模式的名称，或下面的模式对象
 | 命令的 `in` | `terminal` `background` |
 | 命令的 `stdin` | `none` `selection` `document` |
 | 命令的 `save` | `none` `file` `all` |
-| 命令的 `output` | `notify` `replaceSelection` `insert` `replaceDocument` `newDocument` `clipboard` `open` `openFolder` `popup` |
+| 命令的 `output` | `notify` `replaceSelection` `replaceSelectionAndKeep` `insert` `replaceDocument` `newDocument` `clipboard` `open` `openFolder` `popup` |
 | 菜单项的 `where` | `file` `folder` `tab` `editor` `selection` `project` `commit` `change` `branch` `tag` `stash` `repository` |
 | 菜单项的 `position` | `start` `end` |
 | 按钮的 `where` | `tabBar` `statusBar` `toolbar` |

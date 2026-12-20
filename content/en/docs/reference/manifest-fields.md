@@ -116,7 +116,7 @@ problemPattern   the name of a built-in or named pattern, or a pattern object be
 | `in` of a command | `terminal` `background` |
 | `stdin` of a command | `none` `selection` `document` |
 | `save` of a command | `none` `file` `all` |
-| `output` of a command | `notify` `replaceSelection` `insert` `replaceDocument` `newDocument` `clipboard` `open` `openFolder` `popup` |
+| `output` of a command | `notify` `replaceSelection` `replaceSelectionAndKeep` `insert` `replaceDocument` `newDocument` `clipboard` `open` `openFolder` `popup` |
 | `where` of a menu item | `file` `folder` `tab` `editor` `selection` `project` `commit` `change` `branch` `tag` `stash` `repository` |
 | `position` of a menu item | `start` `end` |
 | `where` of a button | `tabBar` `statusBar` `toolbar` |
