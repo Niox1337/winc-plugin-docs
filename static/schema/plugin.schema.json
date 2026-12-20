@@ -10,6 +10,19 @@
       "description": "URL of this schema. Winc ignores the value.",
       "type": "string"
     },
+    "manifestVersion": {
+      "description": "Winc manifest format version.",
+      "const": 1
+    },
+    "type": {
+      "description": "Plugin type supported by this version of Winc.",
+      "const": "declarative"
+    },
+    "license": {
+      "description": "License declared by the plugin author.",
+      "type": "string",
+      "minLength": 1
+    },
     "id": {
       "description": "Plugin identifier: lowercase letters, digits, dots, hyphens and underscores, such as acme.zig.",
       "$ref": "#/$defs/identifier"
@@ -824,6 +837,10 @@
         "editor": {
           "description": "Editor defaults for the language. User settings take precedence.",
           "$ref": "#/$defs/editor"
+        },
+        "folding": {
+          "description": "Code folding rules for the language.",
+          "$ref": "#/$defs/folding"
         }
       }
     },
@@ -855,6 +872,10 @@
         "editor": {
           "description": "Editor defaults for the language. User settings take precedence.",
           "$ref": "#/$defs/editor"
+        },
+        "folding": {
+          "description": "Code folding rules for the language.",
+          "$ref": "#/$defs/folding"
         },
         "grammar": {
           "description": "Grammar file relative to the plugin folder. Fields given here override the grammar. Not allowed together with extends.",
@@ -916,6 +937,17 @@
     "charList": {
       "type": "array",
       "items": { "type": "string", "minLength": 1, "maxLength": 2 }
+    },
+    "folding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "imports": {
+          "description": "Regular expression matched against each whole line. Adjacent matching lines, together with the blank lines, line comments and continuation lines between them, fold as one group.",
+          "type": "string",
+          "maxLength": 1024
+        }
+      }
     },
     "editor": {
       "type": "object",

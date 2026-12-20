@@ -11,6 +11,9 @@ weight: 10
 | 字段 | 类型 | 必需 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `$schema` | 字符串 | 否 | 结构说明的地址，只供编辑器使用，读取时忽略 |
+| `manifestVersion` | 数字 | 否 | 清单格式的版本，只能为 `1` |
+| `type` | 字符串 | 否 | 插件的类型，只能为 `"declarative"` |
+| `license` | 字符串 | 否 | 插件的许可证 |
 | `id` | 字符串 | 是 | 插件标识，见[基本字段](/docs/manifest/fields.md) |
 | `name` | 字符串 | 是 | 显示名称 |
 | `version` | 字符串 | 是 | 三段式语义化版本 |
@@ -58,12 +61,13 @@ main          { command, platforms?, documents?, completion?, binaries? }
 ```text
 contributes
 ├── themes             [路径]
-├── languages          [{ language, extensions?, fileNames?, editor? }]                    文件类型
+├── languages          [{ language, extensions?, fileNames?, editor?, folding? }]          文件类型
 │                      [{ id, name, extensions?, fileNames?, editor?, grammar?, extends?,   语言定义
 │                         lineComments?, blockComments?, nestedComments?, indentUnit?,
 │                         indentAfter?, singleQuotes?, backticks?, tripleQuotes?,
-│                         surround?, nameChars? }]
+│                         surround?, nameChars?, folding? }]
 │                      editor   { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
+│                      folding  { imports? }
 ├── grammarFragments   [路径]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        extensions 与 fileNames 至少一项
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   启动程序

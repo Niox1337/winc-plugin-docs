@@ -48,6 +48,9 @@ and arrays. The file size cannot exceed 1 MiB.
 | Field | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `$schema` | string | No | The address of the schema, used by editors and ignored when Winc reads the manifest, see [Validation and Editor Support](/docs/manifest/validation.md#schema) |
+| `manifestVersion` | number | No | The version of the manifest format, only `1` |
+| `type` | string | No | The type of the plugin, only `"declarative"`. Leave it out for a code plugin |
+| `license` | string | No | The license of the plugin, for example `"MIT"`. It cannot be empty |
 | `id` | string | Yes | The plugin identifier |
 | `name` | string | Yes | The display name |
 | `version` | string | Yes | The plugin version |
@@ -59,6 +62,9 @@ and arrays. The file size cannot exceed 1 MiB.
 | `problemPatterns` | object | No | Named problem patterns that commands reference by name, see [Problem Patterns](/docs/contributions/problem-patterns.md#named-patterns) |
 | `main` | object | No | The process of a code plugin, see [Code Plugin Manifest](/docs/code-plugins/manifest.md) |
 | `contributes` | object | No | The contributions, see [Contributions](/docs/contributions/_index.md) |
+
+`manifestVersion`, `type` and `license` are available since Winc 0.3.978, and earlier versions ignore them as unknown
+fields. The manifest is invalid when a value does not follow the table above.
 
 A quick reference of all fields is in [Manifest Field Reference](/docs/reference/manifest-fields.md).
 

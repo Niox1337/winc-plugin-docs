@@ -47,6 +47,9 @@ weight: 10
 | 字段 | 类型 | 必需 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `$schema` | 字符串 | 否 | 结构说明的地址，供编辑器使用，Winc 读取时忽略，见[校验与编辑器支持](/docs/manifest/validation.md#结构说明) |
+| `manifestVersion` | 数字 | 否 | 清单格式的版本，只能为 `1` |
+| `type` | 字符串 | 否 | 插件的类型，只能为 `"declarative"`，代码插件不写 |
+| `license` | 字符串 | 否 | 插件的许可证，例如 `"MIT"`，不能为空 |
 | `id` | 字符串 | 是 | 插件标识 |
 | `name` | 字符串 | 是 | 显示名称 |
 | `version` | 字符串 | 是 | 插件版本 |
@@ -58,6 +61,9 @@ weight: 10
 | `problemPatterns` | 对象 | 否 | 命名的问题模式，供命令按名称引用，见[问题模式](/docs/contributions/problem-patterns.md#命名的模式) |
 | `main` | 对象 | 否 | 代码插件的进程，见[代码插件的清单](/docs/code-plugins/manifest.md) |
 | `contributes` | 对象 | 否 | 各项用法，见[用法](/docs/contributions/_index.md) |
+
+`manifestVersion`、`type` 和 `license` 自 Winc 0.3.978 起可用，较早的版本把它们作为未知字段忽略。取值不符合上表时
+清单无效。
 
 全部字段的速查表见[清单字段一览](/docs/reference/manifest-fields.md)。
 

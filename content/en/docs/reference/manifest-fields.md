@@ -13,6 +13,9 @@ also rely on completion and checking from the schema, see
 | Field | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `$schema` | string | No | The address of the schema, used only by editors and ignored when read |
+| `manifestVersion` | number | No | The version of the manifest format, only `1` |
+| `type` | string | No | The type of the plugin, only `"declarative"` |
+| `license` | string | No | The license of the plugin |
 | `id` | string | Yes | The plugin identifier, see [Basic Fields](/docs/manifest/fields.md) |
 | `name` | string | Yes | The display name |
 | `version` | string | Yes | A three-part semantic version |
@@ -60,12 +63,13 @@ main          { command, platforms?, documents?, completion?, binaries? }
 ```text
 contributes
 ├── themes             [path]
-├── languages          [{ language, extensions?, fileNames?, editor? }]                    file types
+├── languages          [{ language, extensions?, fileNames?, editor?, folding? }]          file types
 │                      [{ id, name, extensions?, fileNames?, editor?, grammar?, extends?,   language definitions
 │                         lineComments?, blockComments?, nestedComments?, indentUnit?,
 │                         indentAfter?, singleQuotes?, backticks?, tripleQuotes?,
-│                         surround?, nameChars? }]
+│                         surround?, nameChars?, folding? }]
 │                      editor   { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
+│                      folding  { imports? }
 ├── grammarFragments   [path]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        at least one of extensions and fileNames
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   starts programs
