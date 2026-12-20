@@ -76,7 +76,8 @@ contributes
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] starts programs
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                starts programs
 ├── snippets           [{ language, path }]
-├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
+├── keybindings        [{ key, command | snippet | steps, language?, platforms?, when? }]
+│                      steps    [{ command } | { snippet }]
 ├── commands           [{ id, title, command, args?, cwd?, env?, shell?, in, stdin?,        starts programs
 │                         output?, save?, problemPattern?, runOnSave?, when?, platforms?,
 │                         confirm?, requires? }]

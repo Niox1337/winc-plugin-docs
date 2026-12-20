@@ -29,7 +29,7 @@ weight: 30
 | ---- | ---------------------- | ---- |
 | [命令](/docs/contributions/commands.md) | `commands` | 在终端或后台运行程序的命令 |
 | [问题模式](/docs/contributions/problem-patterns.md) | 命令的 `problemPattern` | 从命令输出中识别问题位置 |
-| [快捷键](/docs/contributions/keybindings.md) | `keybindings` | 把按键绑定到命令或片段 |
+| [快捷键](/docs/contributions/keybindings.md) | `keybindings` | 把按键绑定到命令、片段或依次执行的多个步骤 |
 | [菜单](/docs/contributions/menus.md) | `menus` | 右键菜单、项目菜单和 Git 菜单中的条目 |
 | [按钮](/docs/contributions/buttons.md) | `buttons` | 插件栏、标签栏和状态栏的按钮 |
 

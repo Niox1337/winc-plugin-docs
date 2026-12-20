@@ -74,7 +74,8 @@ contributes
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] 启动程序
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                启动程序
 ├── snippets           [{ language, path }]
-├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
+├── keybindings        [{ key, command | snippet | steps, language?, platforms?, when? }]
+│                      steps    [{ command } | { snippet }]
 ├── commands           [{ id, title, command, args?, cwd?, env?, shell?, in, stdin?,        启动程序
 │                         output?, save?, problemPattern?, runOnSave?, when?, platforms?,
 │                         confirm?, requires? }]

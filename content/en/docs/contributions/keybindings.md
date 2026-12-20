@@ -3,7 +3,8 @@ title: "Keybindings"
 weight: 100
 ---
 
-Each entry in `keybindings` binds a key combination to a command target or a snippet.
+Each entry in `keybindings` binds a key combination to a command target, a snippet or several steps that run in
+order.
 
 A keybinding is only an extra entry point. Every feature of a plugin should be usable without a keybinding: make
 common operations [buttons](/docs/contributions/buttons.md), put the rest in [menus](/docs/contributions/menus.md),
@@ -13,8 +14,9 @@ feature. Users can bind keys to any plugin command separately in settings.
 | Field | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `key` | string | Yes | The key notation |
-| `command` | string | One of the two | The command target, see [Command Targets](/docs/manifest/targets.md) |
-| `snippet` | string or string array | One of the two | The inline snippet body, an array is joined line by line, for the syntax see [Snippets](/docs/contributions/snippets.md#body-syntax) |
+| `command` | string | One of the three | The command target, see [Command Targets](/docs/manifest/targets.md) |
+| `snippet` | string or string array | One of the three | The inline snippet body, an array is joined line by line, for the syntax see [Snippets](/docs/contributions/snippets.md#body-syntax) |
+| `steps` | array | One of the three | The steps to run in order, see [Several steps](#several-steps) |
 | `language` | string or string array | No | Language identifiers. The binding takes effect only in documents of these languages |
 | `platforms` | string array | No | The platforms it applies to, judged by the local platform, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | `when` | object | No | The condition for taking effect, see [Conditions](/docs/manifest/when.md) for the fields |
@@ -65,6 +67,30 @@ toggles comments.
   { "key": "cmd+/", "snippet": "Note: $0", "when": { "extensions": ["txt"] } }
 ]
 ```
+
+## Several steps
+
+`steps` lets one keybinding run several built-in commands and snippets in order in the current document. Requires Winc
+0.3.978 or later.
+
+The following example moves the cursor to the end of the line and then inserts a semicolon.
+
+```jsonc
+"keybindings": [
+  { "key": "ctrl+alt+enter", "steps": [{ "command": "cursorLineEnd" }, { "snippet": ";" }] }
+]
+```
+
+- The array cannot be empty. Each step is an object with only `command` or only `snippet`, and the whole entry is
+  invalid when a step has any other field.
+- `command` can only be a built-in command that is available in the editor area or
+  `snippet:<plugin id>.<snippet name>`. Plugin commands and dialogs cannot be used.
+- `snippet` is written the same way as the `snippet` of an entry.
+- The keybinding takes effect only when focus is in the editor area and the current document can be edited. When steps
+  reference named snippets that are limited to languages, it takes effect only in the languages all of them apply to.
+- When a step cannot run, focus leaves the editor area, another document becomes current or a dialog appears, the
+  remaining steps do not run. Steps that have already run are not reverted.
+- When any step is invalid, the whole entry is discarded and reported.
 
 ## Behavior
 
@@ -119,7 +145,7 @@ keybinding.
   command palette, opens the "Shortcuts" page and starts changing the keybinding of that row directly.
 - Under "Settings → Plugins → Installed", the "Shortcuts" of the plugin lists the same rows, with the plugin name
   omitted from the titles, and a row with no key shows "Not set" on the right.
-- A key that a plugin specifies for a built-in command or an inline snippet is shown as a read-only row marked
+- A key that a plugin specifies for a built-in command, an inline snippet or `steps` is shown as a read-only row marked
   "Assigned by the plugin". To replace such a key, assign that key to another command.
 - Switching the keymap scheme and importing the keymap of another editor only change the entries of built-in commands.
   "Reset All" keeps the entries of plugins that are not turned on.
