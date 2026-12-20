@@ -14,6 +14,7 @@ weight: 30
 | [文件类型](/docs/contributions/file-types.md) | `languages` | 为已有语言增加扩展名和文件名 |
 | [语言定义](/docs/contributions/language-definitions.md) | `languages`、`grammarFragments` | 定义新语言，语法高亮，编辑器默认值 |
 | [文件图标](/docs/contributions/file-icons.md) | `fileIcons` | 文件树和标签中的文件图标 |
+| [界面语言](/docs/contributions/interface-languages.md) | `localizations` | 为 Winc 的界面增加语言 |
 
 ## 工具
 

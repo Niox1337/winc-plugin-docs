@@ -15,6 +15,7 @@ complete `plugin.json`. Rules shared by all contributions are in [Manifest](/doc
 | [File Types](/docs/contributions/file-types.md) | `languages` | Add extensions and file names to an existing language |
 | [Language Definitions](/docs/contributions/language-definitions.md) | `languages`, `grammarFragments` | Define a new language, syntax highlighting, editor defaults |
 | [File Icons](/docs/contributions/file-icons.md) | `fileIcons` | File icons in the file tree and tabs |
+| [Interface Languages](/docs/contributions/interface-languages.md) | `localizations` | Add languages to the interface of Winc |
 
 ## Tools
 

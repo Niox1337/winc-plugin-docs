@@ -28,6 +28,7 @@ weight: 10
     "languages": [],
     "grammarFragments": [],
     "fileIcons": [],
+    "localizations": [],
     "languageServers": [],
     "formatters": [],
     "fixers": [],

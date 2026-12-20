@@ -42,6 +42,7 @@ conflict is as follows.
 | Shared grammar fragments | Fragment name |
 | File icons | Extension, or full file name |
 | Language servers, formatting, fixing | Language id |
+| Interface languages | Language tag |
 | Keybindings | Key combination, including the prefix relationship of two-step combinations. When a language is specified, conflicts are decided per language |
 | Commands | Full command id |
 | Editor defaults | Language id and the field in `editor` |

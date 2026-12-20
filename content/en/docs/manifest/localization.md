@@ -4,7 +4,8 @@ weight: 50
 ---
 
 A plugin can ship translations of its interface text, and Winc shows titles, descriptions and button text in
-its current interface language.
+its current interface language. To add a language to the interface of Winc itself, see
+[Interface Languages](/docs/contributions/interface-languages.md).
 
 ## Locale files
 

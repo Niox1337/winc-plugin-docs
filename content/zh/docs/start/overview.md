@@ -31,6 +31,7 @@ aliases:
 | [文件类型](/docs/contributions/file-types.md) | `languages` | 为已有语言增加扩展名和文件名 | 否 |
 | [语言定义](/docs/contributions/language-definitions.md) | `languages`、`grammarFragments` | 定义新的语言，可附带语法高亮规则 | 否 |
 | [文件图标](/docs/contributions/file-icons.md) | `fileIcons` | 按扩展名或文件名为文件换用图标 | 否 |
+| [界面语言](/docs/contributions/interface-languages.md) | `localizations` | 为 Winc 的界面增加语言 | 否 |
 | [语言服务器](/docs/contributions/language-servers.md) | `languageServers` | 为语言指定语言服务器 | 是 |
 | [格式化与修复](/docs/contributions/formatters.md) | `formatters`、`fixers` | 为语言指定格式化命令和自动修复命令 | 是 |
 | [代码片段](/docs/contributions/snippets.md) | `snippets` | 为语言提供代码片段，出现在补全列表和命令面板中 | 否 |

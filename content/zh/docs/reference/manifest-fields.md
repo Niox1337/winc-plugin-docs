@@ -46,6 +46,7 @@ main          { command, platforms?, documents?, completion?, binaries? }
 | `languages` | [文件类型](/docs/contributions/file-types.md)与[语言定义](/docs/contributions/language-definitions.md) |
 | `grammarFragments` | [语言定义](/docs/contributions/language-definitions.md) |
 | `fileIcons` | [文件图标](/docs/contributions/file-icons.md) |
+| `localizations` | [界面语言](/docs/contributions/interface-languages.md) |
 | `languageServers` | [语言服务器](/docs/contributions/language-servers.md) |
 | `formatters` 与 `fixers` | [格式化与修复](/docs/contributions/formatters.md) |
 | `snippets` | [代码片段](/docs/contributions/snippets.md) |
@@ -70,6 +71,7 @@ contributes
 │                      folding  { imports? }
 ├── grammarFragments   [路径]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        extensions 与 fileNames 至少一项
+├── localizations      [{ id, name, path }]
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   启动程序
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] 启动程序
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                启动程序

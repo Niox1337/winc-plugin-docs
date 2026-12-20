@@ -48,6 +48,7 @@ main          { command, platforms?, documents?, completion?, binaries? }
 | `languages` | [File Types](/docs/contributions/file-types.md) and [Language Definitions](/docs/contributions/language-definitions.md) |
 | `grammarFragments` | [Language Definitions](/docs/contributions/language-definitions.md) |
 | `fileIcons` | [File Icons](/docs/contributions/file-icons.md) |
+| `localizations` | [Interface Languages](/docs/contributions/interface-languages.md) |
 | `languageServers` | [Language Servers](/docs/contributions/language-servers.md) |
 | `formatters` and `fixers` | [Formatters and Fixers](/docs/contributions/formatters.md) |
 | `snippets` | [Snippets](/docs/contributions/snippets.md) |
@@ -72,6 +73,7 @@ contributes
 │                      folding  { imports? }
 ├── grammarFragments   [path]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        at least one of extensions and fileNames
+├── localizations      [{ id, name, path }]
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   starts programs
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] starts programs
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                starts programs

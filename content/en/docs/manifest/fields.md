@@ -29,6 +29,7 @@ and arrays. The file size cannot exceed 1 MiB.
     "languages": [],
     "grammarFragments": [],
     "fileIcons": [],
+    "localizations": [],
     "languageServers": [],
     "formatters": [],
     "fixers": [],

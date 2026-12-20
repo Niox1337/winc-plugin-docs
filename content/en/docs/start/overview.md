@@ -37,6 +37,7 @@ the two, see [Choosing between them](/docs/code-plugins/overview.md#choosing-bet
 | [File Types](/docs/contributions/file-types.md) | `languages` | Adds extensions and file names to existing languages | No |
 | [Language Definitions](/docs/contributions/language-definitions.md) | `languages`, `grammarFragments` | Defines new languages, optionally with syntax highlighting rules | No |
 | [File Icons](/docs/contributions/file-icons.md) | `fileIcons` | Replaces file icons by extension or file name | No |
+| [Interface Languages](/docs/contributions/interface-languages.md) | `localizations` | Adds languages to the interface of Winc | No |
 | [Language Servers](/docs/contributions/language-servers.md) | `languageServers` | Assigns a language server to a language | Yes |
 | [Formatters and Fixers](/docs/contributions/formatters.md) | `formatters`, `fixers` | Assigns formatting and automatic fix commands to a language | Yes |
 | [Snippets](/docs/contributions/snippets.md) | `snippets` | Provides snippets for a language, shown in the completion list and the command palette | No |

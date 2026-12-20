@@ -3,7 +3,8 @@ title: "多语言"
 weight: 50
 ---
 
-插件可以附带界面文字的翻译，按 Winc 当前的界面语言显示标题、说明和按钮文字。
+插件可以附带界面文字的翻译，按 Winc 当前的界面语言显示标题、说明和按钮文字。为 Winc 自身的界面增加语言见
+[界面语言](/docs/contributions/interface-languages.md)。
 
 ## 语言文件
 

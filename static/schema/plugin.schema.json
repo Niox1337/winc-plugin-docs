@@ -569,6 +569,11 @@
           "maxItems": 64,
           "items": { "$ref": "#/$defs/fileIcon" }
         },
+        "localizations": {
+          "description": "Interface languages for Winc.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/localization" }
+        },
         "grammarFragments": {
           "description": "Grammar fragment files shared by the plugin's grammars.",
           "type": "array",
@@ -946,6 +951,26 @@
           "description": "Regular expression matched against each whole line. Adjacent matching lines, together with the blank lines, line comments and continuation lines between them, fold as one group.",
           "type": "string",
           "maxLength": 1024
+        }
+      }
+    },
+    "localization": {
+      "type": "object",
+      "required": ["id", "name", "path"],
+      "properties": {
+        "id": {
+          "description": "BCP 47 language tag, such as pt-BR. The built-in languages cannot be overridden.",
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "description": "Name of the language written in that language.",
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "description": "Fluent file (.ftl), or a folder that contains .ftl files, relative to the plugin folder.",
+          "$ref": "#/$defs/relativePath"
         }
       }
     },
