@@ -30,6 +30,7 @@ weight: 10
     "fileIcons": [],
     "localizations": [],
     "languageServers": [],
+    "debuggers": [],
     "formatters": [],
     "fixers": [],
     "snippets": [],

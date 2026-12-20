@@ -42,17 +42,18 @@ conflict is as follows.
 | Shared grammar fragments | Fragment name |
 | File icons | Extension, or full file name |
 | Language servers, formatting, fixing | Language id |
+| Debug adapters | Debugger type |
 | Interface languages | Language tag |
 | Keybindings | Key combination, including the prefix relationship of two-step combinations. When a language is specified, conflicts are decided per language |
 | Commands | Full command id |
 | Editor defaults | Language id and the field in `editor` |
 | Snippet reference ids | The whole `snippet:<plugin id>.<snippet name>` |
 
-Language servers, formatting, fixing, keybindings and commands conflict only when the platforms to which the two
+Language servers, debug adapters, formatting, fixing, keybindings and commands conflict only when the platforms to which the two
 entries apply overlap. When they overlap, only the entry selected first takes effect on the overlapping platforms,
 and the later entry still takes effect on its other platforms, with the overlap reported as a conflict. Entries within
 the same plugin are decided by the same rule, so one plugin can provide several entries for the same command id or the
-same language per platform. When commands, file types, language servers, formatting and fixing overlap within the same
+same language per platform. When commands, file types, language servers, debug adapters, formatting and fixing overlap within the same
 plugin, the report reads "This plugin provides … more than once in …". Entries in the same plugin with the same
 command id are also decided by `when`, and entries with mutually exclusive `when` do not conflict. See
 [Commands](/docs/contributions/commands.md).

@@ -42,7 +42,7 @@ and `when.settings` uses it to decide whether an entry takes effect.
 | `secret`  | string             | Text box that masks its content, see [Secret settings](#secret-settings) |
 
 - The value of `file` and `folder` must be an absolute path or start with `~/`, and empty text means not set. When plugin commands run locally, `~/` is expanded to the home folder,
-  and in remote projects and WSL it is passed as is. In the commands of language servers, formatters and fixers, `~/` is the same as `~/` written directly in a command, and expands to
+  and in remote projects and WSL it is passed as is. In the commands of language servers, debug adapters, formatters and fixers, `~/` is the same as `~/` written directly in a command, and expands to
   the user's home folder. `${setting:<key>}` substitutes the expanded path. The "…" button opens the system picker, starting from the folder of the current
   value or the home folder, and the chosen path is shown as an absolute path.
 - In a multi-line input, Enter inserts a line break and ⌘Enter submits. In a row of the settings page, a multi-line value is shown joined with "⏎".
@@ -120,7 +120,7 @@ The details under "Installed" place the same groups in several tabs. "Overview" 
 
 ## Referencing settings
 
-The command lines of commands, language servers, formatters and fixers use `${setting:<key>}` to reference the current value of a setting. For the substitution rules, and the rules for how a switch with `flag`
+The command lines of commands, language servers, debug adapters, formatters and fixers use `${setting:<key>}` to reference the current value of a setting. For the substitution rules, and the rules for how a switch with `flag`
 and `flags` expand to arguments, see [Variables](/docs/manifest/variables.md#referencing-settings). `when.settings` decides by the value of a setting whether
 an entry takes effect, see [Conditions](/docs/manifest/when.md#settings).
 

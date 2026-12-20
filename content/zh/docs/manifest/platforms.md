@@ -10,7 +10,7 @@ weight: 20
 `platforms` 声明插件支持的系统，取值为 `"macos"`、`"linux"`、`"windows"` 组成的数组。省略时支持全部三种
 系统。
 
-`languageServers`、`formatters`、`fixers`、`commands`、`keybindings` 和 `dialogs` 的每个条目也可以写
+`languageServers`、`debuggers`、`formatters`、`fixers`、`commands`、`keybindings` 和 `dialogs` 的每个条目也可以写
 `platforms`，限定该条目适用的系统。条目未写时沿用顶层的 `platforms`。条目所列的系统须包含在顶层的列表中。
 
 - 数组不能为空，不能含有重复或无法识别的值。顶层写法有误时清单无效，条目写法有误时只丢弃该条目。
@@ -26,7 +26,7 @@ weight: 20
 
 「当前系统」指程序实际运行的主机的系统，不一定是 Winc 所在的系统。
 
-| 项目 | 语言服务器、格式化、修复和命令的主机 |
+| 项目 | 语言服务器、调试适配器、格式化、修复和命令的主机 |
 | ---- | ------------------------------------ |
 | 本机项目，或未打开项目 | 本机 |
 | WSL 项目 | Linux，处理器架构与本机相同 |

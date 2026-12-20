@@ -41,14 +41,14 @@ the current file, project, setting or a value the user entered.
 | Location | Available variables |
 | ---- | ---------- |
 | `command`, `args`, `cwd` and `env` of a plugin command | All variables, with extra limits on a few, see the sections below |
-| `command` of a language server, formatter or fixer | Only `${setting:<key>}` |
+| `command` and `args` of a language server or debug adapter, `command` of a formatter or fixer | Only `${setting:<key>}` |
 | `program` of `requires` | Only the form where the whole value is `${setting:<key>}`, see [Required Programs](/docs/manifest/requires.md#referencing-settings) |
 | An item of `when.gitHosts` | Only the form where the whole value is `${setting:<key>}`, see [Conditions](/docs/manifest/when.md) |
 | `command` and `args` of a process permission | Only `${plugin:dir}`, see [Permissions](/docs/manifest/permissions.md#scripts-that-ship-with-the-plugin) |
 
-- The command lines of language servers, formatters and fixers use their own placeholders, such as `{file}`.
+- The command lines of formatters and fixers use their own placeholders, such as `{file}`.
   When `${file:...}`, `${files:...}`, `${project:...}`, `${selection:...}`, `${host:...}`, `${plugin:...}` or
-  `${input:...}` appears in them, the entry is discarded and reported, and the description lists the forms that
+  `${input:...}` appears in the command line of a language server, debug adapter, formatter or fixer, the entry is discarded and reported, and the description lists the forms that
   are available there. `${file:path}` in the command line of a formatter or fixer is an exception and is the
   same as `{file}`.
 - When the name after `file:`, `files:`, `project:`, `selection:`, `host:`, `plugin:` or `git:` is not in the
@@ -63,7 +63,7 @@ the current file, project, setting or a value the user entered.
 | Location | Rule |
 | ---- | ---- |
 | `command` of a plugin command | Quoted by the rules of the shell in use, and the value is one whole argument |
-| `command` of a language server, formatter or fixer | Quoted by the command splitting rules of Winc, and the value is one whole argument |
+| `command` of a language server, debug adapter, formatter or fixer | Quoted by the command splitting rules of Winc, and the value is one whole argument |
 | Values of `args`, `cwd` and `env` | Substituted as they are |
 
 - Values of strings and `choice` are substituted as text, booleans are substituted as `true` or `false`, and
@@ -240,7 +240,7 @@ when all are cleared.
   invalid and reported when they are written in the middle of an item or a word (for example
   `-W${setting:warnings}`), inside quotes, in the `command` with `"shell": false`, in `cwd`, in the value of
   `env`, in `output.path`, in the default value of an input, or in the command of a language server,
-  formatter or fixer. A `choice` is still substituted as text in these locations.
+  debug adapter, formatter or fixer. A `choice` is still substituted as text in these locations.
 - A single word in `command` means a word that is surrounded by spaces, tabs or the start and end of the
   command and is not inside quotes. Only single quotes and double quotes are recognized as quotes.
 - The options of `flag`, `offFlag` and `flags` are passed as they are and cannot reference variables. When

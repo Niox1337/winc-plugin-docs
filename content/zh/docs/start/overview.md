@@ -14,7 +14,7 @@ aliases:
 插件分为两种，后一种是前一种的超集。
 
 - **声明式插件** 只有清单和资源文件，不含在 Winc 进程内执行的代码，Winc 也不向它提供编程接口。它能启动的
-  只有外部程序，例如语言服务器、格式化工具和命令行工具，并且须事先声明权限，经用户批准。
+  只有外部程序，例如语言服务器、调试适配器、格式化工具和命令行工具，并且须事先声明权限，经用户批准。
 - **代码插件** 在清单中增加 `main`，指明一个由插件作者提供的程序。Winc 按需把它作为独立的进程启动，
   经标准输入输出以 JSON-RPC 与它交换消息。进程可以绘制自己的页面，读写文件和文档，给出补全、颜色和
   标记。页面仍由 Winc 绘制，进程能做的每件事都经 Winc 执行并按已批准的权限检查。代码插件可以同时使用
@@ -33,6 +33,7 @@ aliases:
 | [文件图标](/docs/contributions/file-icons.md) | `fileIcons` | 按扩展名或文件名为文件换用图标 | 否 |
 | [界面语言](/docs/contributions/interface-languages.md) | `localizations` | 为 Winc 的界面增加语言 | 否 |
 | [语言服务器](/docs/contributions/language-servers.md) | `languageServers` | 为语言指定语言服务器 | 是 |
+| [调试适配器](/docs/contributions/debuggers.md) | `debuggers` | 为语言提供调试适配器 | 是 |
 | [格式化与修复](/docs/contributions/formatters.md) | `formatters`、`fixers` | 为语言指定格式化命令和自动修复命令 | 是 |
 | [代码片段](/docs/contributions/snippets.md) | `snippets` | 为语言提供代码片段，出现在补全列表和命令面板中 | 否 |
 | [快捷键](/docs/contributions/keybindings.md) | `keybindings` | 为内置命令、插件命令或代码片段绑定按键 | 否 |

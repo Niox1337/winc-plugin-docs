@@ -11,7 +11,7 @@ different values on different platforms.
 `platforms` declares the platforms the plugin supports. The value is an array of `"macos"`, `"linux"` and
 `"windows"`. If omitted, all three platforms are supported.
 
-Each entry of `languageServers`, `formatters`, `fixers`, `commands`, `keybindings` and `dialogs` can also have
+Each entry of `languageServers`, `debuggers`, `formatters`, `fixers`, `commands`, `keybindings` and `dialogs` can also have
 `platforms`, which restricts the platforms the entry applies to. An entry that omits it inherits the top-level
 `platforms`. The platforms listed by an entry must be contained in the top-level list.
 
@@ -35,7 +35,7 @@ Each entry of `languageServers`, `formatters`, `fixers`, `commands`, `keybinding
 The "current platform" is the platform of the host where the program actually runs, which is not necessarily
 the platform Winc runs on.
 
-| Item | Host for language servers, formatters, fixers and commands |
+| Item | Host for language servers, debug adapters, formatters, fixers and commands |
 | ---- | ------------------------------------ |
 | A local project, or no project open | The local machine |
 | A WSL project | Linux, with the same processor architecture as the local machine |

@@ -78,7 +78,7 @@ permission, and the key notation of a keybinding is wrong.
 | Another plugin already provides … in … | Conflicts with another enabled plugin |
 | This plugin provides … more than once in …. Only the first entry is used where they overlap. | Two entries in the same plugin overlap, for example two forms of the same command whose conditions are not mutually exclusive, or the same extension written twice |
 | Another plugin already provides … for … in … | A keybinding limited to languages conflicts with another enabled plugin on the listed languages, and takes effect as usual on the other languages |
-| \<field>: \<command> references a value that cannot be obtained, so it was skipped. | A setting value referenced by the command of a language server, formatter or fixer cannot be substituted, and the entry is not enabled |
+| \<field>: \<command> references a value that cannot be obtained, so it was skipped. | A setting value referenced by the command of a language server, debug adapter, formatter or fixer cannot be substituted, and the entry is not enabled |
 | The keybinding … for the command … is invalid. | The key notation is wrong, or the target command or snippet does not exist |
 | The snippet body of the keybinding … is invalid | The inline `snippet` of the keybinding does not follow the snippet syntax |
 | … is used for typing text and cannot be the keybinding for …. | The first step of the keybinding is a character key with no modifier or only `shift`, a keypad key or `space`. See [Keybindings](/docs/contributions/keybindings.md) |

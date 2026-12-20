@@ -50,6 +50,7 @@ main          { command, platforms?, documents?, completion?, binaries? }
 | `fileIcons` | [File Icons](/docs/contributions/file-icons.md) |
 | `localizations` | [Interface Languages](/docs/contributions/interface-languages.md) |
 | `languageServers` | [Language Servers](/docs/contributions/language-servers.md) |
+| `debuggers` | [Debug Adapters](/docs/contributions/debuggers.md) |
 | `formatters` and `fixers` | [Formatters and Fixers](/docs/contributions/formatters.md) |
 | `snippets` | [Snippets](/docs/contributions/snippets.md) |
 | `keybindings` | [Keybindings](/docs/contributions/keybindings.md) |
@@ -75,6 +76,8 @@ contributes
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        at least one of extensions and fileNames
 ├── localizations      [{ id, name, path }]
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   starts programs
+├── debuggers          [{ type, language, command, args?, env?, port?, arguments?,         starts programs
+│                         program?, platforms?, localBin?, when? }]
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] starts programs
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                starts programs
 ├── snippets           [{ language, path }]
@@ -107,7 +110,7 @@ contributes
 when             { languages?, extensions?, fileNames?, projectFiles?, gitHosts?, settings?,
                    remote?, platforms? }
                  the when of a dialog row also has values
-                 the when of languageServers, formatters and fixers accepts only settings
+                 the when of languageServers, debuggers, formatters and fixers accepts only settings
 problemPattern   the name of a built-in or named pattern, or a pattern object below, or an array of at most 4 items
                  { regexp, file?, line?, column?, endLine?, endColumn?, severity?, message?, code? }
 ```

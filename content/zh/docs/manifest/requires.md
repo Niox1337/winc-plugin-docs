@@ -79,7 +79,7 @@ Winc 只确认程序或文件存在，不运行它们。
 
 程序名先在项目中查找，再按 `PATH` 查找，与查找工具本身的方式相同。
 
-- 命令和插件页面查看插件的语言服务器、格式化和修复的 `localBin` 列出的全部目录。插件没有写 `localBin` 时
+- 命令和插件页面查看插件的语言服务器、调试适配器、格式化和修复的 `localBin` 列出的全部目录。插件没有写 `localBin` 时
   只按 `PATH` 查找。
 - 格式化和修复查看自己的 `localBin`，没有写时查看 `node_modules/.bin`、`.venv/bin` 和 `venv/bin`，见
   [格式化与修复](/docs/contributions/formatters.md#项目中的程序)。

@@ -18,7 +18,8 @@ aliases:
 | `{ "kind": "file", "scope": "all" }` | 读写本机和工作区所在主机上所有可访问的文件 | 读写本机和工作区 SSH 主机上所有可访问的文件 |
 | `"edit"` | 经编辑器修改工作区内的文本文件 | 修改工作区内的文件 |
 
-- 进程权限用于一切启动外部程序的条目，即语言服务器、格式化、修复、命令、选项的列出命令和代码插件的 `main`。
+- 进程权限用于一切启动外部程序的条目，即语言服务器、调试适配器、格式化、修复、命令、选项的列出命令和代码
+  插件的 `main`。
   本页说明进程权限。
 - `file` 和 `edit` 只对代码插件有意义，它们限定代码插件通过协议提出的请求，见
   [代码插件的权限](/docs/code-plugins/permissions.md)。
@@ -36,6 +37,8 @@ aliases:
 2. 插件声明了 `{ "kind": "process", "command": P }`，且条目的命令行是单一程序，其程序名与 `P` 相同。
 3. 插件声明了 `{ "kind": "process", "command": P, "args": A }`，条目是 `"shell": false` 的命令，程序与 `P` 相同，
    且 `args` 的开头逐项与 `A` 相同。
+
+调试适配器只能由 `"process"` 覆盖，见[调试适配器](/docs/contributions/debuggers.md#权限)。
 
 未被覆盖的条目被丢弃，插件页面写明原因，例如带参数的权限只覆盖 `"shell": false` 的命令，或命令的 `args` 与
 权限要求的开头不符。条目适用于多种系统时，须在每一种系统的规则下都被覆盖。
@@ -61,7 +64,7 @@ aliases:
   命令行不算单一程序，须由 `"process"` 覆盖。这些内容包括管道和命令分隔符（如 `|`、`&&`），重定向（`<`、`>`），
   命令替换与变量（`$`、反引号、`%`），通配符（`*`、`?`、`[`），其他 shell 特殊字符，以及换行。引号可用于包住
   含空格的参数。
-- **语言服务器、格式化和修复**的命令行不经过 shell，由 Winc 拆分为参数。第一个参数即程序名，其余参数及
+- **语言服务器、调试适配器、格式化和修复**的命令行不经过 shell，由 Winc 拆分为参数。第一个参数即程序名，其余参数及
   `{file}` 等占位符均视为普通参数。
 - **`"shell": false` 的插件命令**以 `command` 为程序名，`args` 中的各项均视为普通参数，见
   [命令](/docs/contributions/commands.md#直接启动)。
@@ -71,13 +74,13 @@ aliases:
 
 ### 环境变量
 
-插件命令和语言服务器的 `env` 设置以下变量时，条目只能由 `"process"` 覆盖，因为这些变量会改变程序的查找方式，
+插件命令、语言服务器和调试适配器的 `env` 设置以下变量时，条目只能由 `"process"` 覆盖，因为这些变量会改变程序的查找方式，
 或使程序和它启动的解释器加载其他代码。
 
 - `PATH`、`PATHEXT`、`ComSpec`、`PSModulePath`、`HOME`、`ZDOTDIR`、`ENV`、`BASH_ENV`、`SHELLOPTS`、
   `BASHOPTS`、`PS4`、`XDG_CONFIG_HOME`、`XDG_CONFIG_DIRS`、`XDG_DATA_DIRS`、`GCONV_PATH`。
-- `NODE_OPTIONS`、`NODE_PATH`、`PYTHONPATH`、`PYTHONHOME`、`PYTHONSTARTUP`、`PERL5OPT`、`PERL5LIB`、
-  `PERLLIB`、`RUBYOPT`、`RUBYLIB`、`LUA_INIT`、`JAVA_TOOL_OPTIONS`、`JDK_JAVA_OPTIONS`、`_JAVA_OPTIONS`。
+- `NODE_OPTIONS`、`NODE_PATH`、`VSCODE_INSPECTOR_OPTIONS`、`PYTHONPATH`、`PYTHONHOME`、`PYTHONSTARTUP`、
+  `PERL5OPT`、`PERL5LIB`、`PERLLIB`、`RUBYOPT`、`RUBYLIB`、`LUA_INIT`、`JAVA_TOOL_OPTIONS`、`JDK_JAVA_OPTIONS`、`_JAVA_OPTIONS`。
 - 以 `LD_`、`DYLD_` 或 `BASH_FUNC_` 开头的变量。
 
 变量名的比较不区分大小写。用户撤销 `"process"` 后，设置了这些变量的命令同样不再被覆盖。

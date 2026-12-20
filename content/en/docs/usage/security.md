@@ -51,7 +51,8 @@ run by `/bin/sh`, so the syntax of the user's login shell does not affect variab
 Programs that formatters, fixers and language servers find in the project folder (`node_modules/.bin`, `.venv/bin` or
 the folders listed in `localBin`) come from the project itself. Formatting and fixing ask the user to confirm before
 the first run of such a program, and a language server starts only after the user enables it for that project.
-"Start Language Servers for All Projects" does not apply to such programs.
+"Start Language Servers for All Projects" does not apply to such programs. A debug adapter of a plugin has no such
+confirmation and starts directly when the user starts debugging.
 
 ## Requirements for plugin authors
 

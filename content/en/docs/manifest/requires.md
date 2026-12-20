@@ -93,7 +93,7 @@ happens.
 A program name is looked up in the project first and then by `PATH`, in the same way as the lookup tool itself.
 
 - Commands and the plugin page check all the directories listed in the `localBin` of the plugin's language
-  servers, formatters and fixers. When the plugin does not write `localBin`, the lookup uses only `PATH`.
+  servers, debug adapters, formatters and fixers. When the plugin does not write `localBin`, the lookup uses only `PATH`.
 - Formatters and fixers check their own `localBin`. When it is not written, they check `node_modules/.bin`,
   `.venv/bin` and `venv/bin`, see
   [Formatters and Fixers](/docs/contributions/formatters.md#programs-in-the-project).

@@ -21,6 +21,7 @@ weight: 30
 | 页面 | `contributes` 中的字段 | 内容 |
 | ---- | ---------------------- | ---- |
 | [语言服务器](/docs/contributions/language-servers.md) | `languageServers` | 为语言指定语言服务器 |
+| [调试适配器](/docs/contributions/debuggers.md) | `debuggers` | 为语言提供调试适配器 |
 | [格式化与修复](/docs/contributions/formatters.md) | `formatters`、`fixers` | 格式化命令和自动修复命令 |
 | [代码片段](/docs/contributions/snippets.md) | `snippets` | 片段文件，用户与项目片段 |
 

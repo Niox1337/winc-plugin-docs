@@ -19,8 +19,8 @@ decide whether to approve it. Winc loads only the entries that the permissions c
 | `{ "kind": "file", "scope": "all" }` | Read and write all accessible files on this machine and on the host of the workspace | Read and write all accessible files locally and on the workspace SSH host |
 | `"edit"` | Modify text files in the workspace through the editor | Change files in this workspace |
 
-- Process permissions apply to every entry that starts an external program: language servers, formatters,
-  fixers, commands, the listing commands of options, and the `main` of a code plugin. This page describes
+- Process permissions apply to every entry that starts an external program: language servers, debug
+  adapters, formatters, fixers, commands, the listing commands of options, and the `main` of a code plugin. This page describes
   process permissions.
 - `file` and `edit` matter only for code plugins. They limit the requests a code plugin makes through the
   protocol, see [Code Plugin Permissions](/docs/code-plugins/permissions.md).
@@ -41,6 +41,9 @@ An entry that starts a program is covered when any of the following conditions h
    program whose program name is the same as `P`.
 3. The plugin declares `{ "kind": "process", "command": P, "args": A }`, the entry is a command with
    `"shell": false`, its program is the same as `P`, and the beginning of its `args` matches `A` item by item.
+
+A debug adapter can be covered only by `"process"`, see
+[Debug Adapters](/docs/contributions/debuggers.md#permission).
 
 An entry that is not covered is discarded, and the plugin page states the reason. Examples are that a
 permission with arguments covers only commands with `"shell": false`, or that the `args` of a command do not
@@ -74,7 +77,7 @@ What counts as a "single program" depends on how the command line is run.
   `|` and `&&`), redirections (`<` and `>`), command substitution and variables (`$`, backticks and `%`),
   wildcards (`*`, `?` and `[`), other special shell characters, and line breaks. Quotes can be used to enclose
   an argument that contains spaces.
-- The command lines of **language servers, formatters and fixers** do not go through a shell. Winc splits them
+- The command lines of **language servers, debug adapters, formatters and fixers** do not go through a shell. Winc splits them
   into arguments. The first argument is the program name, and the other arguments and placeholders such as
   `{file}` are all treated as ordinary arguments.
 - A **plugin command with `"shell": false`** uses `command` as the program name, and every item in `args` is
@@ -87,13 +90,13 @@ What counts as a "single program" depends on how the command line is run.
 
 ### Environment variables
 
-When the `env` of a plugin command or language server sets any of the following variables, the entry can be
+When the `env` of a plugin command, language server or debug adapter sets any of the following variables, the entry can be
 covered only by `"process"`, because these variables change how programs are looked up or make a program and
 the interpreters it starts load other code.
 
 - `PATH`, `PATHEXT`, `ComSpec`, `PSModulePath`, `HOME`, `ZDOTDIR`, `ENV`, `BASH_ENV`, `SHELLOPTS`,
   `BASHOPTS`, `PS4`, `XDG_CONFIG_HOME`, `XDG_CONFIG_DIRS`, `XDG_DATA_DIRS`, `GCONV_PATH`.
-- `NODE_OPTIONS`, `NODE_PATH`, `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP`, `PERL5OPT`, `PERL5LIB`,
+- `NODE_OPTIONS`, `NODE_PATH`, `VSCODE_INSPECTOR_OPTIONS`, `PYTHONPATH`, `PYTHONHOME`, `PYTHONSTARTUP`, `PERL5OPT`, `PERL5LIB`,
   `PERLLIB`, `RUBYOPT`, `RUBYLIB`, `LUA_INIT`, `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`.
 - Variables that begin with `LD_`, `DYLD_` or `BASH_FUNC_`.
 

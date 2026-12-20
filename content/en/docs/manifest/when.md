@@ -5,7 +5,7 @@ weight: 70
 
 The `when` object restricts the circumstances in which an entry takes effect. Menu items, buttons,
 keybindings, commands, `runOnSave` and dialog rows use the same set of fields. The `when` of a language
-server, formatter or fixer accepts only `settings` from among them.
+server, debug adapter, formatter or fixer accepts only `settings` from among them.
 
 ## How it is evaluated
 

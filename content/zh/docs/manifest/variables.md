@@ -40,12 +40,12 @@ weight: 60
 | 位置 | 可用的变量 |
 | ---- | ---------- |
 | 插件命令的 `command`、`args`、`cwd`、`env` | 全部变量，个别变量另有限制，见下文各节 |
-| 语言服务器、格式化和修复的 `command` | 只有 `${setting:<键>}` |
+| 语言服务器和调试适配器的 `command`、`args`，格式化和修复的 `command` | 只有 `${setting:<键>}` |
 | `requires` 的 `program` | 只有整个值为 `${setting:<键>}` 的写法，见[需要的程序](/docs/manifest/requires.md#引用设置) |
 | `when.gitHosts` 的一项 | 只有整个值为 `${setting:<键>}` 的写法，见[条件](/docs/manifest/when.md) |
 | 进程权限的 `command` 和 `args` | 只有 `${plugin:dir}`，见[权限](/docs/manifest/permissions.md#插件自带的脚本) |
 
-- 语言服务器、格式化和修复的命令行使用各自的占位符，例如 `{file}`。其中出现 `${file:...}`、`${files:...}`、
+- 格式化和修复的命令行使用各自的占位符，例如 `{file}`。语言服务器、调试适配器、格式化和修复的命令行中出现 `${file:...}`、`${files:...}`、
   `${project:...}`、`${selection:...}`、`${host:...}`、`${plugin:...}` 或 `${input:...}` 时，该条目被丢弃并
   报告，说明中列出该处可用的写法。格式化和修复的命令行中 `${file:path}` 是个例外，与 `{file}` 相同。
 - `file:`、`files:`、`project:`、`selection:`、`host:`、`plugin:` 或 `git:` 之后的名称不在上表中时，该条目被
@@ -58,7 +58,7 @@ weight: 60
 | 位置 | 规则 |
 | ---- | ---- |
 | 插件命令的 `command` | 按所用 shell 的规则加引号，值作为一个完整参数 |
-| 语言服务器、格式化、修复的 `command` | 按 Winc 的命令拆分规则加引号，值作为一个完整参数 |
+| 语言服务器、调试适配器、格式化、修复的 `command` | 按 Winc 的命令拆分规则加引号，值作为一个完整参数 |
 | `args`、`cwd`、`env` 的值 | 原样替换 |
 
 - 字符串和 `choice` 的值按文字替换，布尔值替换为 `true` 或 `false`，数值替换为其十进制写法。个别引用展开为
@@ -204,7 +204,7 @@ weight: 60
 
 - 写了 `flag` 的布尔设置或输入和 `flags` 只能这样引用。写在一项或一个词的中间（例如
   `-W${setting:warnings}`）、引号之内、`"shell": false` 的 `command`、`cwd`、`env` 的值、`output.path`、输入的
-  默认值，或语言服务器、格式化和修复的命令中时，条目无效并报告。`choice` 在这些位置仍按文字代入。
+  默认值，或语言服务器、调试适配器、格式化和修复的命令中时，条目无效并报告。`choice` 在这些位置仍按文字代入。
 - `command` 中单独的一个词指前后是空格、制表符或命令的开头与结尾，且不在引号之内的词。引号只识别单引号和
   双引号。
 - `flag`、`offFlag` 和 `flags` 的选项原样传递，不能引用变量。`flag` 和 `offFlag` 写成数组时不能为空，至多

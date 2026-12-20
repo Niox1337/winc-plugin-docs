@@ -104,9 +104,9 @@ and each line of standard output is a candidate value.
   platform of the host that runs the command, and `default` is used when there is no key for that platform. The host
   is the same as for `${host:os}`: the local machine for a local project, `linux` for a WSL project, and the remote
   host for a remote project, with `default` used while the platform of the remote host is not yet identified.
-  Formatters, fixers and language servers choose by the host they run on. When there is no value to choose, it is the
+  Formatters, fixers, language servers and debug adapters choose by the host they run on. When there is no value to choose, it is the
   same as not writing `auto`.
-- When the value is empty, `${setting:<key>}` in plugin commands, formatters, fixers and language servers, and
+- When the value is empty, `${setting:<key>}` in plugin commands, formatters, fixers, language servers and debug adapters, and
   `${input:<key>}` in plugin commands, are substituted with `auto`, the same as selecting that value. That is, when it
   stands alone as an item of `args` or as a word on a command line, it is substituted as one argument and is not
   dropped, and when the whole `command` of a command with `"shell": false` is written as a reference, this program is

@@ -96,7 +96,7 @@ For example, the input below lets the user choose warning options at run time, c
 - A path starting with `~/` is relative to this machine's home folder, and a string `default` can also be written this way, for example `"default": "~/"` defaults
   to the home folder. In WSL projects and remote projects, `~/` is not expanded and is treated as an ordinary relative path.
 - When an undeclared input is referenced, the command is discarded and reported.
-- When `${input:...}` appears in a language server, formatter, fixer, menu, button or keybinding, that entry is discarded and reported.
+- When `${input:...}` appears in a language server, debug adapter, formatter, fixer, menu, button or keybinding, that entry is discarded and reported.
   In these places no user is present at run time, or the entry is not a command itself.
 - When a program name contains an input reference, the entry must be covered by `"process"`, see [Permissions](/docs/manifest/permissions.md#override-rules).
 

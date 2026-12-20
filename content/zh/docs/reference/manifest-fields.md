@@ -48,6 +48,7 @@ main          { command, platforms?, documents?, completion?, binaries? }
 | `fileIcons` | [文件图标](/docs/contributions/file-icons.md) |
 | `localizations` | [界面语言](/docs/contributions/interface-languages.md) |
 | `languageServers` | [语言服务器](/docs/contributions/language-servers.md) |
+| `debuggers` | [调试适配器](/docs/contributions/debuggers.md) |
 | `formatters` 与 `fixers` | [格式化与修复](/docs/contributions/formatters.md) |
 | `snippets` | [代码片段](/docs/contributions/snippets.md) |
 | `keybindings` | [快捷键](/docs/contributions/keybindings.md) |
@@ -73,6 +74,8 @@ contributes
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        extensions 与 fileNames 至少一项
 ├── localizations      [{ id, name, path }]
 ├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   启动程序
+├── debuggers          [{ type, language, command, args?, env?, port?, arguments?,         启动程序
+│                         program?, platforms?, localBin?, when? }]
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] 启动程序
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                启动程序
 ├── snippets           [{ language, path }]
@@ -105,7 +108,7 @@ contributes
 when             { languages?, extensions?, fileNames?, projectFiles?, gitHosts?, settings?,
                    remote?, platforms? }
                  对话框行的 when 另有 values
-                 languageServers、formatters、fixers 的 when 只接受 settings
+                 languageServers、debuggers、formatters、fixers 的 when 只接受 settings
 problemPattern   内置模式或命名模式的名称，或下面的模式对象，或至多 4 项的数组
                  { regexp, file?, line?, column?, endLine?, endColumn?, severity?, message?, code? }
 ```

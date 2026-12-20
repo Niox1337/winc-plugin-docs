@@ -93,7 +93,7 @@ names of the items on the right, for example the "Commands" row reads "Cargo: Bu
 not fit on one line, the items are arranged in columns, up to four.
 
 - The kinds are, in order, commands, buttons, menu items, shortcuts, replaced shortcuts, snippets, dialogs, pages,
-  languages, file types, file icons, themes, language servers, formatters, fixers, editor defaults, format on save,
+  languages, file types, file icons, themes, interface languages, language servers, debuggers, formatters, fixers, editor defaults, format on save,
   settings, discovered options and file access. Kinds the plugin does not have are not listed.
 - Items with the same name are listed only once, so several forms of the same command appear only once. Invalid
   entries that are ignored are not listed, for example a menu item that points to a command that does not exist.
@@ -106,7 +106,7 @@ not fit on one line, the items are arranged in columns, up to four.
   written as "key (was "command name")", so the user sees which keys will be replaced before turning the plugin on.
   Keys the user set themselves are not affected by plugins and are not listed.
 - "Snippets" lists the number of snippets per language, written as "Language (count)", and "All languages (count)"
-  for snippets that apply to all languages. Language servers, formatters and fixers are written as
+  for snippets that apply to all languages. Language servers, debuggers, formatters and fixers are written as
   "Language (program)", for example "Rust (rust-analyzer)".
 - "Editor Defaults" lists the languages for which the plugin gives default values in `editor`. See
   [Language Definitions](/docs/contributions/language-definitions.md#editor-defaults). "Format on Save" lists the

@@ -22,6 +22,7 @@ complete `plugin.json`. Rules shared by all contributions are in [Manifest](/doc
 | Page | Field in `contributes` | Content |
 | ---- | ---------------------- | ---- |
 | [Language Servers](/docs/contributions/language-servers.md) | `languageServers` | Assign a language server to a language |
+| [Debug Adapters](/docs/contributions/debuggers.md) | `debuggers` | Provide a debug adapter for a language |
 | [Formatters and Fixers](/docs/contributions/formatters.md) | `formatters`, `fixers` | Formatting commands and automatic fix commands |
 | [Snippets](/docs/contributions/snippets.md) | `snippets` | Snippet files, user and project snippets |
 
