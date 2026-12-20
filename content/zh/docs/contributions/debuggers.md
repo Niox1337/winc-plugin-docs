@@ -105,6 +105,30 @@ weight: 55
 
 来自项目的调试配置在第一次使用前和内容改变后请用户确认。
 
+## 用户设置中的适配器命令
+
+需要高于 0.3.978 的 Winc 版本。
+
+适配器装在哪里因机器而异，而 `.winc/run.json` 可能随仓库共享。用户可以改在用户 `config.json` 的
+`debug.adapters` 中为本机设置适配器的命令，键是调试器类型。
+
+```json
+{
+  "debug": {
+    "enabled": true,
+    "adapters": {
+      "lldb": "/opt/homebrew/opt/llvm/bin/lldb-dap",
+      "acme-ruby": "acme-ruby-dap --log-level warn"
+    }
+  }
+}
+```
+
+- 这条命令取代插件的 `command`。与 `adapter` 一样，插件的 `args`、`env` 和 `localBin` 都不使用。
+- 调试配置中的 `adapter` 优先于它。
+- 只用于本机上的项目。WSL 和远端的项目仍使用插件的命令。
+- 「设置」的「调试」页列出内置的类型，插件的类型在 `config.json` 中写命令。
+
 ## 最小示例
 
 ```jsonc

@@ -118,6 +118,33 @@ Users write debug configurations in `debug` of the project's `.winc/run.json` an
 
 A debug configuration from a project asks the user to confirm before its first use and after its content changes.
 
+## Adapter commands in user settings
+
+Requires a Winc version later than 0.3.978.
+
+Where an adapter is installed differs from machine to machine, while `.winc/run.json` may be shared with the
+repository. Users can set the command of an adapter for their own machine in `debug.adapters` of the user
+`config.json` instead, with the debugger type as the key.
+
+```json
+{
+  "debug": {
+    "enabled": true,
+    "adapters": {
+      "lldb": "/opt/homebrew/opt/llvm/bin/lldb-dap",
+      "acme-ruby": "acme-ruby-dap --log-level warn"
+    }
+  }
+}
+```
+
+- The command replaces the `command` of the plugin. As with `adapter`, the `args`, `env` and `localBin` of the plugin
+  are not used.
+- The `adapter` of a debug configuration takes precedence over it.
+- It applies only to projects on the local machine. WSL and remote projects keep using the command of the plugin.
+- The "Debugger" page of "Settings" lists the built-in types. Commands for the types of plugins are written in
+  `config.json`.
+
 ## Minimal example
 
 ```jsonc
