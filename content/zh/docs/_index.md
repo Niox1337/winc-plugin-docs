@@ -8,6 +8,28 @@ aliases:
 
 本文档面向插件作者，说明怎样为 Winc 编写、调试和发布插件。
 
+## 用 wp 编写插件
+
+[wp](https://github.com/Niox1337/wp) 是面向插件作者的命令行工具，需要在 Winc 之外单独安装。它一次问一个问题，生成能通过检查的插件目录，之后还能测试、发布插件，并把插件登记到 Winc Registry。支持 macOS、Linux 和 Windows。
+
+```bash
+npm install -g winc-wp
+wp init
+```
+
+| 任务 | 命令 |
+| ---- | ---- |
+| 新建插件，声明式插件或带有独立进程的插件 | `wp init` |
+| 添加命令、页面、设置、权限或其他用法 | `wp add` |
+| 在加载或发布之前找出问题 | `wp check`、`wp lint`、`wp test` |
+| 在 Winc 中试用插件 | `wp dev`、`wp link` |
+| 发布插件并登记到 Winc Registry | `wp release`、`wp publish` |
+| 离线搜索本文档的英文版 | `wp docs QUERY` |
+
+`wp <命令> --help` 说明一条命令及其参数，`wp language` 可以在英文和简体中文之间切换。wp 生成的文件与下面各页描述的相同，所以这些页面也说明了 wp 生成的内容。
+
+## 目录
+
 | 分组 | 内容 |
 | ---- | ---- |
 | [入门](/docs/start/_index.md) | 插件是什么，能做什么，怎样新建第一个插件，插件目录的结构 |
