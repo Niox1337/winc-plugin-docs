@@ -17,6 +17,7 @@ weight: 30
 | `platforms`  | 字符串数组      | 否   | 进程可运行的系统，取值 `"macos"`、`"linux"`、`"windows"`，须包含在顶层 `platforms` 中。省略时沿用顶层 |
 | `documents`  | 字符串数组      | 否   | 进程跟踪的文本文档的语言标识，`"*"` 表示所有语言。至多 64 项，见下文的[documents](#documents) |
 | `completion` | 对象            | 否   | 进程参与补全列表的声明，见下文的[completion](#completion)                         |
+| `formatting` | 对象            | 否   | 进程格式化文档的声明，见下文的[formatting](#formatting)                           |
 | `binaries`   | 对象            | 否   | 按系统与架构声明的预编译程序压缩包，见下文的[binaries](#binaries)               |
 
 `main` 中的未知字段被忽略并作为问题报告，`main` 照常生效。
@@ -92,6 +93,7 @@ weight: 30
   `winc/documentClosed`，见[文本文档](/docs/code-plugins/documents.md)。进程跟踪着文档时不会空闲退出。
 - 预览页面显示期间，进程同样订阅预览所对应的源文档，不要求 `documents`，见
   [文档视图与预览](/docs/code-plugins/document-views.md)。
+- `formatting.languages` 中的语言同样被跟踪，如同写在 `documents` 中。
 
 ### completion
 
@@ -104,6 +106,17 @@ weight: 30
 | `transform`         | 布尔值     | 否   | 为 `true` 时，Winc 还把语言服务器的候选发给进程，由进程筛选和重排。默认 `false` |
 
 `languages` 只决定询问哪些文档，进程还须通过 `documents` 跟踪这些文档，没有跟踪的语言不会被询问。
+
+### formatting
+
+`formatting` 让进程为「格式化文档」「格式化所选内容」和保存时格式化格式化文档。选用格式化工具的顺序和协议见
+[格式化](/docs/code-plugins/formatting.md)。
+
+| 字段        | 类型       | 必需 | 说明                                                                 |
+| ----------- | ---------- | ---- | -------------------------------------------------------------------- |
+| `languages` | 字符串数组 | 是   | 进程格式化的文档的语言，`"*"` 表示所有语言。非空，至多 64 项，重复的项只保留一次 |
+
+进程跟踪这些语言的文档，不必在 `documents` 中列出。进程没有运行时，格式化这些语言的文档会启动它。
 
 ### binaries
 
@@ -146,7 +159,7 @@ weight: 30
 | --------- | ---------- | ---- | -------------------------------------------------------------------------------------- |
 | `id`      | 字符串     | 是   | 插件内的页面标识，只含小写字母、数字、`-` 和 `_`，不含点号，同一插件中不能重复         |
 | `title`   | 字符串     | 是   | 页面标题，非空。可以写成 `%键%` 以引用翻译。标签页页面的标签显示它，文件页面的标签显示文件名 |
-| `where`   | 字符串     | 否   | 页面显示的位置，取 `"tab"`（默认）、`"sidebar"`、`"panel"`、`"preview"`                   |
+| `where`   | 字符串     | 否   | 页面显示的位置，取 `"tab"`（默认）、`"sidebar"`、`"panel"`、`"dock"`、`"preview"`           |
 | `opens`   | 字符串数组 | 否   | 由这个页面打开的文件的文件名模式，使页面成为文件页面。非空，至多 32 项                 |
 | `preview` | 对象       | 条件 | `where` 为 `"preview"` 时必需，其他位置不能写                                          |
 | `icon`    | 字符串     | 否   | 图标，`winc:<名称>` 形式的内置图标，或插件目录中 SVG 文件的相对路径                   |
@@ -158,6 +171,7 @@ weight: 30
 | `"tab"`     | 标签页页面   | 没有 `opens` 时一个标签，有 `opens` 时每个文件一个标签 | `page:` 目标，命令面板，或打开匹配的文件              |
 | `"sidebar"` | 侧栏页面     | 每个窗口一个                             | `page:` 目标，在侧栏的视图切换中选择                    |
 | `"panel"`   | 面板页面     | 每个窗口一个，面板一次显示一个页面       | `page:` 目标显示或收起面板，状态栏右端的按钮同样如此    |
+| `"dock"`    | 停靠页面     | 每个窗口在终端面板中一个标签             | `page:` 目标显示终端面板并选中该标签                    |
 | `"preview"` | 预览页面     | 每个预览一个                             | 文档的预览菜单中选择，或 `page:` 目标                   |
 
 各位置的绘制、打开、关闭、标签编号与持久化见[页面](/docs/code-plugins/pages.md)，预览见
@@ -170,7 +184,7 @@ weight: 30
 标签的标题是文件名。
 
 - 每一项是不含 `/`、`\`、`:` 和控制字符的非空文件名，不能是 `.` 或 `..`，不能重复。
-- `opens` 不能与 `where` 的 `"sidebar"`、`"panel"`、`"preview"` 同时使用。
+- `opens` 不能与 `where` 的 `"sidebar"`、`"panel"`、`"dock"`、`"preview"` 同时使用。
 - 多个页面匹配同一文件时的选择、「打开方式」菜单、默认查看器以及插件设置页面中关闭文件页面的开关，见
   [页面](/docs/code-plugins/pages.md)。
 
@@ -194,7 +208,7 @@ weight: 30
   按钮图标相同，见[按钮](/docs/contributions/buttons.md#图标)。文件缺失、过大或无法解析时，插件的「问题」中报告
   「无法加载插件图标 …：<原因>。」，页面照常加载，使用默认图标。
 - 图标用于侧栏的视图切换、标签页页面的标签和面板页面在状态栏上的按钮。没有图标时分别使用层叠图标、包图标
-  和面板图标。文件页面的标签始终显示该文件的图标。
+  和面板图标。文件页面的标签始终显示该文件的图标，停靠页面的标签只显示标题。
 
 ## 动作目标
 
@@ -203,7 +217,7 @@ weight: 30
 
 | 写法                              | 作用                                                                                       |
 | --------------------------------- | ------------------------------------------------------------------------------------------ |
-| `page:<插件标识>.<页面标识>`      | 打开本插件的页面。标签页页面打开或切换到标签，侧栏页面显示该视图，面板页面显示面板或在已显示时收起，预览页面把它选为当前文档的预览 |
+| `page:<插件标识>.<页面标识>`      | 打开本插件的页面。标签页页面打开或切换到标签，侧栏页面显示该视图，面板页面显示面板或在已显示时收起，停靠页面显示终端面板并选中它的标签，预览页面把它选为当前文档的预览 |
 | `main:<插件标识>.<动作标识>`      | 把动作交给插件进程，进程收到 `winc/action`，其 `context` 描述触发的来源和对象              |
 
 - `<插件标识>` 必须是本插件的标识，引用其他插件的页面或动作使条目无效，报告「不是此插件的页面」或「不是此插件的动作」。
@@ -228,9 +242,10 @@ weight: 30
 
 | 情形                                                                   | 说明                                                                 |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| 打开页面                                                               | 打开标签页页面、第一次显示侧栏页面或面板页面、打开匹配 `opens` 的文件、显示预览页面 |
+| 打开页面                                                               | 打开标签页页面、第一次显示侧栏页面、面板页面或停靠页面、打开匹配 `opens` 的文件、显示预览页面 |
 | 运行 `main:` 动作                                                      | 通过按钮、菜单项或快捷键                                             |
 | 窗口中有匹配 `documents` 的文本文档                                    | 文档已读入内存且不超过 16 MiB。进程近期崩溃时暂缓，见下文                 |
+| 格式化语言在 `formatting.languages` 中的文档                           | 「格式化文档」「格式化所选内容」或保存时格式化，见[格式化](/docs/code-plugins/formatting.md) |
 | 用户在页面上点击「重新启动」，或使用「重新启动进程」                   | 强制启动，不受崩溃次数限制                                           |
 | 权限或启动命令变化，或切换文件夹之后，窗口中仍有该插件的页面           | Winc 重新启动进程并重新发送这些页面                                  |
 
@@ -269,6 +284,8 @@ plugin.json:8:23: 错误: 「main.command」运行的 "python3" 不在「permiss
 | `main.completion.languages`      | 为空或超过 64 项                                               | 「main.completion.languages」不能为空 / 超过 64 项的上限，已忽略           |
 | `main.completion.triggerCharacters` | 超过 16 项，或某项不是单个字符                              | 「main.completion.triggerCharacters」超过 16 项的上限 / 「…[N]」须为单个字符 |
 | `main.completion.transform`      | 不是布尔值                                                     | 「main.completion.transform」须为 true 或 false                            |
+| `main.formatting`                | 不是对象，或缺少 `languages`                                   | 「main.formatting」须为对象 / 缺少必需的字段「main.formatting.languages」  |
+| `main.formatting.languages`      | 为空或超过 64 项                                               | 「main.formatting.languages」不能为空 / 超过 64 项的上限，已忽略           |
 | `main.binaries`                  | 不是对象或为空                                                 | 「main.binaries」须为对象 / 「main.binaries」不能为空                      |
 | `main.binaries.<键>`             | 键不是六个组合之一                                             | 「main.binaries.…」的值 "…" 无效，可用的取值为 "macos-arm64"、……           |
 | `main.binaries.<键>`             | 键中的系统不在适用的系统之内                                   | 「main.binaries.windows-x64」中的 "windows" 不在顶层「platforms」之中      |
@@ -281,10 +298,10 @@ plugin.json:8:23: 错误: 「main.command」运行的 "python3" 不在「permiss
 | `pages[N].id`                    | 含有大写字母、空格等不允许的字符                               | 「id」的值 "…" 无效，标识只能含有小写字母、数字、- 与 _                    |
 | `pages[N].id`                    | 含有点号                                                       | 「id」的值 "…" 含有点号，……可改用 - 或 _                                   |
 | `pages[N].id`                    | 与前面的页面重复                                               | 「id」的值 "…" 已被前面的页面使用                                          |
-| `pages[N].where`                 | 不是四个取值之一                                               | 「where」的值 "…" 无效，可用的取值为 "tab"、"sidebar"、"panel" 或 "preview" |
+| `pages[N].where`                 | 不是五个取值之一                                               | 「where」的值 "…" 无效，可用的取值为 "tab"、"sidebar"、"panel"、"dock" 或 "preview" |
 | `pages[N].preview`               | `where` 为 `preview` 却没有 `preview`                          | 缺少必需的字段「preview」                                                  |
 | `pages[N].preview`               | `where` 不是 `preview` 却写了 `preview`                        | 「preview」不能与「where」同时使用                                         |
-| `pages[N].opens`                 | 与 `sidebar`、`panel`、`preview` 同时使用                      | 「opens」不能与「where」同时使用                                           |
+| `pages[N].opens`                 | 与 `sidebar`、`panel`、`dock`、`preview` 同时使用              | 「opens」不能与「where」同时使用                                           |
 | `pages[N].opens[M]`              | 含 `/`、`\`、`:`、控制字符，或是 `.`、`..`                     | 「opens[M]」的值 "…" 无效，须为不含 / 的文件名，且不能使用 Windows 不允许的名称或字符 |
 | `pages[N].opens`                 | 为空、超过 32 项或有重复                                       | 「opens」不能为空 / 「opens」超过 32 项的上限 / 「opens[M]」中的 … 重复出现 |
 | `pages[N].preview`               | `languages` 与 `patterns` 都没有                               | 「preview」不能为空                                                        |

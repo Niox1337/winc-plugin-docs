@@ -17,7 +17,7 @@ the later pages when you need the parameters of a particular kind of message.
 | [Code Plugin Overview](/docs/code-plugins/overview.md) | What a code plugin is, how it differs from a declarative plugin, how to choose, and the required version |
 | [Tutorial](/docs/code-plugins/tutorial.md) | Write a small plugin that reads and writes files from scratch, in both Rust and Python |
 | [Code Plugin Manifest](/docs/code-plugins/manifest.md) | `main`, page declarations, action targets and start timing |
-| [Code Plugin Permissions](/docs/code-plugins/permissions.md) | The `file`, `edit` and `process` permissions, approval, and the time window for user actions |
+| [Code Plugin Permissions](/docs/code-plugins/permissions.md) | The `file`, `edit`, `keys`, `commands` and `process` permissions, approval, and the time window for user actions |
 | [Process Lifecycle](/docs/code-plugins/lifecycle.md) | Start, idle exit, crash limits, restart and stop |
 
 ## Protocol
@@ -54,9 +54,10 @@ the later pages when you need the parameters of a particular kind of message.
 | Page | Contents |
 | ---- | ---- |
 | [Completion](/docs/code-plugins/completion.md) | Add candidates to the completion list, filter and reorder language server candidates |
+| [Formatting](/docs/code-plugins/formatting.md) | Format documents from the plugin process with `winc/format` |
 | [Colors and Change Markers](/docs/code-plugins/decorations.md) | Color documents, mark files and lines |
 | [Actions](/docs/code-plugins/actions.md) | Trigger the plugin process from buttons, menus and keybindings, and the Git menu |
-| [Other Capabilities](/docs/code-plugins/capabilities.md) | Status bar, language servers, running programs, pick and input, images, and the error codes and limits of each capability |
+| [Other Capabilities](/docs/code-plugins/capabilities.md) | Status bar, language servers, running programs, pick and input, images, editor keys and commands, and the error codes and limits of each capability |
 
 ## Development and publishing
 

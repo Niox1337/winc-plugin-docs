@@ -27,7 +27,7 @@ permission, and the key notation of a keybinding is wrong.
 | The value … of "winc" is not a valid version range … | The version range is written incorrectly |
 | "platforms" … | The top-level `platforms` is written incorrectly. See [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | Only supports … | The top-level `platforms` does not include this machine's platform. The plugin can still be turned on and used for remote projects |
-| "permissions" … The value … is invalid and must be "file", "process", "edit" or … | `permissions` contains a permission that is not recognized |
+| "permissions" … The value … is invalid and must be "file", "process", "edit", "keys", "commands" or … | `permissions` contains a permission that is not recognized |
 | "permissions" … The value … has arguments. A permission is written with only the program name … | A single-program permission has arguments after the program name. See [Permissions](/docs/manifest/permissions.md#kinds-of-permissions) |
 | requires[N] (\<program>): … | An item of the top-level `requires` in the manifest is written incorrectly. That item is ignored and the other items take effect as usual. See [Required Programs](/docs/manifest/requires.md) |
 | plugin.json: … | A problem that belongs to no entry, for example an unknown top-level field in the manifest |

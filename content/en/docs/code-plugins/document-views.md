@@ -26,7 +26,7 @@ This page describes the node, negotiation, the life cycle of a view, how Winc sc
 | --- | --- | --- | --- |
 | Reading and annotating a file | A file page, where `opens` in the manifest matches the file name | `file` | The official plugins pdfium and image-annotator |
 | Previewing a source document | A preview page, where `where` in the manifest is `"preview"` | `document` | The official plugin typst |
-| Displaying content the plugin generates itself | A tab page, sidebar page or panel page, with no file | `generated` | None |
+| Displaying content the plugin generates itself | A tab page, sidebar page, panel page or dock page, with no file | `generated` | None |
 
 For how file pages save, see [File Pages](/docs/code-plugins/file-pages.md). For the general rules of pages and nodes, see [Pages](/docs/code-plugins/pages.md) and [Page Nodes](/docs/code-plugins/nodes.md).
 
@@ -75,7 +75,7 @@ For how file pages save, see [File Pages](/docs/code-plugins/file-pages.md). For
 ```json
 {
   "version": 1,
-  "placements": ["tab", "sidebar", "panel", "preview"],
+  "placements": ["tab", "sidebar", "panel", "dock", "preview"],
   "features": ["text", "links", "annotations", "sourceMap"],
   "formats": ["rgbaFile", "rgbaBase64", "svg"],
   "limits": {
@@ -106,7 +106,7 @@ For how file pages save, see [File Pages](/docs/code-plugins/file-pages.md). For
 | Field | Type | Description |
 | --- | --- | --- |
 | `version` | integer | The document view version, currently 1. The node's `version` must equal it |
-| `placements` | array of strings | The page placements where a `documentView` can be placed. `tab`, `sidebar` and `panel` correspond to the three placements of [Pages](/docs/code-plugins/pages.md), and `preview` corresponds to preview pages |
+| `placements` | array of strings | The page placements where a `documentView` can be placed. `tab`, `sidebar`, `panel` and `dock` correspond to the four placements of [Pages](/docs/code-plugins/pages.md), and `preview` corresponds to preview pages |
 | `formats` | array of strings | The available transfer formats: `rgbaFile`, `rgbaBase64` and `svg` |
 | `features` | array of strings | The available features: `text`, `links`, `annotations` and `sourceMap` |
 | `limits` | object | The limits, see [Limits](#limits) below |

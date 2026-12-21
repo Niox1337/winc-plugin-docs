@@ -19,6 +19,7 @@ pages and `main:` actions.
 | `platforms`  | string array     | No       | The platforms the process can run on, with the values `"macos"`, `"linux"` and `"windows"`, which must be included in the top-level `platforms`. When omitted, the top level is used |
 | `documents`  | string array     | No       | The language identifiers of the text documents the process tracks, where `"*"` means all languages. At most 64 items, see [documents](#documents) below |
 | `completion` | object           | No       | The declaration that the process takes part in completion lists, see [completion](#completion) below |
+| `formatting` | object           | No       | The declaration that the process formats documents, see [formatting](#formatting) below |
 | `binaries`   | object           | No       | Precompiled program archives declared per platform and architecture, see [binaries](#binaries) below |
 
 Unknown fields in `main` are ignored and reported as problems, and `main` takes effect as usual.
@@ -112,6 +113,7 @@ languages.
   does not exit when idle.
 - While a preview page is shown, the process also subscribes to the source document the preview belongs to, without
   needing `documents`, see [Document Views and Previews](/docs/code-plugins/document-views.md).
+- The languages in `formatting.languages` are tracked as well, as if they were listed in `documents`.
 
 ### completion
 
@@ -126,6 +128,18 @@ languages.
 
 `languages` only decides which documents are asked about. The process must also track those documents through
 `documents`, and languages that are not tracked are not asked about.
+
+### formatting
+
+`formatting` lets the process format documents for Format Document, Format Selection and format on save. For the order
+in which formatters are chosen and for the protocol, see [Formatting](/docs/code-plugins/formatting.md).
+
+| Field       | Type         | Required | Description                                                          |
+| ----------- | ------------ | -------- | -------------------------------------------------------------------- |
+| `languages` | string array | Yes      | The languages of the documents the process formats, where `"*"` means all languages. Non-empty, at most 64 items, and duplicates are kept once |
+
+The process tracks the documents of these languages without listing them in `documents`. Winc starts the process when
+it is not running and a document of these languages is formatted.
 
 ### binaries
 
@@ -175,7 +189,7 @@ the report "exceeds the limit of 32 items and was ignored".
 | --------- | ------------ | ----------- | ------------------------------------------------------------------------------------ |
 | `id`      | string       | Yes         | The page identifier within the plugin, containing only lowercase letters, digits, `-` and `_`, with no dot, and unique within the plugin |
 | `title`   | string       | Yes         | The page title, non-empty. It can be written as `%key%` to reference a translation. A tab page's tab shows it, and a file page's tab shows the file name |
-| `where`   | string       | No          | Where the page is shown, one of `"tab"` (default), `"sidebar"`, `"panel"` and `"preview"` |
+| `where`   | string       | No          | Where the page is shown, one of `"tab"` (default), `"sidebar"`, `"panel"`, `"dock"` and `"preview"` |
 | `opens`   | string array | No          | File name patterns of the files this page opens, which makes the page a file page. Non-empty, at most 32 items |
 | `preview` | object       | Conditional | Required when `where` is `"preview"`, and cannot be written for other locations      |
 | `icon`    | string       | No          | The icon, a built-in icon of the form `winc:<name>`, or the relative path of an SVG file in the plugin folder |
@@ -187,6 +201,7 @@ the report "exceeds the limit of 32 items and was ignored".
 | `"tab"`     | Tab page     | One tab without `opens`, one tab per file with `opens` | A `page:` target, the command palette, or opening a matching file |
 | `"sidebar"` | Sidebar page | One per window                                    | A `page:` target, or selecting it in the sidebar's view switcher |
 | `"panel"`   | Panel page   | One per window, and the panel shows one page at a time | A `page:` target shows or collapses the panel, and so does the button at the right end of the status bar |
+| `"dock"`    | Dock page    | One tab per window in the terminal panel           | A `page:` target shows the terminal panel and selects the tab |
 | `"preview"` | Preview page | One per preview                                   | Selecting it in the document's preview menu, or a `page:` target |
 
 For how each location is drawn, opened, closed, numbered and persisted, see [Pages](/docs/code-plugins/pages.md). For
@@ -201,7 +216,7 @@ title is the file name.
 
 - Each item is a non-empty file name that contains no `/`, `\`, `:` or control characters. It cannot be `.` or `..` and
   cannot repeat.
-- `opens` cannot be used together with `"sidebar"`, `"panel"` or `"preview"` in `where`.
+- `opens` cannot be used together with `"sidebar"`, `"panel"`, `"dock"` or `"preview"` in `where`.
 - For the choice when several pages match the same file, the "Open With" menu, the default viewer, and the switch that
   turns off file pages on the plugin's settings page, see [Pages](/docs/code-plugins/pages.md).
 
@@ -229,7 +244,7 @@ together with `opens`, and cannot be written on a page in any other location.
   "Problems" reports "Couldn’t load plugin icon …: \<reason>.", and the page loads as usual with the default icon.
 - The icon is used for the sidebar's view switcher, the tab of a tab page, and the status bar button of a panel page.
   When there is no icon, a stacked-layers icon, a package icon and a panel icon are used respectively. A file page's
-  tab always shows the file's own icon.
+  tab always shows the file's own icon, and a dock page's tab shows only the title.
 
 ## Action targets
 
@@ -238,7 +253,7 @@ For how to write them see [Command Targets](/docs/manifest/targets.md).
 
 | Form                              | Effect                                                                                     |
 | --------------------------------- | ------------------------------------------------------------------------------------------ |
-| `page:<plugin id>.<page id>`      | Opens this plugin's page. A tab page opens or switches to its tab, a sidebar page shows that view, a panel page shows the panel or collapses it when already shown, and a preview page is selected as the current document's preview |
+| `page:<plugin id>.<page id>`      | Opens this plugin's page. A tab page opens or switches to its tab, a sidebar page shows that view, a panel page shows the panel or collapses it when already shown, a dock page shows the terminal panel and selects its tab, and a preview page is selected as the current document's preview |
 | `main:<plugin id>.<action id>`    | Hands the action to the plugin process, which receives `winc/action` whose `context` describes the source and object of the trigger |
 
 - `<plugin id>` must be this plugin's identifier. Referencing another plugin's page or action makes the entry invalid,
@@ -271,9 +286,10 @@ window needs it. The following situations start the process.
 
 | Situation                                                              | Description                                                          |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Opening a page                                                         | Opening a tab page, showing a sidebar or panel page for the first time, opening a file that matches `opens`, showing a preview page |
+| Opening a page                                                         | Opening a tab page, showing a sidebar, panel or dock page for the first time, opening a file that matches `opens`, showing a preview page |
 | Running a `main:` action                                               | Through a button, menu item or keybinding                            |
 | The window has a text document that matches `documents`                | The document is already read into memory and no larger than 16 MiB. Deferred when the process crashed recently, see below |
+| Formatting a document whose language is in `formatting.languages`      | Format Document, Format Selection or format on save, see [Formatting](/docs/code-plugins/formatting.md) |
 | The user clicks "Restart" on a page, or uses "Restart process"         | A forced start, not subject to the crash count limit                 |
 | Permissions or the start command change, or after switching folders, and the window still has pages of the plugin | Winc restarts the process and resends those pages |
 
@@ -316,6 +332,8 @@ plugin.json:8:23: Error: "main.command" runs "python3", which is not covered by 
 | `main.completion.languages`      | Empty or more than 64 items                                    | "main.completion.languages" cannot be empty / Exceeds the limit of 64 items and was ignored |
 | `main.completion.triggerCharacters` | More than 16 items, or an item is not a single character    | "main.completion.triggerCharacters" exceeds the limit of 16 items / "…[N]" must be a single character |
 | `main.completion.transform`      | Not a boolean                                                  | "main.completion.transform" must be true or false                          |
+| `main.formatting`                | Not an object, or `languages` is missing                       | "main.formatting" must be an object / Missing required field "main.formatting.languages" |
+| `main.formatting.languages`      | Empty or more than 64 items                                    | "main.formatting.languages" cannot be empty / Exceeds the limit of 64 items and was ignored |
 | `main.binaries`                  | Not an object or empty                                         | "main.binaries" must be an object / "main.binaries" cannot be empty        |
 | `main.binaries.<key>`            | The key is not one of the six combinations                     | The value "…" of "main.binaries.…" is invalid, the available values are "macos-arm64", … |
 | `main.binaries.<key>`            | The platform in the key is not among the applicable platforms  | "windows" in "main.binaries.windows-x64" is not in the top-level "platforms" |
@@ -328,10 +346,10 @@ plugin.json:8:23: Error: "main.command" runs "python3", which is not covered by 
 | `pages[N].id`                    | Contains disallowed characters such as uppercase letters or spaces | The value "…" of "id" is invalid, an identifier can contain only lowercase letters, digits, - and _ |
 | `pages[N].id`                    | Contains a dot                                                 | The value "…" of "id" contains a dot, … use - or _ instead                 |
 | `pages[N].id`                    | Duplicates an earlier page                                     | The value "…" of "id" is already used by an earlier page                   |
-| `pages[N].where`                 | Not one of the four values                                     | The value "…" of "where" is invalid, the available values are "tab", "sidebar", "panel" or "preview" |
+| `pages[N].where`                 | Not one of the five values                                     | The value "…" of "where" is invalid, the available values are "tab", "sidebar", "panel", "dock" or "preview" |
 | `pages[N].preview`               | `where` is `preview` but there is no `preview`                 | Missing required field "preview"                                           |
 | `pages[N].preview`               | `where` is not `preview` but `preview` is written              | "preview" cannot be used together with "where"                             |
-| `pages[N].opens`                 | Used together with `sidebar`, `panel` or `preview`             | "opens" cannot be used together with "where"                               |
+| `pages[N].opens`                 | Used together with `sidebar`, `panel`, `dock` or `preview`     | "opens" cannot be used together with "where"                               |
 | `pages[N].opens[M]`              | Contains `/`, `\`, `:` or control characters, or is `.` or `..` | The value "…" of "opens[M]" is invalid, it must be a file name without / and cannot use names or characters that Windows disallows |
 | `pages[N].opens`                 | Empty, more than 32 items or duplicated                        | "opens" cannot be empty / "opens" exceeds the limit of 32 items / … in "opens[M]" appears more than once |
 | `pages[N].preview`               | Neither `languages` nor `patterns` is present                  | "preview" cannot be empty                                                  |

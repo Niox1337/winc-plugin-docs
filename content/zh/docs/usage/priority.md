@@ -16,7 +16,7 @@ aliases:
 | ---------- | --------------------------------------------------- |
 | 文件类型   | 用户 `editor.extensionLanguages`，插件，内置规则    |
 | 语言服务器 | 用户 `lsp.commands`，插件，自动选择                 |
-| 格式化     | 项目配置，用户 `format.commands`，插件，自动选择    |
+| 格式化     | 项目配置，用户 `format.commands`，代码插件（见[格式化](/docs/code-plugins/formatting.md)），其他插件，自动选择 |
 | 修复       | 项目配置，用户 `format.fixCommands`，插件，自动选择 |
 | 快捷键     | 用户 `keyboard.shortcuts`，插件，默认快捷键         |
 | 主题       | 不存在覆盖关系，插件主题与其他主题并列              |

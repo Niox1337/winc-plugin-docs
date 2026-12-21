@@ -27,13 +27,14 @@ weight: 10
 | `contributes` | 对象 | 否 | 各类用法，见下文 |
 
 ```text
-permissions   "process" | "file" | "edit" | { kind, command?, args?, scope? }
+permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, command?, args?, scope? }
               kind     "process" | "file" | "edit"
               scope    "workspace" | "all"，只用于 file 权限
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
+              formatting   { languages }
               binaries     { "<系统>-<架构>": { url, sha256, size } }
                            键为 macos-arm64 macos-x64 linux-arm64 linux-x64 windows-arm64 windows-x64
 ```
@@ -128,7 +129,7 @@ problemPattern   内置模式或命名模式的名称，或下面的模式对象
 | 输入的 `type` | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `discover` 的 `browse` | `file` `folder` |
 | 对话框底部按钮的 `action` | `apply` |
-| 页面的 `where` | `tab` `sidebar` `panel` `preview` |
+| 页面的 `where` | `tab` `sidebar` `panel` `dock` `preview` |
 | 片段文件的 `language` | 语言标识，或表示所有语言的 `*` |
 
 输入的各类型在公共字段 `key`、`title`、`description`、`type`、`default`、`required`、`remember` 之外，只接受下表所列的字段。

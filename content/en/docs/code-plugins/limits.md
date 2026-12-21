@@ -32,7 +32,7 @@ aliases:
 | `pages`            | 32                         | Maximum number of pages a plugin declares in its manifest                                             |
 | `pageOpens`        | 32                         | Maximum number of file name patterns listed in the `opens` of one page in the manifest                |
 | `documentLanguages`| 64                         | Maximum number of languages listed in `main.documents` in the manifest                                |
-| `pageTabs`         | 1024                       | Number of plugin page tabs a window holds at the same time, including sidebar pages and panel pages  |
+| `pageTabs`         | 1024                       | Number of plugin page tabs a window holds at the same time, including sidebar, panel and dock pages  |
 | `pageRequests`     | 8                          | Number of `winc/save` and `winc/revert` requests awaiting a response in the same window at the same time |
 | `pageSeconds`      | 60 seconds                 | Time limit for `winc/save` to wait for a response                                                     |
 | `checkpointBytes`  | 65536 bytes (64 KiB)       | Limit on the UTF-8 bytes of the `checkpoint` of `winc/setDirty`                                       |
@@ -107,7 +107,7 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | Key                    | Value                       | Meaning                                                                                           |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | `documentBytes`        | 16777216 bytes (16 MiB)     | Limit on the text read by `winc/getEditor`, the text inserted by `winc/applyEdit` and the tracked text buffers |
-| `edits`                | 1000                        | Number of changes in one `winc/applyEdit`                                                         |
+| `edits`                | 1000                        | Number of changes in one `winc/applyEdit` or one `winc/format` response                           |
 | `editTabs`             | 1024                        | Separate limits on the number of pages and the number of documents examined when checking edit permission |
 | `editSeconds`          | 30 seconds                  | Time within which `winc/applyEdit` can be used after the user operates the plugin                 |
 | `interactionSeconds`   | 5 seconds                   | Time within which `winc/openUrl`, `winc/openFile` and similar requests can be used after the user operates the plugin |
@@ -170,6 +170,14 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `completionMs`               | 1000 ms                  | Time limit of `winc/completion`                                                              |
 | `completionTransformMs`      | 300 ms                   | Time limit when `transform` is `true`                                                        |
 | `completionTriggerCharacters`| 16                       | Maximum number of characters listed in `main.completion.triggerCharacters` in the manifest   |
+
+## Formatting and editor commands
+
+| Key              | Value          | Meaning                                                                                  |
+| ---------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| `formatMs`       | 30000 ms       | Time limit of `winc/format` for Format Document and Format Selection, including starting the process |
+| `formatOnSaveMs` | 3000 ms        | Time limit of `winc/format` on save, including starting the process                      |
+| `sendKeysBytes`  | 256 bytes      | Bytes of the `keys` of `winc/sendKeys`                                                   |
 
 ## Prompts and the status bar
 

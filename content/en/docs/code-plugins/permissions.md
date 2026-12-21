@@ -4,9 +4,10 @@ weight: 40
 ---
 
 Code plugins use the same approval flow as declarative plugins (see [Enabling and Approving](/docs/usage/enable-approve.md#approval))
-and the same `permissions` field, and add two file-related permissions on top of the process permissions. For how to
-write process permissions and how they cover commands, see [Permissions](/docs/manifest/permissions.md). This page does
-not repeat that. It covers how code plugins use them, and the new `file` and `edit` permissions.
+and the same `permissions` field, and add two file-related permissions and two editor-related permissions on top of the
+process permissions. For how to write process permissions and how they cover commands, see
+[Permissions](/docs/manifest/permissions.md). This page does not repeat that. It covers how code plugins use them, and the
+new `file`, `edit`, `keys` and `commands` permissions.
 
 ## Permissions are not a sandbox
 
@@ -31,12 +32,14 @@ below, regardless of the order in the manifest. A form that cannot be recognized
 | `"file"` or `{ "kind": "file", "scope": "workspace" }`           | Read and write files in the current workspace folder. The two forms are equivalent | Read and write files in the workspace folder |
 | `{ "kind": "file", "scope": "all" }`                             | Read and write all accessible files on this machine and on the host of the workspace | Read and write all accessible files locally and on the workspace SSH host |
 | `"edit"`                                                         | Modify text files in the workspace through the editor buffer | Change files in this workspace                |
+| `"keys"`                                                         | Receive the keys typed in a text editor (`winc/editorKey`) | Read the keys you type in the editor            |
+| `"commands"`                                                     | Run editor commands (`winc/runCommand`) and type keys into the editor (`winc/sendKeys`) | Run editor commands and type keys into the editor |
 | `"process"`                                                      | Start any program                                         | Start programs                                   |
 | `{ "kind": "process", "command": "<program name>" }`             | Start only this program, looked up through `PATH`         | Start \<program name>                             |
 | `{ "kind": "process", "command": "<program>", "args": [...] }`   | Start only this program, without a shell, and the arguments must begin with the listed items. The program can also be a file in the plugin in the form `${plugin:dir}/…`, in which case `args` can be omitted | Start \<program> \<arguments…>, with `${plugin:dir}` shown as "\<plugin folder>" |
 
 - The object form of `file` must contain both `kind` and `scope`, and `scope` can only be `"workspace"` or `"all"`.
-  `edit` has only the string form.
+  `edit`, `keys` and `commands` have only the string form.
 - When both `workspace` and `all` are declared, `all` includes `workspace`.
 - A permission that contains control characters, or a `process` with a `command` that carries arguments while `args` is
   not an array of strings, makes the manifest invalid. In `args` you can reference only `${plugin:dir}`, see
@@ -76,15 +79,17 @@ plugin "\<plugin name>"?" and shows the following in order.
 2. "Source: \<URL>", shown when installed from Git.
 3. "Programs it can start:", followed by one line per process permission, written as "• \<program>". `"process"` is
    written as "Any program", and a program in the plugin folder is written as "• \<plugin folder>/.winc-bin/acme-viewer".
-4. What the plugin provides, one line per kind, where "Pages: \<title>" lists the declared pages and "File access:
-   \<permission>" lists the display text of `file` and `edit`.
+4. What the plugin provides, one line per kind, where "Pages: \<title>" lists the declared pages, "File access:
+   \<permission>" lists the display text of `file` and `edit`, and "Keyboard: \<permission>" lists the display text of `keys`
+   and `commands`.
 5. The checkbox "I understand the risks and trust this plugin's author". "Turn On" becomes available only after you
    check it.
 
 A code plugin declares at least one process permission (it must cover `main`), so the checkbox is always present.
 
-After the plugin is turned on, the "Programs It Can Start" row and the "File access" row in the "Provides" group of the
-plugin's settings page list the same content, see [Enabling and Approving](/docs/usage/enable-approve.md#plugin-states).
+After the plugin is turned on, the "Programs It Can Start" row, the "File access" row and the "Keyboard" row in the
+"Provides" group of the plugin's settings page list the same content. `keys` and `commands` are not listed among the
+programs it can start, see [Enabling and Approving](/docs/usage/enable-approve.md#plugin-states).
 
 ## Approval is bound to version and permissions
 
@@ -170,6 +175,16 @@ workspace (still inside the workspace after symbolic links are resolved), otherw
 `winc/listChanges`, `winc/keepChanges` and `winc/rejectChanges` must have `edit`. For details see
 [Edit Permission and Diffs](/docs/code-plugins/edit-permission.md).
 
+### Keys and commands permissions
+
+- **`keys`.** Only the running processes of plugins granted `keys` receive `winc/editorKey`. A plugin without it receives no
+  key presses from the text editor and gets no error.
+- **`commands`.** `winc/runCommand` and `winc/sendKeys` without a granted `commands` permission respond with `-32010`. Even
+  with it, `winc/runCommand` refuses commands that quit, close the window, create plugins, import settings, start terminals or
+  programs, or sync with remote repositories, and `winc/sendKeys` skips Vim commands that write or open other files, open the
+  path under the cursor or close the window. Neither needs a user action. See
+  [Editor keys and commands](/docs/code-plugins/capabilities.md#editor-keys-and-commands).
+
 ### Process permission
 
 - **The `main` command.** It is checked both when the manifest is loaded and when the process is started. The program and
@@ -194,7 +209,7 @@ user's action, the request must be received later than the action, and each acti
 **What counts as a user action.** Clicking a button or link on a page, activating an activatable node, pressing Enter in
 an input box to submit, clicking a document view, clicking a text item in the status bar, completing or submitting a
 choice in a pick list or input dialog, running a `main:` action (button, menu item, keybinding), and opening a page
-(a `page:` target, the command palette, opening a file page, showing a sidebar or panel page, choosing a preview).
+(a `page:` target, the command palette, opening a file page, showing a sidebar, panel or dock page, choosing a preview).
 Ordinary typing in an input box and changes of a control's value do not count.
 
 | Window | Method                                                                                        | When invalid                                                 |
@@ -226,6 +241,10 @@ or edit permission, even if a page is opened or becomes the active page as a res
 | `winc/showDiff`                                                       | `file` whenever either side is a file, not needed when both sides are text, plus a 5 s user action |
 | `winc/showPick`, `winc/showInput`, `winc/chooseFile`                  | A 5 s user action, and the chosen files are authorized for reading by the user, so `file` is not needed |
 | `winc/lspServers`, `winc/lspRequest`                                  | The document must already be tracked by the process, and `workspace/executeCommand` also needs a 30 s user action |
+| `winc/editorKey`                                                      | `keys`                                                                               |
+| `winc/runCommand`, `winc/sendKeys`                                    | `commands`                                                                           |
+| `winc/format`                                                         | The document must be tracked by the process, so `file` for documents with a disk path |
+| `winc/getKeymap`, `winc/keymapChanged`, `winc/modeChanged`            | No permission needed                                                                 |
 | `winc/render`, `winc/update`, `winc/notify`, `winc/setStatus`, `winc/setColors` and others | No permission needed                                                |
 
 For the parameters and responses of each method, see [Protocol](/docs/code-plugins/protocol.md) and the corresponding pages.
@@ -234,7 +253,7 @@ For the parameters and responses of each method, see [Protocol](/docs/code-plugi
 
 | Case                                                 | Result                                                                          |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| A required file, edit or process permission is missing, or the path is outside the permission's scope | The request responds with error code `-32010` and the message "The plugin does not have permission for this request.", and it is also written to the output log |
+| A required file, edit, commands or process permission is missing, or the path is outside the permission's scope | The request responds with error code `-32010` and the message "The plugin does not have permission for this request.", and it is also written to the output log |
 | The page request does not belong to this plugin, or the page is covered or has lost keyboard focus | The request responds with error code `-32010`            |
 | A required user action is missing                    | See the table above: `-32004`, `-32008`, `-32009`. Notification methods have no response |
 | The workspace or connection changed, or the location is not on the window's host | The request responds with error code `-32006` and the message "The workspace or SSH connection changed. The request was cancelled." or "\<host> isn’t the connected host of this window’s folder" |

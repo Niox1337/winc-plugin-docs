@@ -29,13 +29,14 @@ also rely on completion and checking from the schema, see
 | `contributes` | object | No | The contributions, see below |
 
 ```text
-permissions   "process" | "file" | "edit" | { kind, command?, args?, scope? }
+permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, command?, args?, scope? }
               kind     "process" | "file" | "edit"
               scope    "workspace" | "all", used only for file permissions
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
+              formatting   { languages }
               binaries     { "<platform>-<architecture>": { url, sha256, size } }
                            keys are macos-arm64 macos-x64 linux-arm64 linux-x64 windows-arm64 windows-x64
 ```
@@ -130,7 +131,7 @@ problemPattern   the name of a built-in or named pattern, or a pattern object be
 | `type` of an input | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `browse` of `discover` | `file` `folder` |
 | `action` of a dialog footer button | `apply` |
-| `where` of a page | `tab` `sidebar` `panel` `preview` |
+| `where` of a page | `tab` `sidebar` `panel` `dock` `preview` |
 | `language` of a snippet file | A language identifier, or `*` for all languages |
 
 Besides the common fields `key`, `title`, `description`, `type`, `default`, `required` and `remember`, each type

@@ -4,9 +4,9 @@ weight: 230
 ---
 
 This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar,
-using language servers that Winc is already running, running programs, asking the user to pick or enter a value, and
-preloading images. It also summarizes the prerequisites of each capability, the time windows for user actions, the error
-codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
+using language servers that Winc is already running, running programs, asking the user to pick or enter a value,
+preloading images, reading the keys typed in the editor, running editor commands and reading the keymap. It also summarizes
+the prerequisites of each capability, the time windows for user actions, the error codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
 documents and marking files and lines, see [Colors and Change Markers](/docs/code-plugins/decorations.md). For triggering actions
 with declarative contributions, see [Actions](/docs/code-plugins/actions.md). For the general rules on transport,
 `winc/initialize`, notifications and error codes, see [Protocol](/docs/code-plugins/protocol.md). For pages, see
@@ -26,6 +26,10 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 | [Running programs](#running-programs) | `winc/run` | Plugin to Winc, request | A `process` permission that covers the program |
 | [Pick and input](#pick-and-input) | `winc/showPick`, `winc/showInput`, `winc/chooseFile` | Plugin to Winc, request | A user action within the last 5 seconds |
 | [Images](#images) | `winc/putImage` | Plugin to Winc, notification | None |
+| [Formatting](/docs/code-plugins/formatting.md) | `winc/format` | Winc to plugin, request | `main.formatting` in the manifest |
+| [Editor keys](#winceditorkey) | `winc/editorKey` | Winc to plugin, notification | The `keys` permission |
+| [Editor commands](#wincruncommand) | `winc/runCommand`, `winc/sendKeys` | Plugin to Winc, request | The `commands` permission |
+| [Keymap](#wincgetkeymap) | `winc/getKeymap`, `winc/keymapChanged` | The plugin sends the former as a request and Winc sends the latter as a notification | None |
 | [Actions](/docs/code-plugins/actions.md) | `winc/action` | Winc to plugin, notification | A `main:` target in the manifest |
 
 The limit names in the tables are the corresponding field names in `capabilities.limits` of `winc/initialize`. For how they are
@@ -302,6 +306,110 @@ The following is taken from the official plugin ipynb, which adds an image and r
 {"jsonrpc":"2.0","method":"winc/putImage","params":{"key":"3f9a0c","data":null}}
 ```
 
+## Editor keys and commands
+
+A plugin can read the keys the user types in the text editor, run editor commands, type keys into the text editor through Vim mode,
+and read the keymap. Reading keys needs the `keys` permission, and running commands and typing keys need the `commands` permission,
+see [Code Plugin Permissions](/docs/code-plugins/permissions.md). Reading the keymap needs no permission. For the Vim state of the
+current document, see [`winc/modeChanged`](/docs/code-plugins/documents.md#wincmodechanged).
+
+### `winc/editorKey`
+
+A notification that Winc sends for each key press in a text editor, to the running processes of the plugins that have been granted `keys`.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `document` | integer | The identifier of the text document that has keyboard focus |
+| `key` | string | The key as typed. For a key that produces text it is that text, such as `a`, `A` or `!`. For other keys it is the key name, such as `Enter`, `Tab`, `Escape`, `Backspace`, `ArrowLeft` or `F5`. A dead key is `Dead`, and a key Winc cannot identify is `Unidentified` |
+| `code` | string | The physical key, independent of the keyboard layout, such as `KeyA`, `Digit1`, `Enter` or `ArrowLeft`, or `Unidentified` |
+| `modifiers` | array of strings | The modifiers held, in the order `ctrl`, `alt`, `shift`, `meta`. `meta` is Cmd on macOS and the Windows or Super key on other systems |
+
+- It is sent only while keyboard focus is in a text document in the editor area. It is not sent while a preview has focus or while the input method is composing, and pressing a modifier alone is not sent.
+- Keys taken first by a dialog, a menu, the settings page or an open completion or suggestion list are not sent.
+- The notification only reports the key. Winc then handles the key as usual, through Vim mode, keybindings or typing, and the plugin cannot stop it.
+- A process that is still starting does not receive it, and a key press does not start a process.
+
+```json
+{"jsonrpc":"2.0","method":"winc/editorKey","params":{"document":4,"key":"j","code":"KeyJ","modifiers":[]}}
+```
+
+### `winc/runCommand`
+
+Runs a built-in editor command, the same as choosing it in the command palette.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `command` | string | Yes | The built-in command identifier, such as `toggleComment` or `toggleWordWrap`, see [Identifier Reference](/docs/reference/identifiers.md#common-built-in-command-identifiers). It cannot be empty |
+
+The response is `{ran}`. `ran` is `true` when Winc ran the command, and `false` when the command is not available at the moment.
+
+Only commands listed in the command palette can be run, and the following commands are refused.
+
+| Kind | Command identifiers |
+| ---- | ---- |
+| Quitting and windows | `quit`, `restart`, `closeWindow` |
+| Plugins and settings files | `newPlugin`, `newCodePlugin`, `importSettings` |
+| Terminals | `enableTerminal`, `installShellCommand`, `uninstallShellCommand`, `openInTerminal`, `toggleTerminal`, `toggleTerminalPanel`, `toggleOtherTerminalPanel`, `newTerminal`, `newEditorTerminal`, `splitTerminal`, `sendToTerminal` |
+| Running | `runConfiguration`, `runCurrentFile`, `sendHttpRequest` |
+| Git | `gitFetch`, `gitPull`, `gitPullRebase`, `gitPush`, `gitSync`, `gitInit` |
+
+An unknown identifier, a command the command palette does not list, and a refused command return `-32602` with the message "winc/runCommand can’t run \<command>. It must be an editor command listed in the command palette that doesn’t quit, close windows, change plugins or settings files, or start programs".
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":5,"method":"winc/runCommand","params":{"command":"toggleWordWrap"}}
+Winc → Plugin  {"jsonrpc":"2.0","id":5,"result":{"ran":true}}
+```
+
+### `winc/sendKeys`
+
+Types keys into the current text editor through Vim mode.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `keys` | string | Yes | The keys in Vim key notation, 1 to 256 bytes (limit name `sendKeysBytes`). A visible character stands for itself. Other keys and keys with modifiers are written as a name in angle brackets, such as `<Esc>`, `<CR>`, `<C-d>` or `<S-Left>`. `<lt>` is `<` and `<Space>` is a space |
+
+The response is `null`.
+
+- The current tab must be a text document, and Vim mode must be on and apply to it. Otherwise `-32014` is returned with the message "winc/sendKeys needs an active text editor with Vim mode on".
+- Keyboard focus moves to the text editor, and Winc handles the keys in order as if the user typed them in Vim mode.
+- After the last key, keys that are still pending, an unfinished command or a mapping waiting for more keys, are discarded. A request cannot leave part of a command for the user's next key.
+- Vim commands that act outside the current document are skipped: writing to a given path (`:w <file>`), opening a given path (`:e <file>`, `:tabnew <file>`), opening the path under the cursor (`gf`), closing the window (`:qa`, `:wqa`), and a mapping that runs a command `winc/runCommand` refuses. The other keys still take effect, and the response is still `null`.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":6,"method":"winc/sendKeys","params":{"keys":"dd"}}
+Winc → Plugin  {"jsonrpc":"2.0","id":6,"result":null}
+```
+
+### `winc/getKeymap`
+
+Reads the keybindings of the built-in commands and the user's Vim mappings. It has no parameters.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `platform` | string | The system the keys are written for, one of `macos`, `windows` and `linux` |
+| `bindings` | array | The keybindings of the built-in commands under the current keymap scheme, with the user's changes, see the table below |
+| `vim` | object or `null` | `null` when Vim mode is off, otherwise `{leader, mappings}` |
+
+Each item of `bindings` is as follows.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `command` | string | The command identifier, the same as in `winc/runCommand` |
+| `title` | string | The command name shown in the command palette, in the interface language |
+| `keys` | string | The keys, written as in keybindings, such as `shift+cmd+p`, with the modifiers in the order `ctrl`, `shift`, `alt`, `cmd`. The two steps of a two-step combination are separated by a space, such as `ctrl+k ctrl+s`. The Cmd key is `cmd` on macOS and `meta` on other systems |
+| `when` | string or `null` | Where the binding applies. `null` means everywhere, otherwise one of `editor`, `markdown`, `editorOrFind`, `replaceInput`, `panel`, `tree`, `changes`, `keysPage`, `notEditor` and `terminal` |
+
+In `vim`, `leader` is the leader key in Vim key notation (`\` by default), and each item of `mappings` is `{mode, keys, to}`, where `mode` is one of `normal`, `visual`, `insert` and `operator`, and `keys` and `to` are written as in the user's Vim mappings.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":7,"method":"winc/getKeymap","params":{}}
+Winc → Plugin  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings":[{"command":"toggleComment","title":"Toggle Line Comment","keys":"cmd+/","when":"editor"}],"vim":null}}
+```
+
+### `winc/keymapChanged`
+
+Winc sends this notification with `params` set to `{}` to starting and running processes after the keybindings change, and after Vim mode is turned on or off or its leader key or mappings change. It carries no keymap, so read it again with `winc/getKeymap`.
+
 ## User actions
 
 The following capabilities are valid only right after the user has used the plugin. Winc uses this restriction to prevent a process from opening pages, showing prompts or changing files on its own in the background. "Using" the plugin means clicking controls and links in the plugin's pages,
@@ -329,8 +437,9 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 | `-32006` | The location of `winc/run` is unreachable, or the workspace or connection changed |
 | `-32007` | The program cannot be started, or the language server timed out or is unavailable |
 | `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
-| `-32010` | `winc/run` lacks permission |
-| `-32602` | The parameters are invalid |
+| `-32010` | `winc/run` lacks permission, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
+| `-32014` | `winc/sendKeys` finds no current text editor with Vim mode on |
+| `-32602` | The parameters are invalid, or `winc/runCommand` names a command it cannot run |
 | `-32800` | The request was canceled |
 
 ## Limits
@@ -346,6 +455,9 @@ The following table summarizes the limit names of the capabilities in the [overv
 | `completionMs` | 1000 | The time limit for answering a completion request, in milliseconds |
 | `completionTransformMs` | 300 | The time limit in transform mode, in milliseconds |
 | `completionTriggerCharacters` | 16 | The number of items in `triggerCharacters` |
+| `formatMs` | 30000 | The time limit of `winc/format` for Format Document and Format Selection, in milliseconds |
+| `formatOnSaveMs` | 3000 | The time limit of `winc/format` on save, in milliseconds |
+| `sendKeysBytes` | 256 | The byte count of `keys` in `winc/sendKeys` |
 | `colors` | 100000 | The number of spans in one `winc/setColors` |
 | `colorKinds` | 64 | The number of kinds in one `winc/setColors` |
 | `storedColors` | 500000 | The number of spans a plugin stores for one document |

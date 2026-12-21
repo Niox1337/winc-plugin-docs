@@ -4,7 +4,7 @@ weight: 230
 ---
 
 本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、使用 Winc 已运行的语言服务器、运行程序、
-请用户选择或输入和预先送入图片，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
+请用户选择或输入、预先送入图片、读取在编辑区中键入的按键、执行编辑器命令和读取快捷键，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
 [补全](/docs/code-plugins/completion.md)，给文档上色、标记文件和行见[颜色与改动标记](/docs/code-plugins/decorations.md)，
 用声明式用法触发动作见[动作](/docs/code-plugins/actions.md)。传输、`winc/initialize`、通知与错误码的总则见
 [协议](/docs/code-plugins/protocol.md)，页面见[页面](/docs/code-plugins/pages.md)，节点见
@@ -24,6 +24,10 @@ weight: 230
 | [运行程序](#运行程序) | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
 | [选择与输入](#选择与输入) | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
 | [图片](#图片) | `winc/putImage` | 插件发给 Winc，通知 | 无 |
+| [格式化](/docs/code-plugins/formatting.md) | `winc/format` | Winc 发给插件，请求 | 清单中的 `main.formatting` |
+| [编辑区按键](#winceditorkey) | `winc/editorKey` | Winc 发给插件，通知 | `keys` 权限 |
+| [编辑器命令](#wincruncommand) | `winc/runCommand`，`winc/sendKeys` | 插件发给 Winc，请求 | `commands` 权限 |
+| [快捷键](#wincgetkeymap) | `winc/getKeymap`，`winc/keymapChanged` | 前者由插件发出，为请求，后者由 Winc 发出，为通知 | 无 |
 | [动作](/docs/code-plugins/actions.md) | `winc/action` | Winc 发给插件，通知 | 清单中的 `main:` 目标 |
 
 各表中的「限额名」是 `winc/initialize` 的 `capabilities.limits` 中对应的字段名，协商方式见[协议](/docs/code-plugins/protocol.md)。插件应以收到的值为准，
@@ -298,6 +302,111 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 {"jsonrpc":"2.0","method":"winc/putImage","params":{"key":"3f9a0c","data":null}}
 ```
 
+## 编辑区按键与命令
+
+插件可以读取用户在文本编辑区中键入的按键，执行编辑器命令，经 Vim 模式向文本编辑区输入按键，并读取快捷键。读取按键需要
+`keys` 权限，执行命令和输入按键需要 `commands` 权限，见[代码插件的权限](/docs/code-plugins/permissions.md)。读取快捷键不需要权限。
+当前文档的 Vim 状态见 [`winc/modeChanged`](/docs/code-plugins/documents.md#wincmodechanged)。
+
+### `winc/editorKey`
+
+Winc 在文本编辑区中每按下一个键时，向授予了 `keys` 的插件的运行中进程发送这条通知。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `document` | 整数 | 持有键盘焦点的文本文档的标识 |
+| `key` | 字符串 | 键入的键。产生文字的键为该文字，例如 `a`、`A` 或 `!`。其他键为键名，例如 `Enter`、`Tab`、`Escape`、`Backspace`、`ArrowLeft` 或 `F5`。死键为 `Dead`，Winc 无法识别的键为 `Unidentified` |
+| `code` | 字符串 | 物理按键，与键盘布局无关，例如 `KeyA`、`Digit1`、`Enter` 或 `ArrowLeft`，或 `Unidentified` |
+| `modifiers` | 字符串数组 | 按住的修饰键，按 `ctrl`、`alt`、`shift`、`meta` 的顺序。`meta` 在 macOS 上是 Cmd，在其他系统上是 Windows 键或 Super 键 |
+
+- 只在键盘焦点位于编辑区中的文本文档时发送。预览持有焦点时、输入法正在组字时不发送，单独按下修饰键也不发送。
+- 先被对话框、菜单、设置页或打开着的补全或建议列表处理的键不发送。
+- 通知只报告按键。Winc 之后照常经 Vim 模式、快捷键或输入处理这个键，插件不能阻止。
+- 仍在启动中的进程收不到它，按键也不会启动进程。
+
+```json
+{"jsonrpc":"2.0","method":"winc/editorKey","params":{"document":4,"key":"j","code":"KeyJ","modifiers":[]}}
+```
+
+### `winc/runCommand`
+
+执行一个内置的编辑器命令，与在命令面板中选择它相同。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `command` | 字符串 | 是 | 内置命令标识，例如 `toggleComment` 或 `toggleWordWrap`，见[标识一览](/docs/reference/identifiers.md#常用内置命令标识)。不能为空 |
+
+应答为 `{ran}`。Winc 执行了命令时 `ran` 为 `true`，命令此时不可用时为 `false`。
+
+只能执行命令面板中列出的命令，以下命令被拒绝。
+
+| 类别 | 命令标识 |
+| ---- | ---- |
+| 退出与窗口 | `quit`、`restart`、`closeWindow` |
+| 插件与设置文件 | `newPlugin`、`newCodePlugin`、`importSettings` |
+| 终端 | `enableTerminal`、`installShellCommand`、`uninstallShellCommand`、`openInTerminal`、`toggleTerminal`、`toggleTerminalPanel`、`toggleOtherTerminalPanel`、`newTerminal`、`newEditorTerminal`、`splitTerminal`、`sendToTerminal` |
+| 运行 | `runConfiguration`、`runCurrentFile`、`sendHttpRequest` |
+| Git | `gitFetch`、`gitPull`、`gitPullRebase`、`gitPush`、`gitSync`、`gitInit` |
+
+未知的标识、命令面板中没有列出的命令和被拒绝的命令返回 `-32602`，说明为「winc/runCommand 不能执行 <command>。只能执行命令面板中列出、且不退出、不关闭窗口、不改动插件或设置文件、不启动程序的编辑器命令」。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":5,"method":"winc/runCommand","params":{"command":"toggleWordWrap"}}
+Winc → 插件  {"jsonrpc":"2.0","id":5,"result":{"ran":true}}
+```
+
+### `winc/sendKeys`
+
+经 Vim 模式向当前的文本编辑区输入按键。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `keys` | 字符串 | 是 | Vim 按键写法的按键，1 到 256 字节（限额名 `sendKeysBytes`）。可见字符代表它自己。其他键和带修饰键的键写成尖括号中的名称，例如 `<Esc>`、`<CR>`、`<C-d>` 或 `<S-Left>`。`<lt>` 是 `<`，`<Space>` 是空格 |
+
+应答为 `null`。
+
+- 当前标签须是文本文档，且 Vim 模式已开启并适用于它，否则返回 `-32014`，说明为「winc/sendKeys 要求当前标签是开启了 Vim 模式的文本编辑区」。
+- 键盘焦点移到文本编辑区，Winc 按顺序处理这些按键，如同用户在 Vim 模式下键入。
+- 最后一个键之后仍未完成的按键，即未完成的命令或等待更多按键的映射，被丢弃。一次请求不能留下半个命令给用户的下一个键。
+- 作用于当前文档之外的 Vim 命令被跳过，即写入指定路径（`:w <文件>`）、打开指定路径（`:e <文件>`、`:tabnew <文件>`）、
+  打开光标处的路径（`gf`）、关闭窗口（`:qa`、`:wqa`），以及执行 `winc/runCommand` 会拒绝的命令的映射。其余按键照常生效，应答仍为 `null`。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":6,"method":"winc/sendKeys","params":{"keys":"dd"}}
+Winc → 插件  {"jsonrpc":"2.0","id":6,"result":null}
+```
+
+### `winc/getKeymap`
+
+读取内置命令的快捷键和用户的 Vim 映射，没有参数。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `platform` | 字符串 | 按键所对应的系统，取 `macos`、`windows`、`linux` 之一 |
+| `bindings` | 数组 | 当前快捷键方案下内置命令的快捷键，含用户的改动，见下表 |
+| `vim` | 对象或 `null` | Vim 模式关闭时为 `null`，否则为 `{leader, mappings}` |
+
+`bindings` 的每一项如下。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `command` | 字符串 | 命令标识，与 `winc/runCommand` 中的相同 |
+| `title` | 字符串 | 命令面板中显示的命令名称，使用界面语言 |
+| `keys` | 字符串 | 按键，写法与快捷键相同，例如 `shift+cmd+p`，修饰键按 `ctrl`、`shift`、`alt`、`cmd` 的顺序。两段组合键的两段以空格分隔，例如 `ctrl+k ctrl+s`。Cmd 键在 macOS 上写作 `cmd`，在其他系统上写作 `meta` |
+| `when` | 字符串或 `null` | 绑定生效的位置。`null` 表示所有位置，否则取 `editor`、`markdown`、`editorOrFind`、`replaceInput`、`panel`、`tree`、`changes`、`keysPage`、`notEditor`、`terminal` 之一 |
+
+`vim` 中的 `leader` 是 Vim 按键写法的 leader 键（默认为 `\`），`mappings` 的每一项为 `{mode, keys, to}`，其中 `mode` 取 `normal`、`visual`、`insert`、`operator` 之一，`keys` 和 `to` 的写法与用户的 Vim 映射相同。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":7,"method":"winc/getKeymap","params":{}}
+Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings":[{"command":"toggleComment","title":"切换行注释","keys":"cmd+/","when":"editor"}],"vim":null}}
+```
+
+### `winc/keymapChanged`
+
+快捷键改变后，以及 Vim 模式开启或关闭、leader 键或映射改变后，Winc 向启动中和运行中的进程发送这条通知，`params` 为 `{}`。
+通知不带快捷键，须再用 `winc/getKeymap` 读取。
+
 ## 用户操作
 
 下列能力只在用户刚刚使用过插件之后有效，Winc 用这一限制防止进程在后台自行打开页面、弹出提示或修改文件。「使用」指点击插件页面中的控件和链接，
@@ -325,8 +434,9 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 | `-32006` | `winc/run` 的位置不可达，工作区或连接已变化 |
 | `-32007` | 程序无法启动，或语言服务器超时、不可用 |
 | `-32008` | `winc/showPick`、`winc/showInput` 没有用户操作的许可，或 Winc 正在显示别的列表或对话框，或插件已有一个在等待 |
-| `-32010` | `winc/run` 的权限不足 |
-| `-32602` | 参数有误 |
+| `-32010` | `winc/run` 的权限不足，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
+| `-32014` | `winc/sendKeys` 找不到开启了 Vim 模式的当前文本编辑区 |
+| `-32602` | 参数有误，或 `winc/runCommand` 指定了不能执行的命令 |
 | `-32800` | 请求已被取消 |
 
 ## 限额一览
@@ -342,6 +452,9 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 | `completionMs` | 1000 | 应答补全请求的时限，毫秒 |
 | `completionTransformMs` | 300 | 转换模式的时限，毫秒 |
 | `completionTriggerCharacters` | 16 | `triggerCharacters` 的项数 |
+| `formatMs` | 30000 | 「格式化文档」和「格式化所选内容」时 `winc/format` 的时限，毫秒 |
+| `formatOnSaveMs` | 3000 | 保存时 `winc/format` 的时限，毫秒 |
+| `sendKeysBytes` | 256 | `winc/sendKeys` 中 `keys` 的字节数 |
 | `colors` | 100000 | 一条 `winc/setColors` 的段数 |
 | `colorKinds` | 64 | 一条 `winc/setColors` 的种类数 |
 | `storedColors` | 500000 | 一个插件为一个文档保存的段数 |

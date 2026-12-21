@@ -15,7 +15,7 @@ Winc 按进程发来的节点树绘制。代码插件同样可以使用[用法](
 | [代码插件概述](/docs/code-plugins/overview.md) | 代码插件是什么，与声明式插件的区别，如何选择，所需的版本 |
 | [教程](/docs/code-plugins/tutorial.md) | 从头写一个读写文件的小插件，含 Rust 与 Python 两个版本 |
 | [代码插件的清单](/docs/code-plugins/manifest.md) | `main`、页面声明、动作目标和启动时机 |
-| [代码插件的权限](/docs/code-plugins/permissions.md) | `file`、`edit` 和 `process` 权限，批准，用户操作的时间窗口 |
+| [代码插件的权限](/docs/code-plugins/permissions.md) | `file`、`edit`、`keys`、`commands` 和 `process` 权限，批准，用户操作的时间窗口 |
 | [进程的生命周期](/docs/code-plugins/lifecycle.md) | 启动、空闲退出、崩溃限制、重新启动与停止 |
 
 ## 协议
@@ -52,9 +52,10 @@ Winc 按进程发来的节点树绘制。代码插件同样可以使用[用法](
 | 页面 | 内容 |
 | ---- | ---- |
 | [补全](/docs/code-plugins/completion.md) | 向补全列表加入候选，筛选和重排语言服务器的候选 |
+| [格式化](/docs/code-plugins/formatting.md) | 用 `winc/format` 由插件进程格式化文档 |
 | [颜色与改动标记](/docs/code-plugins/decorations.md) | 给文档上色，标记文件和行 |
 | [动作](/docs/code-plugins/actions.md) | 用按钮、菜单和快捷键触发插件进程，Git 菜单 |
-| [其他能力](/docs/code-plugins/capabilities.md) | 状态栏、语言服务器、运行程序、选择与输入、图片，各种能力的错误码和限额 |
+| [其他能力](/docs/code-plugins/capabilities.md) | 状态栏、语言服务器、运行程序、选择与输入、图片、编辑区按键与命令，各种能力的错误码和限额 |
 
 ## 开发与发布
 

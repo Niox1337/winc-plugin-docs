@@ -43,7 +43,7 @@ aliases:
 | [设置](/docs/contributions/settings.md) | `settings` | 声明可由用户修改、可在命令中引用的设置项 | 否 |
 | [运行时输入](/docs/contributions/inputs.md) | `inputs` | 声明命令运行前向用户询问的值，可按项目记住 | 否 |
 | [对话框](/docs/contributions/dialogs.md) | `dialogs` | 在一个对话框中集中修改设置和输入，并提供运行命令的按钮 | 否 |
-| [页面](/docs/code-plugins/pages.md) | `pages` | 代码插件在标签页、侧栏、面板或预览中绘制的页面 | 是，须有 `main` |
+| [页面](/docs/code-plugins/pages.md) | `pages` | 代码插件在标签页、侧栏、面板、终端面板或预览中绘制的页面 | 是，须有 `main` |
 
 ## 插件做不到的事
 

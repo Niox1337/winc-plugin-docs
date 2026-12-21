@@ -32,7 +32,7 @@ aliases:
 | `pages`            | 32 个                      | 清单中一个插件最多声明的页面数                                                                         |
 | `pageOpens`        | 32 个                      | 清单中一个页面的 `opens` 最多列出的文件名模式数                                                        |
 | `documentLanguages`| 64 个                      | 清单中 `main.documents` 最多列出的语言数                                                               |
-| `pageTabs`         | 1024 个                    | 一个窗口同时持有的插件页面标签数，含侧栏页面和面板页面                                                 |
+| `pageTabs`         | 1024 个                    | 一个窗口同时持有的插件页面标签数，含侧栏页面、面板页面和停靠页面                                       |
 | `pageRequests`     | 8 个                       | 同一个窗口同时等待应答的 `winc/save` 与 `winc/revert` 请求数                                           |
 | `pageSeconds`      | 60 秒                      | `winc/save` 等待应答的时限                                                                              |
 | `checkpointBytes`  | 65536 字节（64 KiB）       | `winc/setDirty` 的 `checkpoint` 的 UTF-8 字节数上限                                                    |
@@ -107,7 +107,7 @@ aliases:
 | 键                     | 值                          | 含义                                                                                              |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | `documentBytes`        | 16777216 字节（16 MiB）     | `winc/getEditor` 读取和 `winc/applyEdit` 插入的文字，以及跟踪的文本缓冲区的上限                   |
-| `edits`                | 1000 处                     | 一条 `winc/applyEdit` 的修改数                                                                    |
+| `edits`                | 1000 处                     | 一条 `winc/applyEdit` 或一个 `winc/format` 应答的修改数                                           |
 | `editTabs`             | 1024 个                     | 核对编辑权限时检查的页面数和文档数各自的上限                                                      |
 | `editSeconds`          | 30 秒                       | 用户操作插件之后，`winc/applyEdit` 可以使用的时限                                                 |
 | `interactionSeconds`   | 5 秒                        | 用户操作插件之后，`winc/openUrl`、`winc/openFile` 等可以使用的时限                                |
@@ -170,6 +170,14 @@ aliases:
 | `completionMs`              | 1000 毫秒                | `winc/completion` 的时限                                                                     |
 | `completionTransformMs`     | 300 毫秒                 | `transform` 为 `true` 时的时限                                                               |
 | `completionTriggerCharacters`| 16 个                   | 清单中 `main.completion.triggerCharacters` 最多列出的字符数                                  |
+
+## 格式化与编辑器命令
+
+| 键               | 值             | 含义                                                                                     |
+| ---------------- | -------------- | ---------------------------------------------------------------------------------------- |
+| `formatMs`       | 30000 毫秒     | 「格式化文档」和「格式化所选内容」时 `winc/format` 的时限，含启动进程的时间              |
+| `formatOnSaveMs` | 3000 毫秒      | 保存时 `winc/format` 的时限，含启动进程的时间                                            |
+| `sendKeysBytes`  | 256 字节       | `winc/sendKeys` 的 `keys` 的字节数                                                       |
 
 ## 提示与状态栏
 

@@ -20,6 +20,7 @@ The messages on this page are listed below. In the direction column, "plugin to 
 | `winc/documentClosed`      | Winc to plugin  | notification | Stop tracking a document                             |
 | `winc/documentSaved`       | Winc to plugin  | notification | A document was saved                                 |
 | `winc/activeEditorChanged` | Winc to plugin  | notification | The current tab changed                              |
+| `winc/modeChanged`         | Winc to plugin  | notification | The Vim state of the current text document changed   |
 | `winc/openFile`            | plugin to Winc  | notification | Open a file in the editor                            |
 
 `winc/getEditor` and `winc/applyEdit` work on the text documents in the editor, that is, the tabs the user edits as text. Plugin pages, terminals, diffs, logs,
@@ -46,6 +47,7 @@ The response is `null` (the window has no text document) or an object with the f
 | `readOnly`   | boolean        | Whether the document is read-only                                                                          |
 | `modified`   | boolean        | Whether there are unsaved changes                                                                          |
 | `selections` | array          | All selections, with the primary selection first. Each item is `{ start, end, reversed }`, where `start` and `end` are `{ line, column }`, and `reversed` being true means the cursor is at the start side of the selection |
+| `vim`        | object or null | The Vim state of the current tab, `{ mode, pending, recording }`, see [winc/modeChanged](#wincmodechanged). `null` when Vim mode is off or does not apply to the current tab. Supported since capability revision 40 |
 | `text`       | string         | The full text. This field is absent when the `text` parameter is `false`                                   |
 
 The error code is -32001 when the document exceeds 16 MiB (`documentBytes`, measured by the retained text and edit structures) or the snapshot exceeds the budget of the write queue. The error code is -32002 when Winc cannot duplicate the
@@ -227,6 +229,30 @@ No declaration in the manifest and no file permission is needed.
   A preview page also carries `preview`, see [Document Views and Previews](/docs/code-plugins/document-views.md).
 
 The `editor` and `tab` targets of `winc/action` carry the same page fields, see [Protocol](/docs/code-plugins/protocol.md).
+
+## winc/modeChanged
+
+When the current text document or its Vim state changes, Winc sends this notification to every starting and running process. A process receives it once soon after it starts.
+No declaration in the manifest and no permission is needed. Winc compares the parameters with the last ones sent to each process and sends only when they differ.
+
+| Field      | Type            | Description                                                                                          |
+| ---------- | --------------- | ---------------------------------------------------------------------------------------------------- |
+| `document` | integer or null | The identifier of the current tab when it is a text document, otherwise `null`                      |
+| `vim`      | object or null  | The Vim state, `null` when Vim mode is off or does not apply to the current tab                      |
+
+The fields of `vim` are as follows. `winc/getEditor` carries the same object.
+
+| Field       | Type           | Description                                                                                        |
+| ----------- | -------------- | -------------------------------------------------------------------------------------------------- |
+| `mode`      | string         | One of `normal`, `insert`, `replace`, `visual`, `visualLine`, `visualBlock` and `operatorPending`  |
+| `pending`   | string         | The keys typed for a command that is not complete yet, in Vim key notation such as `d2` or `<C-w>`, or an empty string |
+| `recording` | string or null | The register a macro is being recorded into, such as `q`, or `null` when no macro is being recorded |
+
+```json
+{"jsonrpc":"2.0","method":"winc/modeChanged","params":{"document":4,"vim":{"mode":"operatorPending","pending":"d","recording":null}}}
+```
+
+You can detect this feature by checking whether `events` contains `winc/modeChanged`, and whether `fields["winc/getEditor"]` contains `vim`.
 
 ## winc/openFile
 

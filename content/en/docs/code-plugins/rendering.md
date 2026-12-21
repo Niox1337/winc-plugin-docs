@@ -135,7 +135,7 @@ A notification from the plugin to Winc that changes the title of a page tab.
 {"jsonrpc":"2.0","method":"winc/setTitle","params":{"page":"counter","tab":12,"title":"Counter: 1"}}
 ```
 
-The default title is the `title` in the manifest, and for a file page it is the file name. `winc/setTitle` works only for pages in editor area tabs and has no effect on sidebar pages, panel pages and preview pages.
+The default title is the `title` in the manifest, and for a file page it is the file name. `winc/setTitle` works only for pages in editor area tabs and has no effect on sidebar pages, panel pages, dock pages and preview pages.
 The tab is repainted only when the title changes.
 
 ## `winc/setInput`
@@ -206,7 +206,7 @@ The table below lists the page-level limits. For the complete node limits, see [
 | Limit | Value | `limits` field | When exceeded |
 | ---------------------------- | --------------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
 | Pages declared by one plugin | 32 | `pages` | The manifest check reports a problem, and the extra pages are invalid |
-| Plugin page tabs in one window | 1024 | `pageTabs` | Opening a page shows "This window already has 1024 plugin pages open. Close one first.", counting sidebar and panel pages |
+| Plugin page tabs in one window | 1024 | `pageTabs` | Opening a page shows "This window already has 1024 plugin pages open. Close one first.", counting sidebar, panel and dock pages |
 | Nodes in a page | 4096 | `nodes` | Extra nodes are discarded |
 | Depth of nested nodes | 8 | `depth` | Deeper containers are discarded |
 | Nodes checked in one message | 16384 | `scannedNodes` | The extra nodes are no longer read |

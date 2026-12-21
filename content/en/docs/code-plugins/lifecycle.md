@@ -138,7 +138,7 @@ terminated after an exit timeout do not count as crashes.
 ### After a crash
 
 - **Pages.** Every page of the plugin changes to the stopped state and shows the reason. A tab page shows the reason and
-  the two buttons "Restart" and "Show Output", and sidebar pages, panel pages and preview pages show the reason and the
+  the two buttons "Restart" and "Show Output", and sidebar pages, panel pages, dock pages and preview pages show the reason and the
   "Restart" button. When there are no pages, an error notification is shown, and the action of the notification is "Show
   Output".
 - **Notice text.** It depends on how the process exited.

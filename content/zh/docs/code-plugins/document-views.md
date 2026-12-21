@@ -26,7 +26,7 @@ weight: 180
 | --- | --- | --- | --- |
 | 阅读和批注文件 | 文件页面，清单中的 `opens` 匹配文件名 | `file` | 官方插件 pdfium、image-annotator |
 | 预览一份源文档 | 预览页面，清单中 `where` 为 `"preview"` | `document` | 官方插件 typst |
-| 显示插件自己生成的内容 | 标签页页面、侧栏页面或面板页面，没有文件 | `generated` | 无 |
+| 显示插件自己生成的内容 | 标签页页面、侧栏页面、面板页面或停靠页面，没有文件 | `generated` | 无 |
 
 文件页面的保存方式见[文件页面](/docs/code-plugins/file-pages.md)，页面和节点的通用规则见[页面](/docs/code-plugins/pages.md) 和[页面节点](/docs/code-plugins/nodes.md)。
 
@@ -75,7 +75,7 @@ weight: 180
 ```json
 {
   "version": 1,
-  "placements": ["tab", "sidebar", "panel", "preview"],
+  "placements": ["tab", "sidebar", "panel", "dock", "preview"],
   "features": ["text", "links", "annotations", "sourceMap"],
   "formats": ["rgbaFile", "rgbaBase64", "svg"],
   "limits": {
@@ -106,7 +106,7 @@ weight: 180
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `version` | 整数 | 文档视图的版本，当前为 1。节点的 `version` 必须与它相同 |
-| `placements` | 字符串数组 | 可以放置 `documentView` 的页面位置。`tab`、`sidebar`、`panel` 对应[页面](/docs/code-plugins/pages.md) 的三种位置，`preview` 对应预览页面 |
+| `placements` | 字符串数组 | 可以放置 `documentView` 的页面位置。`tab`、`sidebar`、`panel`、`dock` 对应[页面](/docs/code-plugins/pages.md) 的四种位置，`preview` 对应预览页面 |
 | `formats` | 字符串数组 | 可用的传输格式，`rgbaFile`、`rgbaBase64`、`svg` |
 | `features` | 字符串数组 | 可用的功能，`text`、`links`、`annotations`、`sourceMap` |
 | `limits` | 对象 | 各项限制，见下文的[限制](#限制) |

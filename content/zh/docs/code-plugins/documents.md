@@ -20,6 +20,7 @@ weight: 150
 | `winc/documentClosed`      | Winc 到插件 | 通知 | 不再跟踪一个文档                     |
 | `winc/documentSaved`       | Winc 到插件 | 通知 | 文档已保存                           |
 | `winc/activeEditorChanged` | Winc 到插件 | 通知 | 当前标签发生变化                     |
+| `winc/modeChanged`         | Winc 到插件 | 通知 | 当前文本文档的 Vim 状态发生变化      |
 | `winc/openFile`            | 插件到 Winc | 通知 | 在编辑器中打开文件                   |
 
 `winc/getEditor` 和 `winc/applyEdit` 面向编辑器中的文本文档，也就是用户当作文本编辑的标签。插件页面、终端、差异、日志、
@@ -46,6 +47,7 @@ weight: 150
 | `readOnly`   | 布尔          | 文档是否只读                                                                                               |
 | `modified`   | 布尔          | 是否有未保存的修改                                                                                         |
 | `selections` | 数组          | 全部选区，主选区在前。每项 `{ start, end, reversed }`，`start` 与 `end` 是 `{ line, column }`，`reversed` 为真表示光标在选区起点一侧 |
+| `vim`        | 对象或 null   | 当前标签的 Vim 状态 `{ mode, pending, recording }`，见 [winc/modeChanged](#wincmodechanged)。Vim 模式关闭或不适用于当前标签时为 `null`。能力修订 40 起支持 |
 | `text`       | 字符串        | 全文，`text` 参数为 `false` 时没有这个字段                                                                  |
 
 文档超过 16 MiB（`documentBytes`，按保留的文字和编辑结构计），或者快照超出写入队列的预算时错误码 -32001。Winc 无法复制大文档的
@@ -228,6 +230,30 @@ Winc 在以下情形改用全文快照。
   预览页面另带 `preview`，见[文档视图与预览](/docs/code-plugins/document-views.md)。
 
 `winc/action` 的 `editor` 和 `tab` 目标携带同样的页面字段，见[协议](/docs/code-plugins/protocol.md)。
+
+## winc/modeChanged
+
+当前文本文档或它的 Vim 状态变化时，Winc 向每个启动中和运行中的进程发送这条通知。进程启动后不久会收到一次。
+清单中不需要声明，也不需要权限。Winc 把参数与上次发给各进程的相比，不同时才发送。
+
+| 字段       | 类型          | 说明                                                                 |
+| ---------- | ------------- | -------------------------------------------------------------------- |
+| `document` | 整数或 null   | 当前标签是文本文档时为它的标识，否则为 `null`                        |
+| `vim`      | 对象或 null   | Vim 状态，Vim 模式关闭或不适用于当前标签时为 `null`                  |
+
+`vim` 的字段如下，`winc/getEditor` 带有同样的对象。
+
+| 字段        | 类型          | 说明                                                                 |
+| ----------- | ------------- | -------------------------------------------------------------------- |
+| `mode`      | 字符串        | 取 `normal`、`insert`、`replace`、`visual`、`visualLine`、`visualBlock`、`operatorPending` 之一 |
+| `pending`   | 字符串        | 尚未完成的命令已键入的按键，使用 Vim 按键写法，例如 `d2` 或 `<C-w>`，没有时为空字符串 |
+| `recording` | 字符串或 null | 正在录制宏的寄存器，例如 `q`，没有录制时为 `null`                    |
+
+```json
+{"jsonrpc":"2.0","method":"winc/modeChanged","params":{"document":4,"vim":{"mode":"operatorPending","pending":"d","recording":null}}}
+```
+
+可以检查 `events` 是否含 `winc/modeChanged`，以及 `fields["winc/getEditor"]` 是否含 `vim`，来判断是否支持这项功能。
 
 ## winc/openFile
 

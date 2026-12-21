@@ -17,7 +17,7 @@ automatic choice. The order for each kind of contribution is as follows, from hi
 | ---------- | --------------------------------------------------- |
 | File types | User `editor.extensionLanguages`, plugins, built-in rules |
 | Language servers | User `lsp.commands`, plugins, automatic choice |
-| Formatting | Project configuration, user `format.commands`, plugins, automatic choice |
+| Formatting | Project configuration, user `format.commands`, code plugins (see [Formatting](/docs/code-plugins/formatting.md)), other plugins, automatic choice |
 | Fixing | Project configuration, user `format.fixCommands`, plugins, automatic choice |
 | Keybindings | User `keyboard.shortcuts`, plugins, default keybindings |
 | Themes | No override relationship. Plugin themes sit alongside other themes |
