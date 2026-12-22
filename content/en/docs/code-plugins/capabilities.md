@@ -203,7 +203,7 @@ Runs a program in a new terminal tab and responds with `{id}`. The program is st
 | Parameter | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `argv` | string array | Yes | The program and its arguments, following the same rules as in [`winc/run`](#running-programs) |
-| `cwd` | object | No | The working directory, `{path}`, an absolute folder on this machine |
+| `cwd` | object | Yes | The working directory, `{path}`, an absolute folder on this machine. A folder on an SSH host is not accepted |
 | `env` | object | No | Environment variables with string values, at most 128 (limit name `terminalEnv`). `PATH` and `HOME` cannot be set. Variables that change program lookup or the code a program loads, such as `NODE_OPTIONS` or names starting with `LD_`, need an unrestricted process permission |
 | `title` | string | No | The name of the tab. Defaults to the command line |
 | `show` | boolean | No | `true` (the default) shows the terminal panel, switches to the new tab and focuses it. With `false` the tab opens behind the current one, and the panel and the focus stay as they are |
@@ -225,14 +225,15 @@ Runs a program in a new terminal tab and responds with `{id}`. The program is st
 
 ### `winc/terminalExited`
 
-Winc sends `{id, code, signal}` once when the program of a terminal ends. `code` is the exit code, or 128 plus the signal number when a signal ended the program. `signal` is the name of that signal, such as `SIGTERM`, and otherwise `null`. It is always `null` on Windows. When the user closes the tab, both are `null`.
+Winc sends `{id, code, signal}` once when the program of a terminal ends. `code` is the exit code, or is 128 plus the signal number when a signal ended the program. `signal` is the name of that signal, such as `SIGTERM`, and otherwise `null`. It is always `null` on Windows. When the user closes the tab, `code` is absent and `signal` is `null`.
 
 ### Terminal errors
 
 | Error code | Case |
 | ------ | ---- |
 | `-32005` | The plugin already holds 32 terminals, or has too many `winc/terminalOutput` requests in progress |
-| `-32006` | `cwd` is not on this machine |
+| `-32006` | `cwd` is not an absolute path on this machine |
+| `-32602` | A parameter is invalid, `cwd` is missing or `cwd` is a `remote` location |
 | `-32007` | `cwd` is not a folder, the terminal cannot start, or the terminal was closed by the user or released while a request was waiting |
 | `-32010` | The permissions do not cover `argv`, or the identifier is unknown, released or belongs to another plugin |
 
