@@ -14,6 +14,7 @@ weight: 150
 | 消息                       | 方向        | 种类 | 作用                                 |
 | -------------------------- | ----------- | ---- | ------------------------------------ |
 | `winc/getEditor`           | 插件到 Winc | 请求 | 读取当前文本文档                     |
+| `winc/getSymbols`          | 插件到 Winc | 请求 | 读取被跟踪文档的符号                 |
 | `winc/applyEdit`           | 插件到 Winc | 请求 | 修改文本文档，作为一个撤销单元       |
 | `winc/documentOpened`      | Winc 到插件 | 通知 | 开始跟踪一个文档，带全文             |
 | `winc/documentChanged`     | Winc 到插件 | 通知 | 被跟踪文档的增量修改或全文           |
@@ -23,7 +24,7 @@ weight: 150
 | `winc/modeChanged`         | Winc 到插件 | 通知 | 当前文本文档的 Vim 状态发生变化      |
 | `winc/openFile`            | 插件到 Winc | 通知 | 在编辑器中打开文件                   |
 
-`winc/getEditor` 和 `winc/applyEdit` 面向编辑器中的文本文档，也就是用户当作文本编辑的标签。插件页面、终端、差异、日志、
+`winc/getEditor`、`winc/getSymbols` 和 `winc/applyEdit` 面向编辑器中的文本文档，也就是用户当作文本编辑的标签。插件页面、终端、差异、日志、
 图片和十六进制视图不是文本文档。文档位置的行号和列号都从 1 起，列按字符（Unicode 标量）计，而不是按字节或 UTF-16 代码单元。
 
 ## winc/getEditor
@@ -51,7 +52,7 @@ weight: 150
 | `text`       | 字符串        | 全文，`text` 参数为 `false` 时没有这个字段                                                                  |
 
 文档超过 16 MiB（`documentBytes`，按保留的文字和编辑结构计），或者快照超出写入队列的预算时错误码 -32001。Winc 无法复制大文档的
-文件句柄时错误码 -32002。文档对应磁盘上的文件而插件没有访问它的权限时错误码 -32010。每个插件的编辑器读取共用 32 MiB 每秒的速率，
+文件句柄时错误码 -32002。文档对应磁盘上的文件而插件没有访问它的权限时错误码 -32010。每个插件的编辑器读取（含 `winc/getSymbols`）共用 32 MiB 每秒的速率，
 每次读取按请求的文字和保留的存储两者中较大的一个，加上 1024 字节、字符串请求标识的字节数和每个选区 128 字节计费。超出的读取被推迟。
 
 ```json
@@ -63,6 +64,44 @@ weight: 150
 ```
 
 摘自官方插件 agent，它用 `text: false` 取得当前文件和选区。
+
+## winc/getSymbols
+
+返回 Winc 在大纲中为一个[被跟踪的文档](#跟踪文档)列出的符号。能力修订 41 起支持。
+
+| 字段       | 类型 | 必需 | 说明                                               |
+| ---------- | ---- | ---- | -------------------------------------------------- |
+| `document` | 整数 | 是   | 文档标识                                           |
+| `revision` | 整数 | 是   | 插件持有的版本号，须等于文档的当前版本             |
+
+应答为 `{ source, symbols, truncated }`。
+
+| 字段        | 类型   | 说明                                                                                           |
+| ----------- | ------ | ---------------------------------------------------------------------------------------------- |
+| `source`    | 字符串 | Winc 已持有语言服务器为这个版本给出的符号时为 `languageServer`，由 Winc 从文字中识别时为 `text`，后者不需要服务器 |
+| `symbols`   | 数组   | 按文件中的顺序排列的符号，字段如下                                                             |
+| `truncated` | 布尔   | 列表在 4 MiB 处被截断时为 `true`                                                               |
+
+| 符号的字段       | 类型          | 说明                                                                                   |
+| ---------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `name`           | 字符串        | 名称                                                                                   |
+| `kind`           | 字符串        | 取 `function`、`method`、`type`、`module`、`variable`、`heading`、`section` 之一       |
+| `line`、`column` | 整数          | 名称的位置，都从 1 起                                                                  |
+| `depth`          | 整数          | 外层符号的个数，最外层为 0                                                             |
+| `container`      | 字符串或 null | 最近一层外层符号的名称                                                                 |
+
+语言服务器在两次请求之间给出应答时，同一版本的 `source` 可以不同。符号变化时 Winc 不发通知，收到 `winc/documentChanged` 后重新请求。
+
+文档已关闭、没有被插件跟踪或版本不同时错误码 -32002，文档超过 16 MiB 或以大文件方式打开时错误码 -32001。读取的文字计入与
+`winc/getEditor` 共用的速率。
+
+```json
+{"jsonrpc":"2.0","id":4,"method":"winc/getSymbols","params":{"document":4,"revision":17}}
+```
+
+```json
+{"jsonrpc":"2.0","id":4,"result":{"source":"text","symbols":[{"name":"Shape","kind":"type","line":1,"column":7,"depth":0,"container":null},{"name":"area","kind":"method","line":2,"column":9,"depth":1,"container":"Shape"}],"truncated":false}}
+```
 
 ## winc/applyEdit
 

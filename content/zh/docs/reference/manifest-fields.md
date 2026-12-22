@@ -32,7 +32,7 @@ permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, comman
               scope    "workspace" | "all"，只用于 file 权限
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, formatting?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, worktrees?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }
               binaries     { "<系统>-<架构>": { url, sha256, size } }
@@ -129,7 +129,7 @@ problemPattern   内置模式或命名模式的名称，或下面的模式对象
 | 输入的 `type` | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `discover` 的 `browse` | `file` `folder` |
 | 对话框底部按钮的 `action` | `apply` |
-| 页面的 `where` | `tab` `sidebar` `panel` `dock` `preview` |
+| 页面的 `where` | `tab` `sidebar` `section` `panel` `dock` `preview` |
 | 片段文件的 `language` | 语言标识，或表示所有语言的 `*` |
 
 输入的各类型在公共字段 `key`、`title`、`description`、`type`、`default`、`required`、`remember` 之外，只接受下表所列的字段。

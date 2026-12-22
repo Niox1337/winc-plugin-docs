@@ -32,7 +32,7 @@ aliases:
 | `pages`            | 32 个                      | 清单中一个插件最多声明的页面数                                                                         |
 | `pageOpens`        | 32 个                      | 清单中一个页面的 `opens` 最多列出的文件名模式数                                                        |
 | `documentLanguages`| 64 个                      | 清单中 `main.documents` 最多列出的语言数                                                               |
-| `pageTabs`         | 1024 个                    | 一个窗口同时持有的插件页面标签数，含侧栏页面、面板页面和停靠页面                                       |
+| `pageTabs`         | 1024 个                    | 一个窗口同时持有的插件页面标签数，含侧栏页面、收缩栏页面、面板页面和停靠页面                                       |
 | `pageRequests`     | 8 个                       | 同一个窗口同时等待应答的 `winc/save` 与 `winc/revert` 请求数                                           |
 | `pageSeconds`      | 60 秒                      | `winc/save` 等待应答的时限                                                                              |
 | `checkpointBytes`  | 65536 字节（64 KiB）       | `winc/setDirty` 的 `checkpoint` 的 UTF-8 字节数上限                                                    |
@@ -116,7 +116,7 @@ aliases:
 | `changeBytes`          | 65536 字节（64 KiB）        | 给插件的增量同步允许积压的插入文字的字节数，超过时改发整份文本                                    |
 | `subscriptionsPerTurn` | 32 个                       | Winc 每一轮核对的文档订阅数                                                                       |
 | `documentBytesPerTurn` | 16777216 字节（16 MiB）     | Winc 每一轮提交给进程的文档文字的字节数                                                           |
-| `readBytesPerSecond`   | 33554432 字节（32 MiB）     | `winc/getEditor` 每个插件每秒读取的字节数。每次读取按请求的文字和保留的存储中较大者加开销计      |
+| `readBytesPerSecond`   | 33554432 字节（32 MiB）     | `winc/getEditor` 与 `winc/getSymbols` 合计每个插件每秒读取的字节数。每次读取按请求的文字和保留的存储中较大者加开销计      |
 
 ## 颜色与标记
 
@@ -155,6 +155,10 @@ aliases:
 | `output`           | 4194304 字节（4 MiB）       | `winc/run` 每路输出保留的字节数，超过的部分被丢弃                      |
 | `runSeconds`       | 600 秒                      | `winc/run` 的 `timeout` 的最大值                                       |
 | `defaultRunSeconds`| 60 秒                       | `winc/run` 省略 `timeout` 时的时限                                     |
+| `terminals`        | 32 个                       | 一个插件用 `winc/openTerminal` 持有的终端数，含已结束的                |
+| `terminalReads`    | 8 个                        | 一个插件同时进行的 `winc/terminalOutput` 请求数                        |
+| `terminalEnv`      | 128 项                      | `winc/openTerminal` 的 `env` 的项数                                    |
+| `terminalOutput`   | 1048576 字节（1 MiB）       | `winc/terminalOutput` 的 `limit` 的最大值和默认值                      |
 
 ## 语言服务器与补全
 

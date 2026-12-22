@@ -34,7 +34,7 @@ The three forms of `input` are as follows.
 | --- | --- | --- |
 | `file` | File pages | `path`, `remote`, `content` |
 | `document` | Preview pages | `document`, `revision` |
-| `generated` | Tab pages, sidebar pages, panel pages and dock pages with no file | No other fields |
+| `generated` | Tab pages, sidebar pages, section pages, panel pages and dock pages with no file | No other fields |
 
 The fields of a `file` input are as follows.
 

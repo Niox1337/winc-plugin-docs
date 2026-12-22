@@ -14,6 +14,7 @@ The messages on this page are listed below. In the direction column, "plugin to 
 | Message                    | Direction       | Kind         | Purpose                                              |
 | -------------------------- | --------------- | ------------ | ---------------------------------------------------- |
 | `winc/getEditor`           | plugin to Winc  | request      | Read the current text document                       |
+| `winc/getSymbols`          | plugin to Winc  | request      | Read the symbols of a tracked document               |
 | `winc/applyEdit`           | plugin to Winc  | request      | Modify a text document as one undo unit              |
 | `winc/documentOpened`      | Winc to plugin  | notification | Start tracking a document, with its full text        |
 | `winc/documentChanged`     | Winc to plugin  | notification | Incremental changes or full text of a tracked document |
@@ -23,7 +24,7 @@ The messages on this page are listed below. In the direction column, "plugin to 
 | `winc/modeChanged`         | Winc to plugin  | notification | The Vim state of the current text document changed   |
 | `winc/openFile`            | plugin to Winc  | notification | Open a file in the editor                            |
 
-`winc/getEditor` and `winc/applyEdit` work on the text documents in the editor, that is, the tabs the user edits as text. Plugin pages, terminals, diffs, logs,
+`winc/getEditor`, `winc/getSymbols` and `winc/applyEdit` work on the text documents in the editor, that is, the tabs the user edits as text. Plugin pages, terminals, diffs, logs,
 images and hex views are not text documents. Line and column numbers in document positions both start at 1, and columns count characters (Unicode scalar values), not bytes or UTF-16 code units.
 
 ## winc/getEditor
@@ -51,7 +52,7 @@ The response is `null` (the window has no text document) or an object with the f
 | `text`       | string         | The full text. This field is absent when the `text` parameter is `false`                                   |
 
 The error code is -32001 when the document exceeds 16 MiB (`documentBytes`, measured by the retained text and edit structures) or the snapshot exceeds the budget of the write queue. The error code is -32002 when Winc cannot duplicate the
-file handle of a large document. The error code is -32010 when the document corresponds to a file on disk and the plugin has no access to it. All editor reads of a plugin share a rate of 32 MiB per second.
+file handle of a large document. The error code is -32010 when the document corresponds to a file on disk and the plugin has no access to it. All editor reads of a plugin, `winc/getSymbols` included, share a rate of 32 MiB per second.
 Each read is charged the larger of the requested text and the retained storage, plus 1024 bytes, the bytes of a string request identifier and 128 bytes per selection. Reads over the rate are deferred.
 
 ```json
@@ -63,6 +64,45 @@ Each read is charged the larger of the requested text and the retained storage, 
 ```
 
 Excerpted from the official plugin agent, which uses `text: false` to get the current file and selection.
+
+## winc/getSymbols
+
+Returns the symbols that Winc lists in its outline for a [tracked document](#tracking-documents). Supported since capability revision 41.
+
+| Field      | Type    | Required | Description                                                                 |
+| ---------- | ------- | -------- | --------------------------------------------------------------------------- |
+| `document` | integer | Yes      | The document identifier                                                     |
+| `revision` | integer | Yes      | The revision the plugin holds. It must equal the current revision of the document |
+
+The response is `{ source, symbols, truncated }`.
+
+| Field       | Type    | Description                                                                                      |
+| ----------- | ------- | ------------------------------------------------------------------------------------------------ |
+| `source`    | string  | `languageServer` when Winc already holds the symbols of a language server for this revision, or `text` when Winc recognized them from the text, which needs no server |
+| `symbols`   | array   | The symbols in file order, with the fields below                                                 |
+| `truncated` | boolean | `true` when the list was cut at 4 MiB                                                            |
+
+| Field of a symbol | Type           | Description                                                                             |
+| ----------------- | -------------- | --------------------------------------------------------------------------------------- |
+| `name`            | string         | The name                                                                                |
+| `kind`            | string         | One of `function`, `method`, `type`, `module`, `variable`, `heading` and `section`      |
+| `line`, `column`  | integer        | The position of the name, both starting at 1                                            |
+| `depth`           | integer        | The number of enclosing symbols, 0 at the top level                                     |
+| `container`       | string or null | The name of the nearest enclosing symbol                                                |
+
+The source can change between two requests for the same revision when a language server answers in the meantime. Winc sends no
+notification when the symbols change, so request them again after `winc/documentChanged`.
+
+The error code is -32002 when the document is closed, is not tracked by the plugin or has another revision, and -32001 when it exceeds
+16 MiB or is opened as a large file. The text read counts toward the rate shared with `winc/getEditor`.
+
+```json
+{"jsonrpc":"2.0","id":4,"method":"winc/getSymbols","params":{"document":4,"revision":17}}
+```
+
+```json
+{"jsonrpc":"2.0","id":4,"result":{"source":"text","symbols":[{"name":"Shape","kind":"type","line":1,"column":7,"depth":0,"container":null},{"name":"area","kind":"method","line":2,"column":9,"depth":1,"container":"Shape"}],"truncated":false}}
+```
 
 ## winc/applyEdit
 

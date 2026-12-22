@@ -32,7 +32,7 @@ aliases:
 | `pages`            | 32                         | Maximum number of pages a plugin declares in its manifest                                             |
 | `pageOpens`        | 32                         | Maximum number of file name patterns listed in the `opens` of one page in the manifest                |
 | `documentLanguages`| 64                         | Maximum number of languages listed in `main.documents` in the manifest                                |
-| `pageTabs`         | 1024                       | Number of plugin page tabs a window holds at the same time, including sidebar, panel and dock pages  |
+| `pageTabs`         | 1024                       | Number of plugin page tabs a window holds at the same time, including sidebar, section, panel and dock pages  |
 | `pageRequests`     | 8                          | Number of `winc/save` and `winc/revert` requests awaiting a response in the same window at the same time |
 | `pageSeconds`      | 60 seconds                 | Time limit for `winc/save` to wait for a response                                                     |
 | `checkpointBytes`  | 65536 bytes (64 KiB)       | Limit on the UTF-8 bytes of the `checkpoint` of `winc/setDirty`                                       |
@@ -116,7 +116,7 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `changeBytes`          | 65536 bytes (64 KiB)        | Bytes of inserted text that incremental sync to a plugin may accumulate, beyond which the whole text is sent instead |
 | `subscriptionsPerTurn` | 32                          | Number of document subscriptions Winc checks in each turn                                         |
 | `documentBytesPerTurn` | 16777216 bytes (16 MiB)     | Bytes of document text Winc submits to a process in each turn                                     |
-| `readBytesPerSecond`   | 33554432 bytes (32 MiB)     | Bytes per second each plugin can read with `winc/getEditor`. Each read counts the larger of the requested text and the retained storage, plus overhead |
+| `readBytesPerSecond`   | 33554432 bytes (32 MiB)     | Bytes per second each plugin can read with `winc/getEditor` and `winc/getSymbols` together. Each read counts the larger of the requested text and the retained storage, plus overhead |
 
 ## Colors and markers
 
@@ -155,6 +155,10 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `output`           | 4194304 bytes (4 MiB)       | Bytes kept for each output stream of `winc/run`, the excess is dropped |
 | `runSeconds`       | 600 seconds                 | Maximum `timeout` of `winc/run`                                        |
 | `defaultRunSeconds`| 60 seconds                  | Time limit of `winc/run` when `timeout` is omitted                     |
+| `terminals`        | 32                          | Terminals a plugin holds with `winc/openTerminal`, finished ones included |
+| `terminalReads`    | 8                           | Number of `winc/terminalOutput` requests a plugin has in progress at the same time |
+| `terminalEnv`      | 128                         | Entries in the `env` of `winc/openTerminal`                            |
+| `terminalOutput`   | 1048576 bytes (1 MiB)       | Maximum and default `limit` of `winc/terminalOutput`                   |
 
 ## Language servers and completion
 

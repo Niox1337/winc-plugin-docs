@@ -160,13 +160,14 @@ weight: 40
 
 **算作用户操作的。** 点击页面上的按钮或链接，激活可激活的节点，在输入框中按回车提交，点击文档视图，点击状态栏文字项，
 在选择列表或输入对话框中完成选择或提交，运行 `main:` 动作（按钮、菜单项、快捷键），打开页面（`page:` 目标、命令面板、
-打开文件页面、显示侧栏、面板或停靠页面、选择预览）。输入框中的普通输入和控件的值变化不算。
+打开文件页面、显示侧栏、面板或停靠页面、展开收缩栏、选择预览）。输入框中的普通输入和控件的值变化不算。
 
 | 窗口  | 方法                                                                                          | 无效时                                                       |
 | ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 5 秒  | `winc/openUrl`、`winc/openFile`（通知）                                                       | 不执行，在输出记录写「已忽略一条消息：…只在点击插件、运行动作或打开其页面之后的 5 秒内有效，且只能用一次」，计入无效消息 |
 | 5 秒  | `winc/showPick`、`winc/showInput`、`winc/chooseFile`                                          | 应答错误码 `-32008`，不抢占焦点                              |
 | 5 秒  | `winc/showDiff`，仅在打开新标签或改变所比较的文件时                                           | 应答错误码 `-32009`。用 `id` 更新已打开的差异标签，并且比较的文件没有改变时不需要 |
+| 5 秒  | `winc/openFolder`                                                                             | 应答错误码 `-32009`                                          |
 | 30 秒 | `winc/applyEdit`，以及经 `winc/lspRequest` 转发的 `workspace/executeCommand`                  | 应答错误码 `-32004`，说明为「修改只在点击插件、运行动作或打开其页面之后的 30 秒内有效，且只能用一次」 |
 
 30 秒的编辑许可只覆盖用户操作时的活动文档，以及该插件打开着的文件页面所显示的文件，且成功修改一次后即用掉。进程退出、
@@ -178,11 +179,15 @@ weight: 40
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | 启动插件进程                                                          | 进程权限覆盖 `main.command`                                                          |
 | `winc/run`                                                            | 一项进程权限覆盖 `argv`                                                              |
+| `winc/openTerminal`                                                   | 一项进程权限覆盖 `argv`                                                              |
+| `winc/terminalOutput`、`winc/waitTerminal`、`winc/killTerminal`、`winc/releaseTerminal` | 终端须由同一个进程打开                                             |
+| `winc/openFolder`                                                     | `all` 范围的 `file`，另需 5 秒用户操作                                               |
 | `winc/readFile`                                                       | `file`，或读取页面自己的文件                                                         |
 | `winc/writeFile`（整文件、分块）                                      | `file`，或带有效 `saveToken`                                                         |
 | `winc/writeFile` 带 `text`                                            | 有 `edit` 时经编辑器写入，否则同上                                                   |
 | `winc/getBaseline`、`winc/listChanges`、`winc/keepChanges`、`winc/rejectChanges` | `edit`                                                                    |
 | `winc/getEditor`、`winc/documentOpened` 等文档订阅                    | 对带磁盘路径的文档需要 `file`，未命名文档不需要                                      |
+| `winc/getSymbols`                                                     | 文档须已被进程跟踪                                                                   |
 | `winc/applyEdit`                                                      | 对带磁盘路径的文档需要 `file`，另需 30 秒用户操作                                    |
 | `winc/openFile`                                                       | `file`，另需 5 秒用户操作                                                            |
 | `winc/openUrl`                                                        | 5 秒用户操作，地址只接受 `http`、`https`、`mailto`                                   |
@@ -193,6 +198,7 @@ weight: 40
 | `winc/runCommand`、`winc/sendKeys`                                    | `commands`                                                                           |
 | `winc/format`                                                         | 文档须被进程跟踪，因此带磁盘路径的文档需要 `file`                                    |
 | `winc/getKeymap`、`winc/keymapChanged`、`winc/modeChanged`            | 不需要权限                                                                           |
+| `winc/worktreeCreated`                                                | 不需要权限                                                                           |
 | `winc/render`、`winc/update`、`winc/notify`、`winc/setStatus`、`winc/setColors` 等 | 不需要权限                                                              |
 
 各方法的参数和应答见[协议](/docs/code-plugins/protocol.md) 与对应页面。

@@ -49,7 +49,7 @@ the two, see [Choosing between them](/docs/code-plugins/overview.md#choosing-bet
 | [Settings](/docs/contributions/settings.md) | `settings` | Declares settings that users can change and commands can refer to | No |
 | [Runtime Inputs](/docs/contributions/inputs.md) | `inputs` | Declares values to ask the user for before a command runs, optionally remembered per project | No |
 | [Dialogs](/docs/contributions/dialogs.md) | `dialogs` | Changes settings and inputs together in one dialog, with buttons that run commands | No |
-| [Pages](/docs/code-plugins/pages.md) | `pages` | Pages that a code plugin draws in tabs, the sidebar, panels, the terminal panel or previews | Yes, requires `main` |
+| [Pages](/docs/code-plugins/pages.md) | `pages` | Pages that a code plugin draws in tabs, the sidebar, collapsible sections below the file tree, panels, the terminal panel or previews | Yes, requires `main` |
 
 ## What plugins cannot do
 

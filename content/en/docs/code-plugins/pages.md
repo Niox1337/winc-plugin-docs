@@ -31,8 +31,8 @@ Pages are declared in `contributes.pages` in the manifest. For the fields, value
 | --------- | ------------ | --------------------------------------------------------------------------------------------- |
 | `id`      | string       | Page identifier, used in the `page` field of `winc/*` notifications                           |
 | `title`   | string       | Title of a tab page, and also the name in the command palette, the sidebar view and the status bar button tooltip |
-| `where`   | string       | Placement, one of `tab` (default), `sidebar`, `panel`, `dock` or `preview`                    |
-| `opens`   | string array | File name patterns that make the page a file page, cannot be used together with `sidebar`, `panel`, `dock` or `preview` |
+| `where`   | string       | Placement, one of `tab` (default), `sidebar`, `section`, `panel`, `dock` or `preview`                    |
+| `opens`   | string array | File name patterns that make the page a file page, cannot be used together with `sidebar`, `section`, `panel`, `dock` or `preview` |
 | `preview` | object       | Required when `where` is `preview`, contains `languages` and `patterns`, at least one of them must be written, cannot be used together with `opens` |
 | `icon`    | string       | Built-in icon `winc:<name>` or an `.svg` file inside the plugin folder                        |
 
@@ -51,6 +51,7 @@ When a target runs, Winc handles it according to the placement.
 | Tab       | Opens the page's tab and switches to it, and only switches when the tab already exists          |
 | File page | Opens a tab that shows no file, and `winc/pageOpened` carries no `path` and `remote`            |
 | Sidebar   | Expands the sidebar (if it is collapsed), switches to the page's view, and gives keyboard focus to the page |
+| Section   | Expands the sidebar (if it is collapsed), switches to the file view, expands the section, and gives keyboard focus to the page |
 | Panel     | Collapses the panel when the page is already shown in the expanded panel, otherwise expands the panel and shows the page, and gives keyboard focus to the page |
 | Dock      | Shows the terminal panel, selects the page's tab in it, and gives keyboard focus to the page    |
 | Preview   | Selects this preview page for the current document, keeps the current mode when it is "Preview", and otherwise switches to "Split". Has no effect when the current document does not match |
@@ -112,6 +113,34 @@ There is one copy of each sidebar page per window. Winc registers the page only 
 starts the process (if not running yet) and sends `winc/pageOpened`. When the user switches to another view, the page is kept, and its
 content and local state are not lost. When the window closes, `winc/pageClosed` is sent. A sidebar page has no tab in the tab bar,
 so `winc/setTitle` has no effect on it.
+
+### Section pages
+
+`where` is `section`, and there cannot be an `opens`. The page is a collapsible section in the file view of the sidebar, below the
+file tree and Winc's own outline. Its nodes, input and tab number rules are the same as for a sidebar page. Supported since
+capability revision 41.
+
+- The header of the section shows the page `title` and is always visible in the file view. Clicking it expands or collapses the
+  section. Sections are collapsed at first and are arranged in the order of plugins and of pages in the manifest.
+- The page is registered when the section is first expanded, at which point Winc starts the process (if not running yet) and sends
+  `winc/pageOpened`. Collapsing the section keeps the page, its content and its local state. When the window closes,
+  `winc/pageClosed` is sent.
+- The user can expand several sections at once and drag the top edge of a section to change its height. Winc remembers the height and
+  whether the section is expanded for each folder. A section left expanded starts the process when the folder opens with the file
+  view shown.
+- When a section is collapsed, text composition and keyboard focus in its inputs end with it.
+- The user can turn Winc's outline off and on in the settings, or with "Show Outline" in the right-click menu of the outline header
+  and of every section header. Sections stay when the outline is off. A plugin can fill a section with the result of
+  [`winc/getSymbols`](/docs/code-plugins/documents.md#wincgetsymbols) to provide an outline of its own.
+- `winc/setTitle` has no effect on a section page.
+
+```json
+{
+  "contributes": {
+    "pages": [{ "id": "calls", "title": "Calls", "where": "section" }]
+  }
+}
+```
 
 ### Panel pages
 
@@ -181,6 +210,7 @@ A preview page can use ordinary nodes, and can also use a whole-page document vi
 | Tab       | One tab per window                 | Allocated when the tab opens | The tab opens                           | `page` `tab`                           |
 | File page | One tab per file                   | Allocated when the tab opens | The tab opens                           | `page` `tab` `path` `remote`           |
 | Sidebar   | One per window                     | Allocated on first display  | The view is shown for the first time     | `page` `tab`                           |
+| Section   | One per window                     | Allocated on first display  | The section is expanded for the first time | `page` `tab`                         |
 | Panel     | One per panel page per window      | Allocated on first display  | The page is shown for the first time     | `page` `tab`                           |
 | Dock      | One per dock page per window, until its tab is closed | Allocated on first display  | The page is shown for the first time | `page` `tab`        |
 | Preview   | One per visible source document    | Allocated when the preview appears | The preview appears               | `page` `tab` `path` `remote` `preview` |
@@ -235,7 +265,7 @@ target that Winc displays, and `remote.path` starts with `/`. For reading remote
 
 It is sent at these times.
 
-- When a page tab opens, or when a sidebar, panel or dock page is shown for the first time. When the process is already running, only the
+- When a page tab opens, or when a sidebar, section, panel or dock page is shown for the first time. When the process is already running, only the
   newly opened page is sent.
 - When a process starts or restarts, one for each page still open in the window. These messages are sent in batches of at most 64
   pages, before queued actions, and do not count toward the 256-message and 16 MiB limits of the startup queue.
@@ -260,7 +290,7 @@ A notification from Winc to the plugin process that tells it that a page tab has
 - Before it is sent, Winc first sends the `winc/input` of that tab that has not been sent yet, then the last `winc/change` of every
   property of every control, and `winc/pageClosed` comes last.
 - After closing, `winc/render`, `winc/update`, `winc/setTitle` and `winc/setInput` for that tab find no target and are ignored.
-- When the window closes, `winc/pageClosed` is sent for all pages (including sidebar, panel, dock and preview pages).
+- When the window closes, `winc/pageClosed` is sent for all pages (including sidebar, section, panel, dock and preview pages).
 - When a tab is closed or its file is rebound, a `main:` action triggered by that tab and still waiting in the startup queue for the
   first render is cancelled with it.
 
@@ -305,7 +335,7 @@ A notification from Winc to the plugin process that tells it that the size of a 
 
 - It is sent when the size of a shown page differs from the size last told to the process, for example after the window, the
   sidebar, the panel or the terminal panel is resized, or after a render switches the column between the default and the wide width.
-  A shown page is the current tab, the shown sidebar, panel or dock page, or the preview.
+  A shown page is the current tab, the shown sidebar, section, panel or dock page, or the preview.
 - While the size keeps changing, it is sent at most once every 100 milliseconds for each page, and the final size is always sent.
 - A hidden page gets nothing. When it is shown again with a different size, it gets one `winc/pageResized`.
 - It is sent only after the process has received `winc/pageOpened` for that tab. When that `winc/pageOpened` carried `null`, the
@@ -316,7 +346,7 @@ A notification from Winc to the plugin process that tells it that the size of a 
 A page does not own the process, and a process stopping does not close the page.
 
 - While the process is starting, the page shows "Starting "\<plugin name>"…".
-- After the process exits or fails to start, the state of the page becomes failed. Sidebar pages, panel pages, dock pages and preview pages show
+- After the process exits or fails to start, the state of the page becomes failed. Sidebar pages, section pages, panel pages, dock pages and preview pages show
   the failure reason and a "Restart" button in the page area, and the tabs of tab pages and file pages are replaced with a
   placeholder page that has two buttons, "Restart" and "Show Output". Clicking "Restart" restarts the process, every page that is
   still open receives one `winc/pageOpened`, and the plugin must render again. A plugin that has recently crashed repeatedly in the
@@ -351,11 +381,12 @@ modified file pages.
   with unsaved changes, files that are no longer on disk, pages whose plugin is unavailable or no longer opens the file, and
   everything when the plugin feature is off, stay as text tabs. When the same file appears more than once in the session, it is kept
   as a text tab. Files given on the command line are replaced with file pages in the same way.
-- Tab pages without a file, sidebar pages, panel pages, dock pages and preview pages are not written into the session and are not restored when
-  the window reopens. The panel width is recorded separately in the state file.
+- Tab pages without a file, sidebar pages, section pages, panel pages, dock pages and preview pages are not written into the session and are not restored when
+  the window reopens. The panel width is recorded separately in the state file. Winc restores
+  which sections were expanded, and their pages are opened again as new pages.
 - When a process restarts, all pages that are still open (except pages detached from the process) receive `winc/pageOpened` again,
   sent in batches of at most 64 pages, before queued actions.
-- A window has at most 1024 plugin tabs, including sidebar, panel and dock pages, and no more can be opened beyond that.
+- A window has at most 1024 plugin tabs, including sidebar, section, panel and dock pages, and no more can be opened beyond that.
 - The local state of pages, inputs and controls is not kept across processes, and data that must be kept is stored by the plugin
   itself. Unsaved file pages are the exception, see above.
 - Recovering an unsaved file page uses the recovery text that the plugin submitted. For limits, versions and the save flow, see

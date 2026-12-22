@@ -102,7 +102,7 @@ If all the following conditions hold at the same time and the process has exchan
 (300 seconds), Winc asks it to exit.
 
 - The window has no pages of the plugin, regardless of location or state.
-- There are no tracked documents, status bar text items, requests in progress (`winc/run` and file requests,
+- There are no tracked documents, status bar text items, running terminals opened by the plugin, requests in progress (`winc/run` and file requests,
   `winc/openFile`, queued writes, picks or inputs waiting for the user, diff comparisons), line markers being merged, or
   page content, messages or responses that have not yet been sent.
 
@@ -138,7 +138,7 @@ terminated after an exit timeout do not count as crashes.
 ### After a crash
 
 - **Pages.** Every page of the plugin changes to the stopped state and shows the reason. A tab page shows the reason and
-  the two buttons "Restart" and "Show Output", and sidebar pages, panel pages, dock pages and preview pages show the reason and the
+  the two buttons "Restart" and "Show Output", and sidebar pages, section pages, panel pages, dock pages and preview pages show the reason and the
   "Restart" button. When there are no pages, an error notification is shown, and the action of the notification is "Show
   Output".
 - **Notice text.** It depends on how the process exited.
@@ -209,7 +209,7 @@ process.
 | Switching folders                    | See above                                                                                |
 | Restart                              | See above                                                                                |
 
-On termination, the programs the process was running (`winc/run`) are ended together, and their responses are discarded.
+On termination, the programs the process was running (`winc/run` and `winc/openTerminal`) are ended together, and their responses are discarded.
 A request that has already entered a file operation can complete, but its response is discarded.
 
 ## Messages around process exit

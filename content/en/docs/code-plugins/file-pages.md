@@ -37,7 +37,7 @@ A page declares the file names it opens with `opens` in `contributes.pages`, for
 `opens` is an array of file name patterns with at most 32 entries. It cannot be empty and cannot contain duplicates. A
 pattern matches only the file name, not the directory. `*` matches any number of characters and `?` matches one
 character, and a pattern cannot contain `/`, `\`, `:` or control characters. Comparison is case-insensitive on local
-Windows and on Windows hosts. `opens` cannot be used together with `where` (sidebar, panel, dock and preview locations). For
+Windows and on Windows hosts. `opens` cannot be used together with `where` (sidebar, section, panel, dock and preview locations). For
 the full field rules see [Code Plugin Manifest](/docs/code-plugins/manifest.md).
 
 - When the user opens a matching file from the file tree, Quick Open or the command line, Winc opens the page in a tab

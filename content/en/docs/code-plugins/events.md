@@ -253,7 +253,7 @@ The official plugin ipynb uses it to load on demand. When `nearEnd` is `true`, i
 
 ## Focus and keyboard
 
-The keyboard navigation of a page is bound to keyboard focus. A tab page receives keys when it is the current tab and the focus is in the editor area, sidebar pages, panel pages and dock pages receive keys when the focus is in the sidebar, the panel or the page's tab of the terminal panel respectively,
+The keyboard navigation of a page is bound to keyboard focus. A tab page receives keys when it is the current tab and the focus is in the editor area, sidebar pages, section pages, panel pages and dock pages receive keys when the focus is in the sidebar, the section, the panel or the page's tab of the terminal panel respectively,
 and a preview page receives keys when it occupies the pane alone or the most recent click landed in the preview. When focus is not in an input, the page does not receive text.
 
 | Key | Effect |
@@ -266,7 +266,7 @@ and a preview page receives keys when it occupies the pane alone or the most rec
 | Left, Right                 | Switches child nodes when focus is on a tab group, steps frames back and forth on an animation, and adjusts the value on a slider |
 | Esc                         | Removes focus and the selection. In an input or code box it only leaves editing, and that input remains the starting point for Tab |
 
-Keys with Ctrl, Alt or Cmd are not handled by the page. When a sidebar page, panel page or dock page has no focused node and Esc is pressed, keyboard focus returns to the editor area.
+Keys with Ctrl, Alt or Cmd are not handled by the page. When a sidebar page, section page, panel page or dock page has no focused node and Esc is pressed, keyboard focus returns to the editor area.
 
 The key points are as follows.
 

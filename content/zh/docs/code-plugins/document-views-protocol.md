@@ -34,7 +34,7 @@ weight: 190
 | --- | --- | --- |
 | `file` | 文件页面 | `path`、`remote`、`content` |
 | `document` | 预览页面 | `document`、`revision` |
-| `generated` | 没有文件的标签页页面、侧栏页面、面板页面、停靠页面 | 无其他字段 |
+| `generated` | 没有文件的标签页页面、侧栏页面、收缩栏页面、面板页面、停靠页面 | 无其他字段 |
 
 `file` 输入的字段如下。
 

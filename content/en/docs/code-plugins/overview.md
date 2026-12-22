@@ -39,7 +39,7 @@ the following capabilities on top of that, and the rest is the same as a declara
 | -------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
 | Manifest             | The contributions under `contributes`              | Also a top-level `main`, and `contributes.pages`                 |
 | Programs that run    | Commands, language servers and formatters are started by Winc when needed | Also a plugin process, started on demand and kept running, which exits after five idle minutes |
-| Interface            | Fixed controls such as the command palette, menus, buttons and dialogs | Pages made of nodes sent by the plugin process, which can appear in tabs, the sidebar, panels, the terminal panel and previews |
+| Interface            | Fixed controls such as the command palette, menus, buttons and dialogs | Pages made of nodes sent by the plugin process, which can appear in tabs, the sidebar, collapsible sections below the file tree, panels, the terminal panel and previews |
 | Relationship to documents | Commands run on file paths                    | Can subscribe to the content of text documents, provide completions, formatting, colors and line markers, and act as a viewer for a file type |
 | Permissions          | Process permissions                                | Process permissions, plus `file`, `edit`, `keys` and `commands`. Programs started by `main` must also be covered by process permissions |
 | Data                 | Settings, runtime inputs                           | Same. The values of non-secret settings are sent to the process on initialization and when settings change |

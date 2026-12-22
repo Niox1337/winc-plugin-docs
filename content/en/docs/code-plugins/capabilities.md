@@ -4,7 +4,7 @@ weight: 230
 ---
 
 This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar,
-using language servers that Winc is already running, running programs, asking the user to pick or enter a value,
+using language servers that Winc is already running, running programs, opening terminals, opening folders, asking the user to pick or enter a value,
 preloading images, reading the keys typed in the editor, running editor commands and reading the keymap. It also summarizes
 the prerequisites of each capability, the time windows for user actions, the error codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
 documents and marking files and lines, see [Colors and Change Markers](/docs/code-plugins/decorations.md). For triggering actions
@@ -24,6 +24,9 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 | [Status bar text](#status-bar) | `winc/setStatus`, `winc/statusClicked` | The plugin sends the former and Winc sends the latter, both notifications | None |
 | [Language servers](#language-servers) | `winc/lspServers`, `winc/lspRequest` | Plugin to Winc, request | The document is tracked |
 | [Running programs](#running-programs) | `winc/run` | Plugin to Winc, request | A `process` permission that covers the program |
+| [Terminals](#terminals) | `winc/openTerminal`, `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/terminalExited` | The plugin sends the first five as requests and Winc sends the last as a notification | A `process` permission that covers the program |
+| [Opening folders](#wincopenfolder) | `winc/openFolder` | Plugin to Winc, request | A `file` permission with the `all` scope and a user action within the last 5 seconds |
+| [New worktrees](#wincworktreecreated) | `winc/worktreeCreated` | Winc to plugin, notification | None. `main.worktrees` in the manifest starts the process for it |
 | [Pick and input](#pick-and-input) | `winc/showPick`, `winc/showInput`, `winc/chooseFile` | Plugin to Winc, request | A user action within the last 5 seconds |
 | [Images](#images) | `winc/putImage` | Plugin to Winc, notification | None |
 | [Formatting](/docs/code-plugins/formatting.md) | `winc/format` | Winc to plugin, request | `main.formatting` in the manifest |
@@ -188,6 +191,103 @@ Winc → Plugin  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 ```
 
 This example requires the manifest to declare `{ "kind": "process", "command": "git" }` or `"process"`.
+
+## Terminals
+
+A plugin can run a program in a tab of the terminal panel, where the user sees its output and can type into it. Supported since capability revision 39. The terminal module must be turned on.
+
+### `winc/openTerminal`
+
+Runs a program in a new terminal tab and responds with `{id}`. The program is started without a shell.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `argv` | string array | Yes | The program and its arguments, following the same rules as in [`winc/run`](#running-programs) |
+| `cwd` | object | No | The working directory, `{path}`, an absolute folder on this machine |
+| `env` | object | No | Environment variables with string values, at most 128 (limit name `terminalEnv`). `PATH` and `HOME` cannot be set. Variables that change program lookup or the code a program loads, such as `NODE_OPTIONS` or names starting with `LD_`, need an unrestricted process permission |
+| `title` | string | No | The name of the tab. Defaults to the command line |
+| `show` | boolean | No | `true` (the default) shows the terminal panel, switches to the new tab and focuses it. With `false` the tab opens behind the current one, and the panel and the focus stay as they are |
+
+- Identifiers count from 1 in each process and are never reused. A plugin can use only the terminals its own process opened.
+- A plugin holds at most 32 terminals, finished ones included (limit name `terminals`). Release the ones you no longer need.
+- When the plugin process stops, Winc ends the programs that are still running and leaves their tabs open. A process with a running terminal is not asked to exit for being idle.
+
+### Reading, waiting and ending
+
+| Request | Response | Description |
+| ---- | ---- | ---- |
+| `winc/terminalOutput {id, limit}` | `{output, truncated, exitStatus}` | The text of the whole terminal, scrollback included, with escape sequences applied. At most `limit` bytes from the end are kept, 1 MiB by default and at most (limit name `terminalOutput`). `truncated` is `true` when earlier text was dropped. `exitStatus` is `{code, signal}` and present once the program has ended |
+| `winc/waitTerminal {id}` | `{code, signal}` | Responds when the program ends, or at once when it already has |
+| `winc/killTerminal {id}` | `{}` | Ends the program and does not wait for it. The tab stays open |
+| `winc/releaseTerminal {id}` | `{}` | Ends a running program and forgets the identifier. The tab stays open for the user |
+
+`$/cancelRequest` cancels a pending `winc/waitTerminal` or `winc/terminalOutput`.
+
+### `winc/terminalExited`
+
+Winc sends `{id, code, signal}` once when the program of a terminal ends. `code` is the exit code, or 128 plus the signal number when a signal ended the program. `signal` is the name of that signal, such as `SIGTERM`, and otherwise `null`. It is always `null` on Windows. When the user closes the tab, both are `null`.
+
+### Terminal errors
+
+| Error code | Case |
+| ------ | ---- |
+| `-32005` | The plugin already holds 32 terminals, or has too many `winc/terminalOutput` requests in progress |
+| `-32006` | `cwd` is not on this machine |
+| `-32007` | `cwd` is not a folder, the terminal cannot start, or the terminal was closed by the user or released while a request was waiting |
+| `-32010` | The permissions do not cover `argv`, or the identifier is unknown, released or belongs to another plugin |
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"cwd":{"path":"/work"},"title":"Tests","show":false}}
+Winc → Plugin  {"jsonrpc":"2.0","id":21,"result":{"id":1}}
+Winc → Plugin  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":1,"code":0,"signal":null}}
+```
+
+## Folders and worktrees
+
+Supported since capability revision 41.
+
+### `winc/openFolder`
+
+Opens a folder in this window or in a new one. The response is `null` and is sent before the folder opens.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `path` | string | One of two | An absolute folder on this machine |
+| `remote` | object | One of two | A folder `{host, path}` on the SSH host of the current folder |
+| `newWindow` | boolean | No | `true` opens the folder in a new window. Default `false` |
+
+- A window that already has the folder open comes to the front instead.
+- In this window Winc asks about unsaved changes and running terminals as usual, so the user can cancel.
+- Opening a folder in this window closes the tabs and terminals of the current folder and stops the plugin process while Winc loads the plugin settings of the new folder. Winc starts the process again at once when it still has an open page, and otherwise when it is next needed. Save anything the process must keep before sending the request.
+
+| Error code | Case |
+| ------ | ---- |
+| `-32010` | The plugin has no `file` permission with the `all` scope |
+| `-32006` | The host is not available |
+| `-32007` | The location is not a folder |
+| `-32009` | The user did not use the plugin within the last 5 seconds, or that action has been used |
+
+```json
+{"jsonrpc":"2.0","id":30,"method":"winc/openFolder","params":{"path":"/work-feature","newWindow":true}}
+```
+
+### `winc/worktreeCreated`
+
+After Winc creates a Git worktree and copies the files matched by the `git.worktreeCopy` setting into it, it notifies the plugin processes of the window that created it. A plugin can use this to install dependencies or prepare the new folder.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `worktree` | object | The new folder, `{path, remote}` |
+| `repository` | object | The repository root it was created from, `{path, remote}` |
+| `branch` | string or null | The branch, `null` for a detached worktree |
+
+- When the window switches to the new worktree, the notification follows once the plugin settings of that folder are loaded. It is still sent when the user cancels the switch.
+- Worktrees created outside Winc send nothing.
+- A process that is not running receives it only when the manifest sets `main.worktrees` to `true`, in which case Winc starts the process.
+
+```json
+{"jsonrpc":"2.0","method":"winc/worktreeCreated","params":{"worktree":{"path":"/work-feature","remote":null},"repository":{"path":"/work","remote":null},"branch":"feature"}}
+```
 
 ## Pick and input
 
@@ -419,6 +519,7 @@ running the plugin's actions, opening the plugin's pages, clicking the plugin's 
 | ---- | ---- | ---- |
 | `winc/showPick`, `winc/showInput` | 5 seconds | Consumes one, returns `-32008` when there is none |
 | `winc/openUrl`, `winc/openFile` | 5 seconds | Consumes one, ignored and written to the output log when there is none, see [Protocol](/docs/code-plugins/protocol.md) and [Text Documents](/docs/code-plugins/documents.md) |
+| `winc/openFolder` | 5 seconds | Consumes one, returns `-32009` when there is none |
 | `winc/applyEdit` | 30 seconds | Consumes one, returns `-32004` when there is none, see [Text Documents](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand` (`winc/lspRequest`) | 30 seconds | Does not consume, returns `-32004` when there is none |
 
@@ -434,10 +535,11 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 | `-32002` | The document is closed, not tracked, or `revision` is not the current revision |
 | `-32004` | `workspace/executeCommand` has no user action permission |
 | `-32005` | The limit for requests of the same kind has been reached, or too many responses are waiting to be sent |
-| `-32006` | The location of `winc/run` is unreachable, or the workspace or connection changed |
-| `-32007` | The program cannot be started, or the language server timed out or is unavailable |
+| `-32006` | The location of `winc/run`, `winc/openTerminal` or `winc/openFolder` is unreachable, or the workspace or connection changed |
+| `-32007` | The program or terminal cannot be started, the terminal was closed or released, `winc/openFolder` names a location that is not a folder, or the language server timed out or is unavailable |
 | `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
-| `-32010` | `winc/run` lacks permission, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
+| `-32009` | `winc/openFolder` has no user action permission |
+| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
 | `-32014` | `winc/sendKeys` finds no current text editor with Vim mode on |
 | `-32602` | The parameters are invalid, or `winc/runCommand` names a command it cannot run |
 | `-32800` | The request was canceled |
@@ -458,6 +560,10 @@ The following table summarizes the limit names of the capabilities in the [overv
 | `formatMs` | 30000 | The time limit of `winc/format` for Format Document and Format Selection, in milliseconds |
 | `formatOnSaveMs` | 3000 | The time limit of `winc/format` on save, in milliseconds |
 | `sendKeysBytes` | 256 | The byte count of `keys` in `winc/sendKeys` |
+| `terminals` | 32 | The number of terminals a plugin holds |
+| `terminalReads` | 8 | The number of `winc/terminalOutput` requests in progress |
+| `terminalEnv` | 128 | The number of `env` entries in `winc/openTerminal` |
+| `terminalOutput` | 1048576 | The byte count of the text returned by `winc/terminalOutput` |
 | `colors` | 100000 | The number of spans in one `winc/setColors` |
 | `colorKinds` | 64 | The number of kinds in one `winc/setColors` |
 | `storedColors` | 500000 | The number of spans a plugin stores for one document |

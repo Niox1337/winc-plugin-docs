@@ -3,7 +3,7 @@ title: "其他能力"
 weight: 230
 ---
 
-本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、使用 Winc 已运行的语言服务器、运行程序、
+本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、使用 Winc 已运行的语言服务器、运行程序、打开终端、打开文件夹、
 请用户选择或输入、预先送入图片、读取在编辑区中键入的按键、执行编辑器命令和读取快捷键，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
 [补全](/docs/code-plugins/completion.md)，给文档上色、标记文件和行见[颜色与改动标记](/docs/code-plugins/decorations.md)，
 用声明式用法触发动作见[动作](/docs/code-plugins/actions.md)。传输、`winc/initialize`、通知与错误码的总则见
@@ -22,6 +22,9 @@ weight: 230
 | [状态栏文字](#状态栏) | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
 | [语言服务器](#语言服务器) | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
 | [运行程序](#运行程序) | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
+| [终端](#终端) | `winc/openTerminal`，`winc/terminalOutput`，`winc/waitTerminal`，`winc/killTerminal`，`winc/releaseTerminal`，`winc/terminalExited` | 前五个由插件发出，为请求，最后一个由 Winc 发出，为通知 | `process` 权限覆盖所运行的程序 |
+| [打开文件夹](#wincopenfolder) | `winc/openFolder` | 插件发给 Winc，请求 | `all` 范围的 `file` 权限，且最近 5 秒内有一次用户操作 |
+| [新建工作树](#wincworktreecreated) | `winc/worktreeCreated` | Winc 发给插件，通知 | 无。清单中的 `main.worktrees` 使 Winc 为它启动进程 |
 | [选择与输入](#选择与输入) | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
 | [图片](#图片) | `winc/putImage` | 插件发给 Winc，通知 | 无 |
 | [格式化](/docs/code-plugins/formatting.md) | `winc/format` | Winc 发给插件，请求 | 清单中的 `main.formatting` |
@@ -184,6 +187,103 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 ```
 
 这个例子需要清单声明 `{ "kind": "process", "command": "git" }` 或 `"process"`。
+
+## 终端
+
+插件可以在终端面板的一个标签中运行程序，用户能看到它的输出，也能向它输入。能力修订 39 起支持，终端模块须已打开。
+
+### `winc/openTerminal`
+
+在新的终端标签中运行一个程序，应答 `{id}`。程序不经 shell 启动。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `argv` | 字符串数组 | 是 | 程序和参数，规则与 [`winc/run`](#运行程序) 相同 |
+| `cwd` | 对象 | 否 | 工作目录 `{path}`，本机上的绝对路径 |
+| `env` | 对象 | 否 | 环境变量，值为字符串，至多 128 项（限额名 `terminalEnv`）。不能设置 `PATH` 和 `HOME`。会改变程序查找或程序所加载代码的变量，例如 `NODE_OPTIONS` 和以 `LD_` 开头的名称，需要不限程序的进程权限 |
+| `title` | 字符串 | 否 | 标签的名称，默认为命令行 |
+| `show` | 布尔 | 否 | `true`（默认）时显示终端面板，切换到新标签并交给它焦点。`false` 时标签开在当前标签后面，面板和焦点保持原样 |
+
+- 标识在每个进程中从 1 起计数，不会重复使用。插件只能使用自己的进程打开的终端。
+- 一个插件至多持有 32 个终端，含已结束的（限额名 `terminals`）。不再需要的终端应当释放。
+- 插件进程停止时，Winc 结束仍在运行的程序，标签保持打开。有终端在运行的进程不会因空闲而被请求退出。
+
+### 读取、等待与结束
+
+| 请求 | 应答 | 说明 |
+| ---- | ---- | ---- |
+| `winc/terminalOutput {id, limit}` | `{output, truncated, exitStatus}` | 整个终端的文字，含回滚部分，转义序列已生效。从末尾起至多保留 `limit` 字节，默认值和最大值都是 1 MiB（限额名 `terminalOutput`）。丢弃了较早的文字时 `truncated` 为 `true`。`exitStatus` 是 `{code, signal}`，程序结束后才有 |
+| `winc/waitTerminal {id}` | `{code, signal}` | 程序结束时应答，已经结束时立即应答 |
+| `winc/killTerminal {id}` | `{}` | 结束程序，不等待它退出。标签保持打开 |
+| `winc/releaseTerminal {id}` | `{}` | 结束仍在运行的程序，不再保留这个标识。标签为用户保持打开 |
+
+等待中的 `winc/waitTerminal` 和 `winc/terminalOutput` 可以用 `$/cancelRequest` 取消。
+
+### `winc/terminalExited`
+
+终端中的程序结束时，Winc 发送一次 `{id, code, signal}`。`code` 是退出码，程序被信号结束时为 128 加信号编号。`signal` 是信号的名称，例如 `SIGTERM`，否则为 `null`，在 Windows 上总是 `null`。用户关闭标签时两者都是 `null`。
+
+### 终端的错误
+
+| 错误码 | 情形 |
+| ------ | ---- |
+| `-32005` | 插件已持有 32 个终端，或同时进行的 `winc/terminalOutput` 过多 |
+| `-32006` | `cwd` 不在本机上 |
+| `-32007` | `cwd` 不是文件夹，终端无法启动，或终端已被用户关闭，或请求等待期间终端被释放 |
+| `-32010` | 权限没有覆盖 `argv`，或标识未知、已释放、属于其他插件 |
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"cwd":{"path":"/work"},"title":"测试","show":false}}
+Winc → 插件  {"jsonrpc":"2.0","id":21,"result":{"id":1}}
+Winc → 插件  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":1,"code":0,"signal":null}}
+```
+
+## 文件夹与工作树
+
+能力修订 41 起支持。
+
+### `winc/openFolder`
+
+在本窗口或新窗口中打开一个文件夹。应答为 `null`，在文件夹打开之前发出。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `path` | 字符串 | 二选一 | 本机上的绝对路径 |
+| `remote` | 对象 | 二选一 | 当前文件夹所在 SSH 主机上的文件夹 `{host, path}` |
+| `newWindow` | 布尔 | 否 | 为 `true` 时在新窗口中打开，默认 `false` |
+
+- 已有窗口打开着这个文件夹时，改为把那个窗口切到前面。
+- 在本窗口打开时，Winc 照常询问未保存的修改和运行中的终端，用户可以取消。
+- 在本窗口打开会关闭当前文件夹的标签和终端，并在 Winc 读取新文件夹的插件设置期间停止插件进程。进程仍有打开的页面时，Winc 随即重新启动它，否则等下次需要时再启动。进程需要保留的内容应在发出请求之前保存。
+
+| 错误码 | 情形 |
+| ------ | ---- |
+| `-32010` | 插件没有 `all` 范围的 `file` 权限 |
+| `-32006` | 主机不可用 |
+| `-32007` | 该位置不是文件夹 |
+| `-32009` | 用户最近 5 秒内没有使用插件，或这次机会已用过 |
+
+```json
+{"jsonrpc":"2.0","id":30,"method":"winc/openFolder","params":{"path":"/work-feature","newWindow":true}}
+```
+
+### `winc/worktreeCreated`
+
+Winc 新建 Git 工作树，并把设置 `git.worktreeCopy` 匹配的文件复制进去之后，通知新建它的窗口中的插件进程。插件可以借此安装依赖或准备新文件夹。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `worktree` | 对象 | 新文件夹 `{path, remote}` |
+| `repository` | 对象 | 新建时所在仓库的根目录 `{path, remote}` |
+| `branch` | 字符串或 null | 分支，分离状态的工作树为 `null` |
+
+- 窗口切换到新工作树时，等那个文件夹的插件设置读好以后才发送。用户取消切换时仍然发送。
+- 在 Winc 之外新建的工作树不发送。
+- 没有运行的进程只有在清单把 `main.worktrees` 设为 `true` 时才会收到，此时 Winc 启动进程。
+
+```json
+{"jsonrpc":"2.0","method":"winc/worktreeCreated","params":{"worktree":{"path":"/work-feature","remote":null},"repository":{"path":"/work","remote":null},"branch":"feature"}}
+```
 
 ## 选择与输入
 
@@ -416,6 +516,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | ---- | ---- | ---- |
 | `winc/showPick`、`winc/showInput` | 5 秒 | 消耗一次，没有时返回 `-32008` |
 | `winc/openUrl`、`winc/openFile` | 5 秒 | 消耗一次，没有时被忽略并写入输出记录，见[协议](/docs/code-plugins/protocol.md)和[文本文档](/docs/code-plugins/documents.md) |
+| `winc/openFolder` | 5 秒 | 消耗一次，没有时返回 `-32009` |
 | `winc/applyEdit` | 30 秒 | 消耗一次，没有时返回 `-32004`，见[文本文档](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand`（`winc/lspRequest`） | 30 秒 | 不消耗，没有时返回 `-32004` |
 
@@ -431,10 +532,11 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `-32002` | 文档已关闭、没有被跟踪，或 `revision` 不是当前版本 |
 | `-32004` | `workspace/executeCommand` 没有用户操作的许可 |
 | `-32005` | 同类请求已达上限，或等待发送的应答过多 |
-| `-32006` | `winc/run` 的位置不可达，工作区或连接已变化 |
-| `-32007` | 程序无法启动，或语言服务器超时、不可用 |
+| `-32006` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的位置不可达，工作区或连接已变化 |
+| `-32007` | 程序或终端无法启动，终端已关闭或释放，`winc/openFolder` 指定的位置不是文件夹，或语言服务器超时、不可用 |
 | `-32008` | `winc/showPick`、`winc/showInput` 没有用户操作的许可，或 Winc 正在显示别的列表或对话框，或插件已有一个在等待 |
-| `-32010` | `winc/run` 的权限不足，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
+| `-32009` | `winc/openFolder` 没有用户操作的许可 |
+| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
 | `-32014` | `winc/sendKeys` 找不到开启了 Vim 模式的当前文本编辑区 |
 | `-32602` | 参数有误，或 `winc/runCommand` 指定了不能执行的命令 |
 | `-32800` | 请求已被取消 |
@@ -455,6 +557,10 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `formatMs` | 30000 | 「格式化文档」和「格式化所选内容」时 `winc/format` 的时限，毫秒 |
 | `formatOnSaveMs` | 3000 | 保存时 `winc/format` 的时限，毫秒 |
 | `sendKeysBytes` | 256 | `winc/sendKeys` 中 `keys` 的字节数 |
+| `terminals` | 32 | 一个插件持有的终端数 |
+| `terminalReads` | 8 | 同时进行的 `winc/terminalOutput` 请求数 |
+| `terminalEnv` | 128 | `winc/openTerminal` 中 `env` 的项数 |
+| `terminalOutput` | 1048576 | `winc/terminalOutput` 返回的文字的字节数 |
 | `colors` | 100000 | 一条 `winc/setColors` 的段数 |
 | `colorKinds` | 64 | 一条 `winc/setColors` 的种类数 |
 | `storedColors` | 500000 | 一个插件为一个文档保存的段数 |

@@ -34,7 +34,7 @@ permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, comman
               scope    "workspace" | "all", used only for file permissions
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, formatting?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, worktrees?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }
               binaries     { "<platform>-<architecture>": { url, sha256, size } }
@@ -131,7 +131,7 @@ problemPattern   the name of a built-in or named pattern, or a pattern object be
 | `type` of an input | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `browse` of `discover` | `file` `folder` |
 | `action` of a dialog footer button | `apply` |
-| `where` of a page | `tab` `sidebar` `panel` `dock` `preview` |
+| `where` of a page | `tab` `sidebar` `section` `panel` `dock` `preview` |
 | `language` of a snippet file | A language identifier, or `*` for all languages |
 
 Besides the common fields `key`, `title`, `description`, `type`, `default`, `required` and `remember`, each type
