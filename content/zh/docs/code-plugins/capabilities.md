@@ -3,7 +3,7 @@ title: "其他能力"
 weight: 230
 ---
 
-本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、使用 Winc 已运行的语言服务器、运行程序、打开终端、打开文件夹、
+本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、在侧栏图标上显示圆点、使用 Winc 已运行的语言服务器、运行程序、打开终端、打开文件夹、监视文件、报告问题、读取机密设置、
 请用户选择或输入、预先送入图片、读取在编辑区中键入的按键、执行编辑器命令和读取快捷键，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
 [补全](/docs/code-plugins/completion.md)，给文档上色、标记文件和行见[颜色与改动标记](/docs/code-plugins/decorations.md)，
 用声明式用法触发动作见[动作](/docs/code-plugins/actions.md)。传输、`winc/initialize`、通知与错误码的总则见
@@ -19,12 +19,18 @@ weight: 230
 | [颜色](/docs/code-plugins/decorations.md#颜色) | `winc/setColors` | 插件发给 Winc，通知 | 跟踪该文档，见[文本文档](/docs/code-plugins/documents.md#跟踪文档) |
 | [文件标记](/docs/code-plugins/decorations.md#文件标记) | `winc/setFileMarks` | 插件发给 Winc，通知 | 无 |
 | [行标记](/docs/code-plugins/decorations.md#行标记) | `winc/setLineMarks` | 插件发给 Winc，通知 | 跟踪该文档 |
+| [行标注](/docs/code-plugins/decorations.md#行标注) | `winc/setDecorations`，`winc/decorationClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 跟踪该文档 |
+| [光标与选区](/docs/code-plugins/documents.md#wincwatchselection) | `winc/watchSelection`，`winc/selectionChanged` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
 | [状态栏文字](#状态栏) | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
+| [侧栏圆点](#wincsetbadge) | `winc/setBadge` | 插件发给 Winc，通知 | 清单中有侧栏页面 |
+| [问题](#问题) | `winc/setDiagnostics` | 插件发给 Winc，通知 | 无 |
+| [机密设置](#机密设置) | `winc/getSecret` | 插件发给 Winc，请求 | 清单中有 `secret` 设置 |
 | [语言服务器](#语言服务器) | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
 | [运行程序](#运行程序) | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
-| [终端](#终端) | `winc/openTerminal`，`winc/terminalOutput`，`winc/waitTerminal`，`winc/killTerminal`，`winc/releaseTerminal`，`winc/terminalExited` | 前五个由插件发出，为请求，最后一个由 Winc 发出，为通知 | `process` 权限覆盖所运行的程序 |
+| [终端](#终端) | `winc/openTerminal`，`winc/terminalOutput`，`winc/waitTerminal`，`winc/killTerminal`，`winc/releaseTerminal`，`winc/showTerminal`，`winc/closeTerminal`，`winc/terminalExited` | 前七个由插件发出，为请求，最后一个由 Winc 发出，为通知 | `process` 权限覆盖所运行的程序 |
 | [打开文件夹](#wincopenfolder) | `winc/openFolder` | 插件发给 Winc，请求 | `all` 范围的 `file` 权限，且最近 5 秒内有一次用户操作 |
 | [新建工作树](#wincworktreecreated) | `winc/worktreeCreated` | Winc 发给插件，通知 | 无。清单中的 `main.worktrees` 使 Winc 为它启动进程 |
+| [文件变化](#wincwatchfiles) | `winc/watchFiles`，`winc/filesChanged` | 前者由插件发出，为请求，后者由 Winc 发出，为通知 | `file` 权限 |
 | [选择与输入](#选择与输入) | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
 | [图片](#图片) | `winc/putImage` | 插件发给 Winc，通知 | 无 |
 | [格式化](/docs/code-plugins/formatting.md) | `winc/format` | Winc 发给插件，请求 | 清单中的 `main.formatting` |
@@ -61,6 +67,25 @@ Winc 停止进程，同样见协议页。请求的参数有误时返回 `-32602`
 ```
 
 没有笔记本在前台时，同一个插件发送 `{"id":"kernel","text":null}` 移除这一项。
+
+## 侧栏圆点
+
+### `winc/setBadge`
+
+在视图切换中插件侧栏页面的图标上显示一个圆点，与提交视图上的相同。能力修订 42 起支持。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `page` | 字符串 | 是 | 清单中以 `"where": "sidebar"` 声明的页面的标识 |
+| `badge` | 布尔、整数或 `null` | 是 | `true` 或正整数时显示圆点，`null`、`false` 和 `0` 时移除 |
+| `tooltip` | 字符串 | 否 | 加在图标悬停提示中的一行，至多 200 个字符（限额名 `badgeTooltip`） |
+
+- 图标上只有圆点，数字显示在悬停提示中页面标题的后面。
+- 进程停止后圆点消失。有圆点的进程不会因空闲而被停止。
+
+```json
+{"jsonrpc":"2.0","method":"winc/setBadge","params":{"page":"reviews","badge":3,"tooltip":"有 3 个评审在等待"}}
+```
 
 ## 语言服务器
 
@@ -215,6 +240,8 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 | `winc/terminalOutput {id, limit}` | `{output, truncated, exitStatus}` | 整个终端的文字，含回滚部分，转义序列已生效。从末尾起至多保留 `limit` 字节，默认值和最大值都是 1 MiB（限额名 `terminalOutput`）。丢弃了较早的文字时 `truncated` 为 `true`。`exitStatus` 是 `{code, signal}`，程序结束后才有 |
 | `winc/waitTerminal {id}` | `{code, signal}` | 程序结束时应答，已经结束时立即应答 |
 | `winc/killTerminal {id}` | `{}` | 结束程序，不等待它退出。标签保持打开 |
+| `winc/showTerminal {id}` | `{}` | 显示这个终端，切换到它的标签并交给它焦点。需要最近 5 秒内有一次用户操作。能力修订 42 起支持 |
+| `winc/closeTerminal {id}` | `{}` | 结束仍在运行的程序，关闭标签，不再保留这个标识。能力修订 42 起支持 |
 | `winc/releaseTerminal {id}` | `{}` | 结束仍在运行的程序，不再保留这个标识。标签为用户保持打开 |
 
 等待中的 `winc/waitTerminal` 和 `winc/terminalOutput` 可以用 `$/cancelRequest` 取消。
@@ -231,6 +258,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 | `-32006` | `cwd` 不是本机上的绝对路径 |
 | `-32602` | 参数有误，缺少 `cwd`，或 `cwd` 是 `remote` 位置 |
 | `-32007` | `cwd` 不是文件夹，终端无法启动，或终端已被用户关闭，或请求等待期间终端被释放 |
+| `-32009` | `winc/showTerminal` 之前的 5 秒内没有用户操作，或这次机会已用过 |
 | `-32010` | 权限没有覆盖 `argv`，或标识未知、已释放、属于其他插件 |
 
 ```text
@@ -285,6 +313,80 @@ Winc 新建 Git 工作树，并把设置 `git.worktreeCopy` 匹配的文件复�
 ```json
 {"jsonrpc":"2.0","method":"winc/worktreeCreated","params":{"worktree":{"path":"/work-feature","remote":null},"repository":{"path":"/work","remote":null},"branch":"feature"}}
 ```
+
+### `winc/watchFiles`
+
+请 Winc 在打开的文件夹或[窗口中附加的文件夹](/docs/code-plugins/protocol.md#wincfolderschanged)里有文件变化时发出通知，本机和 SSH 主机上的文件夹都可以。应答为 `{}`。能力修订 42 起支持。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `patterns` | 字符串数组或 `null` | 是 | 1 到 64 个 glob，每个至多 256 字节（限额名 `filePatterns` 和 `filePatternBytes`）。新的列表替换此前的，`null` 停止通知 |
+
+模式与文件在文件夹中的相对路径比较。不含斜杠的模式匹配任意深度，例如 `*.rs`，含斜杠的模式从文件夹开始匹配，例如 `docs/*.md`。`{a,b}` 列出几种可能。匹配到文件夹的模式也匹配其中的全部内容。
+
+此后 Winc 发送 `winc/filesChanged`。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `files` | 数组 | 变化的位置，每项为 `{path, remote}`，也包括被删除的文件和文件夹 |
+| `rescan` | 布尔 | 为 `true` 时 `files` 为空，因为匹配的位置超过 1000 个（限额名 `changedFiles`）或 Winc 遗漏了变化，插件应重新读取文件 |
+
+- 请求需要 `file` 权限，没有时返回 `-32010`。工作区范围的权限只包括打开的文件夹，不包括附加的文件夹。
+- 通知不说明文件发生了什么，需要读取文件才能知道。
+- 正在监视文件的进程不会因空闲而被停止。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":31,"method":"winc/watchFiles","params":{"patterns":["*.{yml,yaml}","ci/**"]}}
+Winc → 插件  {"jsonrpc":"2.0","id":31,"result":{}}
+Winc → 插件  {"jsonrpc":"2.0","method":"winc/filesChanged","params":{"files":[{"path":"/work/ci/build.sh","remote":null}],"rescan":false}}
+```
+
+## 问题
+
+`winc/setDiagnostics` 报告文件中的问题。Winc 在编辑器、文件树和问题列表中显示它们，与从插件命令的输出中找到的问题相同。能力修订 42 起支持。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `files` | 数组 | 是 | 至多 100 个文件（限额名 `diagnosticFiles`） |
+| `replace` | 布尔 | 否 | 为 `true` 时先清除插件此前报告的全部问题，默认 `false` |
+
+| 文件的字段 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `path` | 字符串 | 二选一 | 本机上的绝对路径 |
+| `remote` | 对象 | 二选一 | 工作区所在的已连接的 SSH 主机上的文件 `{host, path}` |
+| `revision` | 整数 | 否 | 问题所依据的文档版本。文件已打开而版本不同时，略过这个文件 |
+| `items` | 数组 | 是 | 问题列表，替换插件此前为这个文件报告的问题。空数组清除它们 |
+
+| 问题的字段 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `start` | 对象 | 是 | `{line, column}`，都从 1 起，列按字符计 |
+| `end` | 对象 | 否 | 结束位置，写法与 `start` 相同，不早于 `start`，默认与 `start` 相同 |
+| `severity` | 字符串 | 否 | `error`（默认）、`warning`、`info` 或 `hint` |
+| `message` | 字符串 | 是 | 说明，不能为空，至多 2000 个字符 |
+| `code` | 字符串 | 否 | 与说明一起显示的代号 |
+| `unnecessary` | 布尔 | 否 | 为 `true` 时把这个范围作为未使用的代码淡显 |
+| `deprecated` | 布尔 | 否 | 为 `true` 时给这个范围加删除线 |
+
+- 一个插件至多保留 10000 个问题（限额名 `diagnostics`）。会超出的文件被略过，并写入输出记录。
+- 无法到达的文件被略过，并写入输出记录。不支持未命名的文档。
+- 进程停止或窗口打开另一个文件夹后，问题随之清除。报告了问题的进程不会因空闲而被停止。
+
+```json
+{"jsonrpc":"2.0","method":"winc/setDiagnostics","params":{"files":[{"path":"/work/app.py","revision":18,"items":[{"start":{"line":7,"column":9},"end":{"line":7,"column":15},"severity":"warning","message":"没有使用返回值","code":"W042"}]}]}}
+```
+
+## 机密设置
+
+`winc/getSecret {key}` 读取同一插件声明的类型为 `secret` 的设置，见[设置](/docs/contributions/settings.md#机密设置)。应答为 `{value}`，值是字符串，用户没有设置时为 `null`。能力修订 42 起支持。
+
+- 值从操作系统的凭据存储中读取，不写入输出记录。插件也不要自己把它写进去。
+- 机密设置变化时 Winc 不发送通知，需要时再读取。
+
+| 错误码 | 情形 |
+| ------ | ---- |
+| `-32005` | 已有 8 个请求在等待（限额名 `secretReads`） |
+| `-32007` | 凭据存储不可用 |
+| `-32010` | 清单没有声明这个标识的 `secret` 设置 |
 
 ## 选择与输入
 
@@ -511,13 +613,14 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 ## 用户操作
 
 下列能力只在用户刚刚使用过插件之后有效，Winc 用这一限制防止进程在后台自行打开页面、弹出提示或修改文件。「使用」指点击插件页面中的控件和链接，
-运行插件的动作，打开插件的页面，点击插件的状态栏项，以及在插件请求的列表或输入框中确认。
+运行插件的动作，打开插件的页面，点击插件的状态栏项或行标注，以及在插件请求的列表或输入框中确认。
 
 | 能力 | 时限 | 说明 |
 | ---- | ---- | ---- |
 | `winc/showPick`、`winc/showInput` | 5 秒 | 消耗一次，没有时返回 `-32008` |
 | `winc/openUrl`、`winc/openFile` | 5 秒 | 消耗一次，没有时被忽略并写入输出记录，见[协议](/docs/code-plugins/protocol.md)和[文本文档](/docs/code-plugins/documents.md) |
 | `winc/openFolder` | 5 秒 | 消耗一次，没有时返回 `-32009` |
+| `winc/showTerminal` | 5 秒 | 消耗一次，没有时返回 `-32009` |
 | `winc/applyEdit` | 30 秒 | 消耗一次，没有时返回 `-32004`，见[文本文档](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand`（`winc/lspRequest`） | 30 秒 | 不消耗，没有时返回 `-32004` |
 
@@ -534,10 +637,10 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `-32004` | `workspace/executeCommand` 没有用户操作的许可 |
 | `-32005` | 同类请求已达上限，或等待发送的应答过多 |
 | `-32006` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的位置不可达，工作区或连接已变化 |
-| `-32007` | 程序或终端无法启动，终端已关闭或释放，`winc/openFolder` 指定的位置不是文件夹，或语言服务器超时、不可用 |
+| `-32007` | 凭据存储不可用，程序或终端无法启动，终端已关闭或释放，`winc/openFolder` 指定的位置不是文件夹，或语言服务器超时、不可用 |
 | `-32008` | `winc/showPick`、`winc/showInput` 没有用户操作的许可，或 Winc 正在显示别的列表或对话框，或插件已有一个在等待 |
-| `-32009` | `winc/openFolder` 没有用户操作的许可 |
-| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
+| `-32009` | `winc/openFolder` 或 `winc/showTerminal` 没有用户操作的许可 |
+| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，`winc/watchFiles` 没有文件权限，`winc/getSecret` 指定的设置没有在清单中声明为机密，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
 | `-32014` | `winc/sendKeys` 找不到开启了 Vim 模式的当前文本编辑区 |
 | `-32602` | 参数有误，或 `winc/runCommand` 指定了不能执行的命令 |
 | `-32800` | 请求已被取消 |
@@ -566,17 +669,29 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `colorKinds` | 64 | 一条 `winc/setColors` 的种类数 |
 | `storedColors` | 500000 | 一个插件为一个文档保存的段数 |
 | `revisions` | 64 | 可以引用的最近版本数 |
-| `decorationBytes` | 67108864 | 窗口内颜色和行标记共用的字节数 |
+| `decorationBytes` | 67108864 | 窗口内颜色、行标记和行标注共用的字节数 |
 | `marks` | 10000 | 一条标记消息的标记数 |
 | `fileMarks` | 100000 | 一个插件保留的文件标记数 |
 | `markPathBytes` | 4096 | 文件标记路径的字节数 |
 | `markDepth` | 128 | 文件标记路径的段数 |
 | `markPrefixes` | 200000 | 文件标记路径树的节点数 |
 | `markStorageBytes` | 16777216 | 文件标记路径树的名称总字节数 |
+| `decorations` | 10000 | 一条 `winc/setDecorations` 的项数 |
+| `decorationText` | 200 | 行标注文字的字符数 |
+| `decorationTooltip` | 1000 | 行标注悬停提示的字符数 |
 | `statusItems` | 4 | 一个插件的状态栏项数 |
 | `statusId` | 64 | 状态栏项标识的字符数 |
 | `statusText` | 48 | 状态栏项文字的字符数 |
 | `statusTooltip` | 500 | 状态栏项提示的字符数 |
+| `badgeTooltip` | 200 | `winc/setBadge` 的 `tooltip` 的字符数 |
+| `selections` | 1000 | 一条 `winc/selectionChanged` 的选区数 |
+| `selectionMs` | 50 | 两条 `winc/selectionChanged` 之间的最短间隔，毫秒 |
+| `filePatterns` | 64 | `winc/watchFiles` 的模式数 |
+| `filePatternBytes` | 256 | 一个模式的字节数 |
+| `changedFiles` | 1000 | 一条 `winc/filesChanged` 的位置数 |
+| `diagnosticFiles` | 100 | 一条 `winc/setDiagnostics` 的文件数 |
+| `diagnostics` | 10000 | 一个插件保留的问题数 |
+| `secretReads` | 8 | 同时等待的 `winc/getSecret` 请求数 |
 | `lspRequests` | 8 | 同时进行的 `winc/lspRequest` 数 |
 | `lspRequestMs` | 30000 | `winc/lspRequest` 的时限，毫秒 |
 | `lspResultBytes` | 4194304 | `winc/lspRequest` 结果的字节数 |

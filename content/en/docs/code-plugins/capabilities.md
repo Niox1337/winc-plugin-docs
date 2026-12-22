@@ -3,8 +3,8 @@ title: "Other Capabilities"
 weight: 230
 ---
 
-This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar,
-using language servers that Winc is already running, running programs, opening terminals, opening folders, asking the user to pick or enter a value,
+This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar and a dot on a sidebar icon,
+using language servers that Winc is already running, running programs, opening terminals, opening folders, watching files, reporting problems, reading secret settings, asking the user to pick or enter a value,
 preloading images, reading the keys typed in the editor, running editor commands and reading the keymap. It also summarizes
 the prerequisites of each capability, the time windows for user actions, the error codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
 documents and marking files and lines, see [Colors and Change Markers](/docs/code-plugins/decorations.md). For triggering actions
@@ -21,12 +21,18 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 | [Colors](/docs/code-plugins/decorations.md#colors) | `winc/setColors` | Plugin to Winc, notification | The document is tracked, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents) |
 | [File marks](/docs/code-plugins/decorations.md#file-marks) | `winc/setFileMarks` | Plugin to Winc, notification | None |
 | [Line marks](/docs/code-plugins/decorations.md#line-marks) | `winc/setLineMarks` | Plugin to Winc, notification | The document is tracked |
+| [Line decorations](/docs/code-plugins/decorations.md#line-decorations) | `winc/setDecorations`, `winc/decorationClicked` | The plugin sends the former and Winc sends the latter, both notifications | The document is tracked |
+| [Caret and selections](/docs/code-plugins/documents.md#wincwatchselection) | `winc/watchSelection`, `winc/selectionChanged` | The plugin sends the former and Winc sends the latter, both notifications | None |
 | [Status bar text](#status-bar) | `winc/setStatus`, `winc/statusClicked` | The plugin sends the former and Winc sends the latter, both notifications | None |
+| [Sidebar badge](#wincsetbadge) | `winc/setBadge` | Plugin to Winc, notification | A sidebar page in the manifest |
+| [Problems](#problems) | `winc/setDiagnostics` | Plugin to Winc, notification | None |
+| [Secret settings](#secret-settings) | `winc/getSecret` | Plugin to Winc, request | A `secret` setting in the manifest |
 | [Language servers](#language-servers) | `winc/lspServers`, `winc/lspRequest` | Plugin to Winc, request | The document is tracked |
 | [Running programs](#running-programs) | `winc/run` | Plugin to Winc, request | A `process` permission that covers the program |
-| [Terminals](#terminals) | `winc/openTerminal`, `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/terminalExited` | The plugin sends the first five as requests and Winc sends the last as a notification | A `process` permission that covers the program |
+| [Terminals](#terminals) | `winc/openTerminal`, `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/showTerminal`, `winc/closeTerminal`, `winc/terminalExited` | The plugin sends the first seven as requests and Winc sends the last as a notification | A `process` permission that covers the program |
 | [Opening folders](#wincopenfolder) | `winc/openFolder` | Plugin to Winc, request | A `file` permission with the `all` scope and a user action within the last 5 seconds |
 | [New worktrees](#wincworktreecreated) | `winc/worktreeCreated` | Winc to plugin, notification | None. `main.worktrees` in the manifest starts the process for it |
+| [File changes](#wincwatchfiles) | `winc/watchFiles`, `winc/filesChanged` | The plugin sends the former as a request and Winc sends the latter as a notification | A `file` permission |
 | [Pick and input](#pick-and-input) | `winc/showPick`, `winc/showInput`, `winc/chooseFile` | Plugin to Winc, request | A user action within the last 5 seconds |
 | [Images](#images) | `winc/putImage` | Plugin to Winc, notification | None |
 | [Formatting](/docs/code-plugins/formatting.md) | `winc/format` | Winc to plugin, request | `main.formatting` in the manifest |
@@ -65,6 +71,25 @@ The following is taken from the official plugin ipynb, which uses a status item 
 ```
 
 When no notebook is in the foreground, the same plugin sends `{"id":"kernel","text":null}` to remove the item.
+
+## Sidebar badge
+
+### `winc/setBadge`
+
+Puts a dot on the icon of one of the plugin's sidebar pages in the view switcher, like the one on the Commit view. Supported since capability revision 42.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `page` | string | Yes | The identifier of a page the manifest declares with `"where": "sidebar"` |
+| `badge` | boolean, integer or `null` | Yes | `true` or a positive integer shows the dot. `null`, `false` and `0` remove it |
+| `tooltip` | string | No | A line added to the tooltip of the icon, at most 200 characters (limit name `badgeTooltip`) |
+
+- The icon shows only the dot. The number appears after the page title in the tooltip.
+- The dots go away when the process stops. A process with a dot is not stopped for being idle.
+
+```json
+{"jsonrpc":"2.0","method":"winc/setBadge","params":{"page":"reviews","badge":3,"tooltip":"3 reviews are waiting"}}
+```
 
 ## Language servers
 
@@ -219,6 +244,8 @@ Runs a program in a new terminal tab and responds with `{id}`. The program is st
 | `winc/terminalOutput {id, limit}` | `{output, truncated, exitStatus}` | The text of the whole terminal, scrollback included, with escape sequences applied. At most `limit` bytes from the end are kept, 1 MiB by default and at most (limit name `terminalOutput`). `truncated` is `true` when earlier text was dropped. `exitStatus` is `{code, signal}` and present once the program has ended |
 | `winc/waitTerminal {id}` | `{code, signal}` | Responds when the program ends, or at once when it already has |
 | `winc/killTerminal {id}` | `{}` | Ends the program and does not wait for it. The tab stays open |
+| `winc/showTerminal {id}` | `{}` | Shows the terminal, switches to its tab and focuses it. Needs a user action within the last 5 seconds. Supported since capability revision 42 |
+| `winc/closeTerminal {id}` | `{}` | Ends a running program, closes the tab and forgets the identifier. Supported since capability revision 42 |
 | `winc/releaseTerminal {id}` | `{}` | Ends a running program and forgets the identifier. The tab stays open for the user |
 
 `$/cancelRequest` cancels a pending `winc/waitTerminal` or `winc/terminalOutput`.
@@ -235,6 +262,7 @@ Winc sends `{id, code, signal}` once when the program of a terminal ends. `code`
 | `-32006` | `cwd` is not an absolute path on this machine |
 | `-32602` | A parameter is invalid, `cwd` is missing or `cwd` is a `remote` location |
 | `-32007` | `cwd` is not a folder, the terminal cannot start, or the terminal was closed by the user or released while a request was waiting |
+| `-32009` | `winc/showTerminal` has no user action within the last 5 seconds, or that action has been used |
 | `-32010` | The permissions do not cover `argv`, or the identifier is unknown, released or belongs to another plugin |
 
 ```text
@@ -289,6 +317,80 @@ After Winc creates a Git worktree and copies the files matched by the `git.workt
 ```json
 {"jsonrpc":"2.0","method":"winc/worktreeCreated","params":{"worktree":{"path":"/work-feature","remote":null},"repository":{"path":"/work","remote":null},"branch":"feature"}}
 ```
+
+### `winc/watchFiles`
+
+Asks for a notification when files change in the open folder or in the [folders added to the window](/docs/code-plugins/protocol.md#wincfolderschanged), on this machine or on an SSH host. The response is `{}`. Supported since capability revision 42.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `patterns` | string array or `null` | Yes | 1 to 64 globs of at most 256 bytes each (limit names `filePatterns` and `filePatternBytes`). A new list replaces the earlier one, and `null` stops the notifications |
+
+A pattern is compared with the path inside the folder. A pattern without a slash, such as `*.rs`, matches at any depth, and one with a slash, such as `docs/*.md`, starts at the folder. `{a,b}` lists alternatives. A pattern that names a folder also matches everything in it.
+
+Winc then sends `winc/filesChanged`.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `files` | array | The locations that changed, each `{path, remote}`. Deleted files and folders are listed as well |
+| `rescan` | boolean | When `true`, `files` is empty because more than 1000 locations matched (limit name `changedFiles`) or Winc missed changes. Read the files again |
+
+- The request needs a `file` permission, otherwise it returns `-32010`. A permission for the workspace covers only the open folder and not the added ones.
+- The notification does not say what happened to a file. Read it to find out.
+- A process that watches files is not stopped for being idle.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":31,"method":"winc/watchFiles","params":{"patterns":["*.{yml,yaml}","ci/**"]}}
+Winc → Plugin  {"jsonrpc":"2.0","id":31,"result":{}}
+Winc → Plugin  {"jsonrpc":"2.0","method":"winc/filesChanged","params":{"files":[{"path":"/work/ci/build.sh","remote":null}],"rescan":false}}
+```
+
+## Problems
+
+`winc/setDiagnostics` reports problems in files. Winc shows them in the editor, the file tree and the problem list, like the problems found in the output of a plugin command. Supported since capability revision 42.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `files` | array | Yes | At most 100 files (limit name `diagnosticFiles`) |
+| `replace` | boolean | No | `true` first clears every problem the plugin reported. Default `false` |
+
+| Field of a file | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `path` | string | One of two | An absolute path on this machine |
+| `remote` | object | One of two | A file `{host, path}` on the connected SSH host of the workspace |
+| `revision` | integer | No | The revision the problems are based on. When the file is open with another revision, the file is skipped |
+| `items` | array | Yes | The problems, which replace the ones the plugin reported for this file. An empty array clears them |
+
+| Field of a problem | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `start` | object | Yes | `{line, column}`, both starting at 1 and counted in characters |
+| `end` | object | No | The end, written like `start` and not before it. Defaults to `start` |
+| `severity` | string | No | `error` (the default), `warning`, `info` or `hint` |
+| `message` | string | Yes | The text, not empty, at most 2000 characters |
+| `code` | string | No | A code shown with the message |
+| `unnecessary` | boolean | No | `true` fades the range as unused code |
+| `deprecated` | boolean | No | `true` strikes the range through |
+
+- A plugin keeps at most 10000 problems (limit name `diagnostics`). A file that would exceed this is skipped and the output log says so.
+- Files that cannot be reached are skipped and written to the output log. Unnamed documents are not supported.
+- The problems go away when the process stops or the window opens another folder. A process with reported problems is not stopped for being idle.
+
+```json
+{"jsonrpc":"2.0","method":"winc/setDiagnostics","params":{"files":[{"path":"/work/app.py","revision":18,"items":[{"start":{"line":7,"column":9},"end":{"line":7,"column":15},"severity":"warning","message":"The result is never used","code":"W042"}]}]}}
+```
+
+## Secret settings
+
+`winc/getSecret {key}` reads a setting of type `secret` that the same plugin declares, see [Settings](/docs/contributions/settings.md#secret-settings). The response is `{value}`, a string, or `null` when the user has not set it. Supported since capability revision 42.
+
+- The value is read from the credential store of the operating system and is not written to the output log. Do not write it there yourself.
+- Winc sends no notification when a secret setting changes. Read it when you need it.
+
+| Error code | Case |
+| ------ | ---- |
+| `-32005` | 8 requests are already waiting (limit name `secretReads`) |
+| `-32007` | The credential store is not available |
+| `-32010` | The manifest declares no `secret` setting with this key |
 
 ## Pick and input
 
@@ -514,13 +616,14 @@ Winc sends this notification with `params` set to `{}` to starting and running p
 ## User actions
 
 The following capabilities are valid only right after the user has used the plugin. Winc uses this restriction to prevent a process from opening pages, showing prompts or changing files on its own in the background. "Using" the plugin means clicking controls and links in the plugin's pages,
-running the plugin's actions, opening the plugin's pages, clicking the plugin's status bar item, and confirming in a list or input box that the plugin requested.
+running the plugin's actions, opening the plugin's pages, clicking the plugin's status bar item or line decoration, and confirming in a list or input box that the plugin requested.
 
 | Capability | Time window | Description |
 | ---- | ---- | ---- |
 | `winc/showPick`, `winc/showInput` | 5 seconds | Consumes one, returns `-32008` when there is none |
 | `winc/openUrl`, `winc/openFile` | 5 seconds | Consumes one, ignored and written to the output log when there is none, see [Protocol](/docs/code-plugins/protocol.md) and [Text Documents](/docs/code-plugins/documents.md) |
 | `winc/openFolder` | 5 seconds | Consumes one, returns `-32009` when there is none |
+| `winc/showTerminal` | 5 seconds | Consumes one, returns `-32009` when there is none |
 | `winc/applyEdit` | 30 seconds | Consumes one, returns `-32004` when there is none, see [Text Documents](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand` (`winc/lspRequest`) | 30 seconds | Does not consume, returns `-32004` when there is none |
 
@@ -537,10 +640,10 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 | `-32004` | `workspace/executeCommand` has no user action permission |
 | `-32005` | The limit for requests of the same kind has been reached, or too many responses are waiting to be sent |
 | `-32006` | The location of `winc/run`, `winc/openTerminal` or `winc/openFolder` is unreachable, or the workspace or connection changed |
-| `-32007` | The program or terminal cannot be started, the terminal was closed or released, `winc/openFolder` names a location that is not a folder, or the language server timed out or is unavailable |
+| `-32007` | The credential store is not available, the program or terminal cannot be started, the terminal was closed or released, `winc/openFolder` names a location that is not a folder, or the language server timed out or is unavailable |
 | `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
-| `-32009` | `winc/openFolder` has no user action permission |
-| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
+| `-32009` | `winc/openFolder` or `winc/showTerminal` has no user action permission |
+| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, `winc/watchFiles` has no file permission, `winc/getSecret` names a setting the manifest does not declare as secret, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
 | `-32014` | `winc/sendKeys` finds no current text editor with Vim mode on |
 | `-32602` | The parameters are invalid, or `winc/runCommand` names a command it cannot run |
 | `-32800` | The request was canceled |
@@ -569,17 +672,29 @@ The following table summarizes the limit names of the capabilities in the [overv
 | `colorKinds` | 64 | The number of kinds in one `winc/setColors` |
 | `storedColors` | 500000 | The number of spans a plugin stores for one document |
 | `revisions` | 64 | The number of recent revisions that can be referenced |
-| `decorationBytes` | 67108864 | The bytes shared by colors and line marks in a window |
+| `decorationBytes` | 67108864 | The bytes shared by colors, line marks and line decorations in a window |
 | `marks` | 10000 | The number of marks in one mark message |
 | `fileMarks` | 100000 | The number of file marks a plugin keeps |
 | `markPathBytes` | 4096 | The byte count of a file mark path |
 | `markDepth` | 128 | The number of segments of a file mark path |
 | `markPrefixes` | 200000 | The number of nodes in the file mark path tree |
 | `markStorageBytes` | 16777216 | The total bytes of names in the file mark path tree |
+| `decorations` | 10000 | The number of items in one `winc/setDecorations` |
+| `decorationText` | 200 | The number of characters of the text of a line decoration |
+| `decorationTooltip` | 1000 | The number of characters of the tooltip of a line decoration |
 | `statusItems` | 4 | The number of status bar items of a plugin |
 | `statusId` | 64 | The number of characters of a status bar item identifier |
 | `statusText` | 48 | The number of characters of status bar item text |
 | `statusTooltip` | 500 | The number of characters of a status bar item tooltip |
+| `badgeTooltip` | 200 | The number of characters of the `tooltip` of `winc/setBadge` |
+| `selections` | 1000 | The number of selections in one `winc/selectionChanged` |
+| `selectionMs` | 50 | The shortest time between two `winc/selectionChanged`, in milliseconds |
+| `filePatterns` | 64 | The number of patterns of `winc/watchFiles` |
+| `filePatternBytes` | 256 | The byte count of one pattern |
+| `changedFiles` | 1000 | The number of locations in one `winc/filesChanged` |
+| `diagnosticFiles` | 100 | The number of files in one `winc/setDiagnostics` |
+| `diagnostics` | 10000 | The number of problems a plugin keeps |
+| `secretReads` | 8 | The number of `winc/getSecret` requests waiting at the same time |
 | `lspRequests` | 8 | The number of `winc/lspRequest` requests in progress at the same time |
 | `lspRequestMs` | 30000 | The time limit of `winc/lspRequest`, in milliseconds |
 | `lspResultBytes` | 4194304 | The byte count of a `winc/lspRequest` result |

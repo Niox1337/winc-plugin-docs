@@ -4,7 +4,7 @@ weight: 210
 ---
 
 代码插件可以用 `winc/setColors` 为文档中的范围指定语义颜色，用 `winc/setFileMarks` 像 Git 状态一样为文件着色，
-用 `winc/setLineMarks` 在行号旁标出改动的行。三条消息都是插件发给 Winc 的通知，没有应答。颜色和行标记只对插件跟踪的
+用 `winc/setLineMarks` 在行号旁标出改动的行，用 `winc/setDecorations` 在行旁显示文字和图标。四条消息都是插件发给 Winc 的通知，没有应答。颜色、行标记和行标注只对插件跟踪的
 文档有效，跟踪的方式见[文本文档](/docs/code-plugins/documents.md#跟踪文档)。
 
 本页各表中的「限额名」是 `winc/initialize` 的 `capabilities.limits` 中对应的字段名，全部数值见
@@ -179,8 +179,52 @@ weight: 210
 }
 ```
 
-### 颜色与标记的共同限额
+## 行标注
 
-同一窗口内所有插件给出的颜色和行标记共用 64 MiB 的字节限额（限额名 `decorationBytes`）。超出时 Winc 先回收不可见且最早更新的文档的颜色和标记，
+`winc/setDecorations` 在插件跟踪的文档的行尾显示文字，在行号旁显示图标。能力修订 42 起支持。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `document` | 整数 | 是 | 文档标识，须是插件正在跟踪的文档 |
+| `revision` | 整数 | 是 | 标注所依据的文档版本，须是最近 64 个发给插件的版本之一 |
+| `items` | 数组 | 是 | 至多 10000 项（限额名 `decorations`），替换插件此前在该文档中显示的全部标注，空数组清除它们 |
+
+每项至少有 `text` 和 `icon` 之一。
+
+| 字段 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `line` | 整数 | 是 | 所在的行，从 1 起 |
+| `text` | 字符串 | 否 | 行尾的文字，只有一行，至多 200 个字符（限额名 `decorationText`） |
+| `icon` | 字符串 | 否 | 内置图标 `winc:<名称>`，见[图标](/docs/code-plugins/nodes.md#图标)，不接受 SVG 文件 |
+| `tone` | 字符串 | 否 | 颜色，`info`、`success`、`warning` 或 `error`，省略时用淡色 |
+| `tooltip` | 字符串 | 否 | 指针停在上面时的提示，至多 1000 个字符（限额名 `decorationTooltip`），保留换行 |
+| `id` | 字符串 | 否 | 有它时可以点击，点击后随 `winc/decorationClicked` 发回 |
+
+- 文字不改变断行和横向滚动的范围，放不下时截短。它排在问题的行内说明之后、当前行追溯之前，折叠的行上不显示。
+- 图标占用书签的位置。书签、快速修复灯泡和 `.http` 请求的发送按钮优先于图标，图标优先于问题圆点。一行有多个图标时显示第一个。隐藏行号时图标一起隐藏。
+- 不能在行的上方显示文字。
+- 版本落后于文档的当前版本时，标注随之后的修改平移，修改覆盖的行上的标注隐藏，直到插件给出新的标注。早于此前已接受的版本时，消息被静默忽略。
+- 插件没有跟踪该文档时，消息被忽略并写入输出记录。
+- 文档关闭或进程停止后，标注随之清除。
+
+### `winc/decorationClicked`
+
+用户点击带有 `id` 的标注时发送。这次点击算作用户使用了插件。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `document` | 整数 | 文档标识 |
+| `revision` | 整数 | 文档的当前版本 |
+| `line` | 整数 | 标注在当前文本中所在的行，从 1 起 |
+| `id` | 字符串 | 标注的 `id` |
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"运行这个测试","id":"test:adds"},{"line":12,"text":"通过，14 毫秒"}]}}
+Winc → 插件  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds"}}
+```
+
+## 颜色与标记的共同限额
+
+同一窗口内所有插件给出的颜色、行标记和行标注共用 64 MiB 的字节限额（限额名 `decorationBytes`）。超出时 Winc 先回收不可见且最早更新的文档的颜色和标记，
 无法容纳的更新可能被丢弃。被回收的文档再次变为可见时，Winc 向受影响的插件重发一次完整的 `winc/documentChanged` 快照，
-其中 `refresh` 为 `true`，版本号可以与此前相同。收到这样的快照，插件应重新给出该文档的颜色和行标记。
+其中 `refresh` 为 `true`，版本号可以与此前相同。收到这样的快照，插件应重新给出该文档的颜色、行标记和行标注。

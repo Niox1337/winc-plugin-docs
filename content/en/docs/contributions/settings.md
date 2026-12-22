@@ -178,6 +178,8 @@ Credential Manager on Windows, and Secret Service on other platforms. The servic
   After saving or clearing in one window, other windows look it up again and update the display when they gain focus.
 - "Clear" next to a secret setting on the settings page deletes the saved value, and "Reset All" likewise deletes all secret settings of this plugin.
 - When the system credential store is unavailable, the control cannot be edited and shows "The system credential store isn't available.", and commands get empty text.
+- The plugin's own process can read the values with `winc/getSecret`, see [Other Capabilities](/docs/code-plugins/capabilities.md#secret-settings). `winc/initialize` and
+  `winc/settingsChanged` do not include them.
 - When a secret value used in this run appears in the failure notification, the end of the output or the problem locations of a background command, it is replaced with dots before being shown.
 - In WSL projects, secret values are passed into the distribution through `WSLENV`, and in remote projects they are given to the script that starts the command through standard input, so they do not appear in process arguments.
   In these two kinds of projects, the names of the environment variables that carry secret values can only consist of letters, digits and underscores and must not start with a digit, otherwise the command does not run and shows ""\<name>" has a value that cannot be safely passed to the

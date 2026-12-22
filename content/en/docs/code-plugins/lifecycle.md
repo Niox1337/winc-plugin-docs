@@ -102,7 +102,7 @@ If all the following conditions hold at the same time and the process has exchan
 (300 seconds), Winc asks it to exit.
 
 - The window has no pages of the plugin, regardless of location or state.
-- There are no tracked documents, status bar text items, running terminals opened by the plugin, requests in progress (`winc/run` and file requests,
+- There are no tracked documents, status bar text items, sidebar badges, reported problems, `winc/watchFiles` or `winc/watchSelection` in effect, running terminals opened by the plugin, requests in progress (`winc/run` and file requests,
   `winc/openFile`, queued writes, picks or inputs waiting for the user, diff comparisons), line markers being merged, or
   page content, messages or responses that have not yet been sent.
 

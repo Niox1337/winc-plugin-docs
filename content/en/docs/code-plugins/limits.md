@@ -117,6 +117,8 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `subscriptionsPerTurn` | 32                          | Number of document subscriptions Winc checks in each turn                                         |
 | `documentBytesPerTurn` | 16777216 bytes (16 MiB)     | Bytes of document text Winc submits to a process in each turn                                     |
 | `readBytesPerSecond`   | 33554432 bytes (32 MiB)     | Bytes per second each plugin can read with `winc/getEditor` and `winc/getSymbols` together. Each read counts the larger of the requested text and the retained storage, plus overhead |
+| `selections`           | 1000                        | Number of selections in one `winc/selectionChanged` |
+| `selectionMs`          | 50 ms                       | Shortest time between two `winc/selectionChanged`   |
 
 ## Colors and markers
 
@@ -125,13 +127,18 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `colors`          | 100000                      | Number of color spans in one `winc/setColors`                                              |
 | `colorKinds`      | 64                          | Number of `kinds` in one `winc/setColors`                                                  |
 | `storedColors`    | 500000                      | Number of color spans a plugin keeps for one document                                      |
-| `decorationBytes` | 67108864 bytes (64 MiB)     | Byte limit shared by colors and line markers in one window, invisible documents are reclaimed first |
+| `decorationBytes` | 67108864 bytes (64 MiB)     | Byte limit shared by colors, line markers and line decorations in one window, invisible documents are reclaimed first |
 | `marks`           | 10000                       | Number of markers in one `winc/setFileMarks` or `winc/setLineMarks`                        |
 | `fileMarks`       | 100000                      | Number of file markers a plugin keeps                                                      |
 | `markPathBytes`   | 4096 bytes                  | Bytes of the path of a file marker after resolution                                        |
 | `markDepth`       | 128                         | Number of components in the path of a file marker                                          |
 | `markPrefixes`    | 200000                      | Number of path prefixes shared by a plugin's file markers                                  |
 | `markStorageBytes`| 16777216 bytes (16 MiB)     | Bytes a plugin's file markers use to store the segment names of their paths                |
+| `decorations`     | 10000                       | Number of items in one `winc/setDecorations`                                               |
+| `decorationText`  | 200 characters              | Length of the text of a line decoration                                                    |
+| `decorationTooltip` | 1000 characters           | Length of the tooltip of a line decoration                                                 |
+| `diagnosticFiles` | 100                         | Number of files in one `winc/setDiagnostics`                                               |
+| `diagnostics`     | 10000                       | Number of problems a plugin keeps                                                          |
 
 ## Files
 
@@ -144,6 +151,9 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `fileJobs`             | 8                         | Number of file requests a plugin has in progress at the same time                                  |
 | `diffId`               | 256 characters            | Length of the `id` of `winc/showDiff`                                                              |
 | `diffJobs`             | 8                         | Number of `winc/showDiff` requests a plugin has in progress at the same time                       |
+| `filePatterns`         | 64                        | Number of patterns of `winc/watchFiles`                                                            |
+| `filePatternBytes`     | 256 bytes                 | Length of one pattern                                                                              |
+| `changedFiles`         | 1000                      | Number of locations in one `winc/filesChanged`, more are reported with `rescan`                    |
 
 ## Running programs
 
@@ -199,6 +209,8 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `statusId`      | 64 characters | Length of the `id` of a status bar text item                          |
 | `statusText`    | 48 characters | Number of characters a status bar text item displays, longer text is truncated and ends with an ellipsis |
 | `statusTooltip` | 500 characters | Length of the hover tooltip of a status bar text item                |
+| `badgeTooltip`  | 200 characters | Length of the `tooltip` of `winc/setBadge`                           |
+| `secretReads`   | 8             | Number of `winc/getSecret` requests a plugin has waiting at the same time |
 
 ## Notifications and URLs
 

@@ -5,7 +5,7 @@ weight: 60
 
 The plugin process and Winc communicate over JSON-RPC 2.0. Messages travel over standard input and standard output, each with a `Content-Length` header, in the same frame format as the Language Server Protocol (LSP). This page covers transport and framing, request identifiers, initialization and exit, error codes, cancellation, ordering and queuing, and a few messages that belong on no other page. At the end it gives an index of all messages in both directions and a complete example session. The parameters and responses of each message are described on the page listed in the index.
 
-The numbers on this page correspond to Winc with `capabilities.revision` 41. For the full list of limits, see [Protocol Limits](/docs/code-plugins/limits.md). For when a process starts, when it exits and what happens after a crash, see [Process Lifecycle](/docs/code-plugins/lifecycle.md). Each window runs at most one plugin process per plugin. The process starts the first time it is needed and is asked to exit after five minutes of idleness.
+The numbers on this page correspond to Winc with `capabilities.revision` 42. For the full list of limits, see [Protocol Limits](/docs/code-plugins/limits.md). For when a process starts, when it exits and what happens after a crash, see [Process Lifecycle](/docs/code-plugins/lifecycle.md). Each window runs at most one plugin process per plugin. The process starts the first time it is needed and is asked to exit after five minutes of idleness.
 
 ## Transport
 
@@ -124,6 +124,7 @@ An individual invalid node in a page is not an invalid message. It is discarded 
 | `locale`       | string           | The tag of the interface language, one of `zh-CN`, `zh-Hant` or `en-US`. The language is told only at startup, and no notification follows while the process runs |
 | `settings`     | object           | Current values of the plugin settings, keyed by the setting's `key`. Settings of type `secret` are not included, see [Settings](/docs/contributions/settings.md#secret-settings) |
 | `workspace`    | object or null   | The folder the window has open, `{path, remote}`, or `null` when no folder is open                                  |
+| `folders`      | array            | The folders added to the window besides `workspace`, each `{path, remote}`, in the order they were added. Sent since revision 42 |
 | `capabilities` | object           | What this version of Winc supports and its limits, see below                                                        |
 
 File locations are written as two fields throughout the protocol. `path` is an absolute local path or `null`, and `remote` is `null` or `{host, path}`. `host` is the connection target shown in Winc, and `path` is the path on that host starting with `/` (on a Windows host the drive letter is the first segment, for example `/C:/Users/me`). For a local file `remote` is `null`, and for a file on an SSH host `path` is `null`. A path that cannot be represented as valid UTF-8 has both fields `null`. A plugin that reads only `path` never touches remote files.
@@ -138,14 +139,14 @@ Each key of `capabilities` is as follows.
 
 | Key               | Type             | Description                                                                                                    |
 | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `revision`        | number           | Capability revision, currently 41. It increases each time a feature is added to the protocol, history in [Capability revisions](#capability-revisions) below |
+| `revision`        | number           | Capability revision, currently 42. It increases each time a feature is added to the protocol, history in [Capability revisions](#capability-revisions) below |
 | `nodes`           | array of strings | The page node types, including `documentView`, `heading`, `text`, `separator`, `button`, `code`, `link`, `list`, `progress`, `input`, `checkbox`, `select`, `slider`, `play`, `markdown`, `math`, `table`, `image`, `svg`, `animation`, `box`, `tabs` |
 | `nodeProperties`  | object           | Keys are node types, values are arrays of the field names that type accepts. For what the fields mean, see [Page Nodes](/docs/code-plugins/nodes.md) |
 | `inputKeys`       | array of strings | The key names an input's `keys` can declare, including `up`, `down`, `tab`, `shift+tab`, `enter`, `escape`     |
 | `changeProperties`| object           | Keys are control types, values are the values the `property` of `winc/change` can take. `checkbox`, `select` and `slider` use `value`, `play` uses `value`, `playing` and `repeat`, and `tabs` uses `selected` |
-| `notifications`   | array of strings | The notifications the plugin process can send to Winc, 14 in all                                               |
-| `requests`        | array of strings | The requests the plugin process can send to Winc and get responses to, 27 in all                               |
-| `events`          | array of strings | The notifications Winc sends to the plugin process, 35 in all, including `$/cancelRequest`                     |
+| `notifications`   | array of strings | The notifications the plugin process can send to Winc, 18 in all                                               |
+| `requests`        | array of strings | The requests the plugin process can send to Winc and get responses to, 31 in all                               |
+| `events`          | array of strings | The notifications Winc sends to the plugin process, 39 in all, including `$/cancelRequest`                     |
 | `hostRequests`    | array of strings | The requests Winc sends to the plugin process, including `winc/save`, `winc/revert`, `winc/viewLayout`, `winc/viewTile`, `winc/viewLayer`, `winc/viewEdit`, `winc/viewMap`, `winc/completion`, `winc/format` |
 | `largeMessages`   | array of strings | The methods whose body limit is `limits.message`, including `winc/render`, `winc/update`, `winc/putImage`      |
 | `fields`          | object           | Keys are method names, values are arrays of the optional field names the method supports. A dotted name denotes a nested field, for example `context.path`, `items.label` |
@@ -174,6 +175,7 @@ Each key of `capabilities` is as follows.
 | 39       | The `winc/openTerminal`, `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal` and `winc/releaseTerminal` requests and the `winc/terminalExited` event |
 | 40       | `winc/format` and `main.formatting`, dock pages, `width` and `height` of `winc/pageOpened` and `winc/pageMoved` and the `winc/pageResized` event, `vim` of `winc/getEditor` and the `winc/modeChanged` event, the `keys` and `commands` permissions, the `winc/editorKey` and `winc/keymapChanged` events, and the `winc/runCommand`, `winc/sendKeys` and `winc/getKeymap` requests |
 | 41       | Section pages, the `winc/openFolder` and `winc/getSymbols` requests, the `winc/worktreeCreated` event and `main.worktrees` |
+| 42       | `folders` of `winc/initialize`, the `winc/foldersChanged`, `winc/filesChanged`, `winc/selectionChanged` and `winc/decorationClicked` events, the `winc/watchFiles`, `winc/getSecret`, `winc/showTerminal` and `winc/closeTerminal` requests, and the `winc/watchSelection`, `winc/setBadge`, `winc/setDecorations` and `winc/setDiagnostics` notifications |
 
 Use `fields` to detect optional fields. For example, `fields["winc/click"]` is currently `["tab", "id", "url", "version", "view", "snapshot", "position"]`, and older versions of Winc lack some of those names, so a plugin should not depend on them.
 
@@ -224,12 +226,12 @@ The `result` of a success response depends on the method. The `error` of an erro
 | -32002  | The document was closed, changed or is temporarily unavailable | `winc/getEditor` (the file handle cannot be duplicated), `winc/applyEdit` (the document is closed, the version does not match the one read, or a snippet change is requested while the document is not the current tab), `winc/getSymbols`, `winc/lspServers` and `winc/lspRequest` (the document is not tracked or its version changed), and `winc/writeFile` under the edit permission (the file is open in another window) |
 | -32003  | The document is read-only                  | `winc/applyEdit`, and `winc/writeFile` under the edit permission                                                                                                    |
 | -32004  | No user action available                   | `winc/applyEdit` more than 30 seconds after the user acted on the plugin, or after the action has been used. The same applies to `winc/lspRequest` when it sends `workspace/executeCommand`, which does not consume the action |
-| -32005  | Too many requests of the same kind or not enough space | Each of `winc/run`, `winc/readFile` and `winc/writeFile` already has 8 requests in progress. `winc/showDiff` already has 8. `winc/lspRequest` already has 8. The plugin already holds 32 terminals. The responses waiting to be written fill the reserved space. Under the edit permission, the baselines not yet kept or rejected have reached 1024 files or 128 MiB |
+| -32005  | Too many requests of the same kind or not enough space | Each of `winc/run`, `winc/readFile` and `winc/writeFile` already has 8 requests in progress. `winc/showDiff` already has 8. `winc/lspRequest` already has 8. The plugin already holds 32 terminals. `winc/getSecret` already has 8 waiting. The responses waiting to be written fill the reserved space. Under the edit permission, the baselines not yet kept or rejected have reached 1024 files or 128 MiB |
 | -32006  | The location is unreachable, or the workspace or connection changed | The file location is neither on this machine nor on the connected host of the window folder. After the window folder changes or the SSH connection drops or is replaced, requests still waiting end with this, with the message "The workspace or SSH connection changed. The request was cancelled." |
-| -32007  | Execution, transfer or comparison failed   | A program cannot start, a file cannot be read or written, the connection broke, `winc/lspRequest` timed out or the language server has stopped, a `winc/showDiff` was closed or replaced, or a save failed under the edit permission. After -32006 or -32007 the result of an SSH write can still be unknown |
+| -32007  | Execution, transfer or comparison failed   | A program cannot start, a file cannot be read or written, the connection broke, the credential store is not available for `winc/getSecret`, `winc/lspRequest` timed out or the language server has stopped, a `winc/showDiff` was closed or replaced, or a save failed under the edit permission. After -32006 or -32007 the result of an SSH write can still be unknown |
 | -32008  | The prompt is busy                         | `winc/showPick`, `winc/showInput`, `winc/chooseFile`. The plugin already has a pick or input waiting for the user, Winc is showing another list or dialog, or no user action is available |
-| -32009  | No user action available                   | `winc/openFolder`, or `winc/showDiff` that needs to open a new tab or change a file association, but more than 5 seconds have passed since the user acted on the plugin or the action has been used |
-| -32010  | No permission                              | The approved process, file, edit or commands permission is missing, the path is outside the permission's scope, the `saveToken` has expired or does not match, the page of `winc/focus` or `winc/reveal` is covered, has no keyboard focus or is no longer the interaction target, or `winc/showDiff` cannot confirm the source of the file |
+| -32009  | No user action available                   | `winc/openFolder`, `winc/showTerminal`, or `winc/showDiff` that needs to open a new tab or change a file association, but more than 5 seconds have passed since the user acted on the plugin or the action has been used |
+| -32010  | No permission                              | The approved process, file, edit or commands permission is missing, the path is outside the permission's scope, `winc/getSecret` names a setting the manifest does not declare as secret, the `saveToken` has expired or does not match, the page of `winc/focus` or `winc/reveal` is covered, has no keyboard focus or is no longer the interaction target, or `winc/showDiff` cannot confirm the source of the file |
 | -32011  | Conflict                                   | `winc/writeFile` conflicts with the state of a file page, and the page stays unsaved. `winc/focus` and `winc/reveal` during IME composition                          |
 | -32012  | Not an editable text file                  | `winc/writeFile` under the edit permission                                                                                                                          |
 | -32013  | No recorded baseline                       | `winc/getBaseline`, when the plugin has not written this file                                                                                                       |
@@ -288,7 +290,7 @@ In the other direction, when a completion or document view request is superseded
 - Ordinary writes of `winc/writeFile` are published in the order received for the same path within one window. Writes under the edit permission run one after another in the order received.
 - `winc/run`, `winc/readFile` and `winc/writeFile` (disk writes that do not go through the edit permission) run on background threads, and their responses can arrive later than the responses of other messages sent after them. When order matters, wait for the response before sending the next one.
 - In chunked reads and writes, wait for the response to each chunk before sending the next. A process can have only one chunked read and one chunked write in progress at a time (`transfersPerDirection`).
-- **A few messages are accepted only right after the user has acted on the plugin.** `winc/openUrl`, `winc/openFile`, `winc/showPick`, `winc/showInput`, `winc/chooseFile`, `winc/openFolder` and `winc/showDiff` when it needs a new tab require the action to have happened within 5 seconds, and `winc/applyEdit` within 30 seconds. Each action can be used only once. Winc recognizes only actions recorded before it receives the message, and the same holds for messages already queued.
+- **A few messages are accepted only right after the user has acted on the plugin.** `winc/openUrl`, `winc/openFile`, `winc/showPick`, `winc/showInput`, `winc/chooseFile`, `winc/openFolder`, `winc/showTerminal` and `winc/showDiff` when it needs a new tab require the action to have happened within 5 seconds, and `winc/applyEdit` within 30 seconds. Each action can be used only once. Winc recognizes only actions recorded before it receives the message, and the same holds for messages already queued.
 
 ### Queues and backpressure
 
@@ -343,6 +345,14 @@ When the folder opened in the window changes, Winc sends this notification to st
 
 When the folder changes, Winc also cancels this process's in-progress `winc/run` and file requests and discards incomplete chunked transfers, and the other requests still waiting end with -32006. Even if the same folder is reopened afterwards, the old requests are not restored.
 
+
+### winc/foldersChanged
+
+When the user adds a folder to the window or removes one, Winc sends this notification to starting and running processes. `folders` is the whole list, in the same form as the `folders` of `winc/initialize`. Supported since capability revision 42.
+
+```json
+{ "jsonrpc": "2.0", "method": "winc/foldersChanged", "params": { "folders": [{ "path": "/work-docs", "remote": null }] } }
+```
 
 ### winc/connectionChanged
 
@@ -489,6 +499,8 @@ The four tables below list every message in the protocol. `$/cancelRequest` appe
 | `winc/initialize`          | The first message after startup, with protocol version, capabilities, settings and workspace | [This page](#wincinitialize) |
 | `winc/settingsChanged`     | The plugin settings changed, with the current values of all settings             | [This page](#wincsettingschanged) |
 | `winc/workspaceChanged`    | The folder opened in the window changed                                          | [This page](#wincworkspacechanged) |
+| `winc/foldersChanged`      | The folders added to the window changed                                          | [This page](#wincfolderschanged) |
+| `winc/filesChanged`        | Files that match the patterns of the plugin changed                              | [Other Capabilities](/docs/code-plugins/capabilities.md#wincwatchfiles) |
 | `winc/worktreeCreated`     | Winc created a Git worktree                                                      | [Other Capabilities](/docs/code-plugins/capabilities.md#wincworktreecreated) |
 | `winc/connectionChanged`   | The connection state of the SSH host of the workspace changed                    | [This page](#wincconnectionchanged) |
 | `winc/action`              | The user ran an action that points to `main:`                                    | [This page](#wincaction) |
@@ -513,11 +525,13 @@ The four tables below list every message in the protocol. `$/cancelRequest` appe
 | `winc/documentClosed`      | A tracked document closed                                                        | [Text Documents](/docs/code-plugins/documents.md#wincdocumentclosed) |
 | `winc/documentSaved`       | A document was saved                                                             | [Text Documents](/docs/code-plugins/documents.md#wincdocumentsaved) |
 | `winc/activeEditorChanged` | The current text document or current plugin page changed                         | [Text Documents](/docs/code-plugins/documents.md#wincactiveeditorchanged) |
+| `winc/selectionChanged`    | The caret, the selections or the visible lines changed                           | [Text Documents](/docs/code-plugins/documents.md#wincwatchselection) |
 | `winc/modeChanged`         | The Vim state of the current text document changed                               | [Text Documents](/docs/code-plugins/documents.md#wincmodechanged) |
 | `winc/diffClosed`          | A diff tab opened by the plugin was closed                                       | [Edit Permission and Diffs](/docs/code-plugins/edit-permission.md#wincdiffclosed) |
 | `winc/saveFinished`        | The result of a staged save with output                                          | [Document View Messages](/docs/code-plugins/document-views-protocol.md#wincsavefinished) |
 | `winc/releaseView`         | Releases a document view or one of its snapshots                                 | [Document View Messages](/docs/code-plugins/document-views-protocol.md#wincreleaseview) |
 | `winc/statusClicked`       | A text item on the status bar was clicked                                        | [Other Capabilities](/docs/code-plugins/capabilities.md#status-bar) |
+| `winc/decorationClicked`   | A line decoration of the plugin was clicked                                      | [Colors and Change Markers](/docs/code-plugins/decorations.md#wincdecorationclicked) |
 | `winc/terminalExited`      | The program of a terminal opened by the plugin ended                             | [Other Capabilities](/docs/code-plugins/capabilities.md#wincterminalexited) |
 | `winc/editorKey`           | A key was pressed in a text editor                                               | [Other Capabilities](/docs/code-plugins/capabilities.md#winceditorkey) |
 | `winc/keymapChanged`       | The keybindings or Vim mappings changed                                          | [Other Capabilities](/docs/code-plugins/capabilities.md#winckeymapchanged) |
@@ -556,8 +570,12 @@ All of these notifications are in `capabilities.notifications` and have no respo
 | `winc/putImage`     | Stores or deletes an image for pages to reference | [Other Capabilities](/docs/code-plugins/capabilities.md#images) |
 | `winc/setColors`    | Colors text ranges in a tracked document          | [Colors and Change Markers](/docs/code-plugins/decorations.md#colors) |
 | `winc/setStatus`    | Sets or removes a text item on the status bar     | [Other Capabilities](/docs/code-plugins/capabilities.md#status-bar) |
+| `winc/setBadge`     | Shows or removes the dot on the icon of a sidebar page | [Other Capabilities](/docs/code-plugins/capabilities.md#wincsetbadge) |
+| `winc/watchSelection` | Turns `winc/selectionChanged` on or off         | [Text Documents](/docs/code-plugins/documents.md#wincwatchselection) |
+| `winc/setDiagnostics` | Reports problems in files                       | [Other Capabilities](/docs/code-plugins/capabilities.md#problems) |
 | `winc/setFileMarks` | Marks files with Git-status-like marks            | [Colors and Change Markers](/docs/code-plugins/decorations.md#file-marks) |
 | `winc/setLineMarks` | Adds change markers to the lines of a tracked document | [Colors and Change Markers](/docs/code-plugins/decorations.md#line-marks) |
+| `winc/setDecorations` | Shows text and icons beside the lines of a tracked document | [Colors and Change Markers](/docs/code-plugins/decorations.md#line-decorations) |
 
 ### Requests from the plugin process to Winc
 
@@ -583,7 +601,11 @@ All of these requests are in `capabilities.requests`, and Winc responds to each 
 | `winc/waitTerminal`   | Waits for the program of a terminal to end              | [Other Capabilities](/docs/code-plugins/capabilities.md#reading-waiting-and-ending) |
 | `winc/killTerminal`   | Ends the program of a terminal                          | [Other Capabilities](/docs/code-plugins/capabilities.md#reading-waiting-and-ending) |
 | `winc/releaseTerminal` | Lets a terminal go                                     | [Other Capabilities](/docs/code-plugins/capabilities.md#reading-waiting-and-ending) |
+| `winc/showTerminal`   | Shows a terminal and focuses it                         | [Other Capabilities](/docs/code-plugins/capabilities.md#reading-waiting-and-ending) |
+| `winc/closeTerminal`  | Closes the tab of a terminal                            | [Other Capabilities](/docs/code-plugins/capabilities.md#reading-waiting-and-ending) |
 | `winc/openFolder`     | Opens a folder in this window or a new one              | [Other Capabilities](/docs/code-plugins/capabilities.md#wincopenfolder) |
+| `winc/watchFiles`     | Asks for `winc/filesChanged` when files change          | [Other Capabilities](/docs/code-plugins/capabilities.md#wincwatchfiles) |
+| `winc/getSecret`      | Reads a secret setting of the plugin                    | [Other Capabilities](/docs/code-plugins/capabilities.md#secret-settings) |
 | `winc/showPick`       | Shows a filterable pick list                            | [Other Capabilities](/docs/code-plugins/capabilities.md#wincshowpick) |
 | `winc/showInput`      | Shows a single-line input dialog                        | [Other Capabilities](/docs/code-plugins/capabilities.md#wincshowinput) |
 | `winc/chooseFile`     | Opens the system's file chooser dialog and authorizes reading the chosen files | [Other Capabilities](/docs/code-plugins/capabilities.md#wincchoosefile) |

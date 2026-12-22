@@ -270,6 +270,24 @@ Winc 在以下情形改用全文快照。
 
 `winc/action` 的 `editor` 和 `tab` 目标携带同样的页面字段，见[协议](/docs/code-plugins/protocol.md)。
 
+## winc/watchSelection
+
+`winc/watchSelection {enabled}` 开启或关闭通知 `winc/selectionChanged`。能力修订 42 起支持。Winc 立即发送一次当前的状态，此后在当前文本文档的光标、选区或可见的行变化时发送，
+最多每 50 毫秒一次（`selectionMs`）。
+
+| 字段           | 类型       | 说明                                                                       |
+| -------------- | ---------- | -------------------------------------------------------------------------- |
+| `document`     | 整数或空   | 文档标识。当前标签不是文本文档时为 `null`，此时没有其他字段                |
+| `revision`     | 整数       | 文档的版本号                                                               |
+| `selections`   | 数组       | 选区，形式与 [winc/getEditor](#wincgeteditor) 相同，主选区在前，至多 1000 个（`selections`） |
+| `visibleLines` | 对象       | `{ start, end }`，可见的第一行和最后一行，从 1 起，含末行                  |
+
+文档不必被跟踪，通知中不含文本。接收它的进程不会因空闲而被停止。
+
+```json
+{"jsonrpc":"2.0","method":"winc/selectionChanged","params":{"document":4,"revision":17,"selections":[{"start":{"line":3,"column":1},"end":{"line":3,"column":8},"reversed":false}],"visibleLines":{"start":1,"end":42}}}
+```
+
 ## winc/modeChanged
 
 当前文本文档或它的 Vim 状态变化时，Winc 向每个启动中和运行中的进程发送这条通知。进程启动后不久会收到一次。

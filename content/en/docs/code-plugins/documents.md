@@ -270,6 +270,25 @@ No declaration in the manifest and no file permission is needed.
 
 The `editor` and `tab` targets of `winc/action` carry the same page fields, see [Protocol](/docs/code-plugins/protocol.md).
 
+## winc/watchSelection
+
+`winc/watchSelection {enabled}` turns the notification `winc/selectionChanged` on or off. Supported since capability revision 42. Winc sends the current state at
+once and then whenever the caret, the selections or the visible lines of the current text document change, at most every 50 milliseconds
+(`selectionMs`).
+
+| Field          | Type            | Description                                                                 |
+| -------------- | --------------- | --------------------------------------------------------------------------- |
+| `document`     | integer or null | The document identifier. `null` when the current tab is not a text document, and then there are no other fields |
+| `revision`     | integer         | The revision of the document                                                |
+| `selections`   | array           | The selections as in [winc/getEditor](#wincgeteditor), the main one first, at most 1000 (`selections`) |
+| `visibleLines` | object          | `{ start, end }`, the first and last visible line, starting at 1 and inclusive |
+
+The document does not have to be tracked, and the notification carries no text. A process that receives it is not stopped for being idle.
+
+```json
+{"jsonrpc":"2.0","method":"winc/selectionChanged","params":{"document":4,"revision":17,"selections":[{"start":{"line":3,"column":1},"end":{"line":3,"column":8},"reversed":false}],"visibleLines":{"start":1,"end":42}}}
+```
+
 ## winc/modeChanged
 
 When the current text document or its Vim state changes, Winc sends this notification to every starting and running process. A process receives it once soon after it starts.

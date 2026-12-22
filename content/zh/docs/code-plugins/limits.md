@@ -117,6 +117,8 @@ aliases:
 | `subscriptionsPerTurn` | 32 个                       | Winc 每一轮核对的文档订阅数                                                                       |
 | `documentBytesPerTurn` | 16777216 字节（16 MiB）     | Winc 每一轮提交给进程的文档文字的字节数                                                           |
 | `readBytesPerSecond`   | 33554432 字节（32 MiB）     | `winc/getEditor` 与 `winc/getSymbols` 合计每个插件每秒读取的字节数。每次读取按请求的文字和保留的存储中较大者加开销计      |
+| `selections`           | 1000 个                     | 一条 `winc/selectionChanged` 的选区数                                                     |
+| `selectionMs`          | 50 毫秒                     | 两条 `winc/selectionChanged` 之间的最短间隔                                               |
 
 ## 颜色与标记
 
@@ -125,13 +127,18 @@ aliases:
 | `colors`          | 100000 段                   | 一条 `winc/setColors` 的颜色段数                                                           |
 | `colorKinds`      | 64 种                       | 一条 `winc/setColors` 的 `kinds` 个数                                                      |
 | `storedColors`    | 500000 段                   | 一个插件对一个文档保留的颜色段数                                                           |
-| `decorationBytes` | 67108864 字节（64 MiB）     | 一个窗口内颜色和行标记共用的字节限额，先回收不可见的文档                                   |
+| `decorationBytes` | 67108864 字节（64 MiB）     | 一个窗口内颜色、行标记和行标注共用的字节限额，先回收不可见的文档                                   |
 | `marks`           | 10000 个                    | 一条 `winc/setFileMarks` 或 `winc/setLineMarks` 的标记数                                   |
 | `fileMarks`       | 100000 个                   | 一个插件保留的文件标记数                                                                   |
 | `markPathBytes`   | 4096 字节                   | 文件标记的路径解析之后的字节数                                                             |
 | `markDepth`       | 128 段                      | 文件标记的路径的组成部分数                                                                 |
 | `markPrefixes`    | 200000 个                   | 一个插件的文件标记共用的路径前缀数                                                         |
 | `markStorageBytes`| 16777216 字节（16 MiB）     | 一个插件的文件标记存放路径各段名称的字节数                                                 |
+| `decorations`     | 10000 项                    | 一条 `winc/setDecorations` 的项数                                                          |
+| `decorationText`  | 200 个字符                  | 行标注的文字的长度                                                                         |
+| `decorationTooltip` | 1000 个字符               | 行标注的悬停提示的长度                                                                     |
+| `diagnosticFiles` | 100 个                      | 一条 `winc/setDiagnostics` 的文件数                                                        |
+| `diagnostics`     | 10000 个                    | 一个插件保留的问题数                                                                       |
 
 ## 文件
 
@@ -144,6 +151,9 @@ aliases:
 | `fileJobs`             | 8 个                      | 一个插件同时进行的文件请求数                                                                       |
 | `diffId`               | 256 个字符                | `winc/showDiff` 的 `id` 的长度                                                                     |
 | `diffJobs`             | 8 个                      | 一个插件同时进行的 `winc/showDiff` 请求数                                                          |
+| `filePatterns`         | 64 个                     | `winc/watchFiles` 的模式数                                                                         |
+| `filePatternBytes`     | 256 字节                  | 一个模式的长度                                                                                     |
+| `changedFiles`         | 1000 个                   | 一条 `winc/filesChanged` 的位置数，更多时以 `rescan` 告知                                          |
 
 ## 运行
 
@@ -199,6 +209,8 @@ aliases:
 | `statusId`      | 64 个字符  | 状态栏文字项的 `id` 的长度                                            |
 | `statusText`    | 48 个字符  | 状态栏文字项显示的字符数，更长的截短并以省略号结尾                    |
 | `statusTooltip` | 500 个字符 | 状态栏文字项的悬停提示的长度                                          |
+| `badgeTooltip`  | 200 个字符 | `winc/setBadge` 的 `tooltip` 的长度                                   |
+| `secretReads`   | 8 个       | 一个插件同时等待的 `winc/getSecret` 请求数                            |
 
 ## 通知与地址
 

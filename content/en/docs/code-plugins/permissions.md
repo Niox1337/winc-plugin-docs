@@ -207,7 +207,7 @@ background from opening URLs, popping up pickers or rewriting documents out of n
 user's action, the request must be received later than the action, and each action can be used only once.
 
 **What counts as a user action.** Clicking a button or link on a page, activating an activatable node, pressing Enter in
-an input box to submit, clicking a document view, clicking a text item in the status bar, completing or submitting a
+an input box to submit, clicking a document view, clicking a text item in the status bar or a line decoration, completing or submitting a
 choice in a pick list or input dialog, running a `main:` action (button, menu item, keybinding), and opening a page
 (a `page:` target, the command palette, opening a file page, showing a sidebar, panel or dock page, expanding a section, choosing a preview).
 Ordinary typing in an input box and changes of a control's value do not count.
@@ -217,7 +217,7 @@ Ordinary typing in an input box and changes of a control's value do not count.
 | 5 s    | `winc/openUrl`, `winc/openFile` (notifications)                                               | Not executed. The output log gets "Ignored a message: … is only valid within 5 seconds after a click on the plugin, an action or a page you opened, and only once", and it counts as an invalid message |
 | 5 s    | `winc/showPick`, `winc/showInput`, `winc/chooseFile`                                          | Responds with error code `-32008` and does not take focus    |
 | 5 s    | `winc/showDiff`, only when opening a new tab or changing the compared files                   | Responds with error code `-32009`. Updating an already open diff tab by `id` does not need it, as long as the compared files have not changed |
-| 5 s    | `winc/openFolder`                                                                             | Responds with error code `-32009`                            |
+| 5 s    | `winc/openFolder`, `winc/showTerminal`                                                                             | Responds with error code `-32009`                            |
 | 30 s   | `winc/applyEdit`, and `workspace/executeCommand` forwarded through `winc/lspRequest`          | Responds with error code `-32004` with the message "edits are only allowed once within 30 seconds after a click on the plugin, an action or a page you opened" |
 
 The 30-second edit permission covers only the active document at the time of the user action, and the file shown by a
@@ -232,14 +232,17 @@ or edit permission, even if a page is opened or becomes the active page as a res
 | Starting the plugin process                                           | A process permission covering `main.command`                                         |
 | `winc/run`                                                            | One process permission covering `argv`                                               |
 | `winc/openTerminal`                                                   | One process permission covering `argv`                                               |
-| `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal` | The terminal must have been opened by the same process |
+| `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/showTerminal`, `winc/closeTerminal` | The terminal must have been opened by the same process, and `winc/showTerminal` also needs a 5 s user action |
 | `winc/openFolder`                                                     | `file` with the `all` scope, plus a 5 s user action                                  |
 | `winc/readFile`                                                       | `file`, or reading the page's own file                                               |
+| `winc/watchFiles`, `winc/filesChanged`                                | `file`. A permission for the workspace covers only the open folder                   |
 | `winc/writeFile` (whole file, chunked)                                | `file`, or a valid `saveToken`                                                       |
 | `winc/writeFile` with `text`                                          | Written through the editor when `edit` is present, otherwise as above                |
 | `winc/getBaseline`, `winc/listChanges`, `winc/keepChanges`, `winc/rejectChanges` | `edit`                                                                    |
 | `winc/getEditor`, `winc/documentOpened` and other document subscriptions | `file` for documents with a disk path, not needed for unnamed documents           |
 | `winc/getSymbols`                                                     | The document must already be tracked by the process                                   |
+| `winc/setLineMarks`, `winc/setDecorations`                            | The document must already be tracked by the process                                   |
+| `winc/getSecret`                                                      | The manifest declares the setting as `secret`                                        |
 | `winc/applyEdit`                                                      | `file` for documents with a disk path, plus a 30 s user action                       |
 | `winc/openFile`                                                       | `file`, plus a 5 s user action                                                       |
 | `winc/openUrl`                                                        | A 5 s user action, and the URL must be `http`, `https` or `mailto`                   |
@@ -250,8 +253,8 @@ or edit permission, even if a page is opened or becomes the active page as a res
 | `winc/runCommand`, `winc/sendKeys`                                    | `commands`                                                                           |
 | `winc/format`                                                         | The document must be tracked by the process, so `file` for documents with a disk path |
 | `winc/getKeymap`, `winc/keymapChanged`, `winc/modeChanged`            | No permission needed                                                                 |
-| `winc/worktreeCreated`                                                | No permission needed                                                                 |
-| `winc/render`, `winc/update`, `winc/notify`, `winc/setStatus`, `winc/setColors` and others | No permission needed                                                |
+| `winc/worktreeCreated`, `winc/foldersChanged`, `winc/selectionChanged`                                                | No permission needed                                                                 |
+| `winc/render`, `winc/update`, `winc/notify`, `winc/setStatus`, `winc/setBadge`, `winc/setDiagnostics`, `winc/setColors` and others | No permission needed                                                |
 
 For the parameters and responses of each method, see [Protocol](/docs/code-plugins/protocol.md) and the corresponding pages.
 

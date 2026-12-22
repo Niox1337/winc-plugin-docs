@@ -4,8 +4,8 @@ weight: 210
 ---
 
 A code plugin can use `winc/setColors` to assign semantic colors to ranges in a document, `winc/setFileMarks` to color
-files the way Git status does, and `winc/setLineMarks` to mark changed lines next to the line numbers. All three
-messages are notifications from the plugin to Winc and have no response. Colors and line marks apply only to documents
+files the way Git status does, `winc/setLineMarks` to mark changed lines next to the line numbers, and
+`winc/setDecorations` to show text and icons beside lines. All four messages are notifications from the plugin to Winc and have no response. Colors, line marks and line decorations apply only to documents
 the plugin tracks. For how tracking works, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents).
 
 The "limit name" in the tables on this page is the matching field name in `capabilities.limits` of `winc/initialize`.
@@ -203,11 +203,60 @@ The fields of each entry are as follows.
 }
 ```
 
-### Limits shared by colors and marks
+## Line decorations
 
-The colors and line marks given by all plugins in one window share a byte limit of 64 MiB (limit name
+`winc/setDecorations` shows text after the ends of lines and icons beside the line numbers of a document the plugin tracks. Supported since
+capability revision 42.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `document` | integer | yes | Document identifier. It must be a document the plugin is tracking |
+| `revision` | integer | yes | The document revision the items are based on. It must be one of the 64 most recent revisions sent to the plugin |
+| `items` | array | yes | At most 10000 items (limit name `decorations`). They replace everything the plugin showed in this document, and an empty array clears it |
+
+Each item needs a `text` or an `icon`.
+
+| Field | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `line` | integer | yes | The line, counted from 1 |
+| `text` | string | no | Text after the end of the line, on one line and at most 200 characters (limit name `decorationText`) |
+| `icon` | string | no | A built-in icon `winc:<name>`, see [Icons](/docs/code-plugins/nodes.md#icons). SVG files are not accepted |
+| `tone` | string | no | The color, `info`, `success`, `warning` or `error`. Muted text color when omitted |
+| `tooltip` | string | no | Shown while the pointer is over the item, at most 1000 characters (limit name `decorationTooltip`), with line breaks preserved |
+| `id` | string | no | Makes the item clickable. It is sent back with `winc/decorationClicked` |
+
+- The text does not change how lines wrap or how far the editor scrolls. It is cut to the space that is left, comes after the inline message
+  of a problem and before the inline blame, and is not shown on folded lines.
+- The icon uses the place of bookmarks. A bookmark, the quick fix bulb and the send button of an `.http` request take precedence, and the
+  icon takes precedence over the dot of a problem. When a line has several icons, the first one is shown. Icons are hidden together with the
+  line numbers.
+- Text cannot be placed above a line.
+- When the revision is behind the current revision of the document, the items shift along with later edits, and items on lines covered by
+  those edits are hidden until the plugin sends new ones. An older revision than one accepted earlier is silently ignored.
+- When the plugin does not track the document, the message is ignored and the output log says so.
+- When the document closes or the process stops, the items are cleared.
+
+### `winc/decorationClicked`
+
+Sent when the user clicks an item that has an `id`. The click counts as the user using the plugin.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `document` | integer | Document identifier |
+| `revision` | integer | The current revision of the document |
+| `line` | integer | The line of the item in the current text, counted from 1 |
+| `id` | string | The `id` of the item |
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"Run this test","id":"test:adds"},{"line":12,"text":"passed in 14 ms"}]}}
+Winc → Plugin  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds"}}
+```
+
+## Limits shared by colors and marks
+
+The colors, line marks and line decorations given by all plugins in one window share a byte limit of 64 MiB (limit name
 `decorationBytes`). When it is exceeded, Winc first reclaims the colors and marks of the invisible document that was
 updated earliest, and updates that do not fit may be dropped. When a reclaimed document becomes visible again, Winc
 resends a full `winc/documentChanged` snapshot to the affected plugins, with `refresh` set to `true`, and the revision
-number may be the same as before. When a plugin receives such a snapshot, it should send the colors and line marks for
-that document again.
+number may be the same as before. When a plugin receives such a snapshot, it should send the colors, line marks and
+line decorations for that document again.
