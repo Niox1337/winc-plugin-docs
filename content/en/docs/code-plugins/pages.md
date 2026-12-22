@@ -125,8 +125,8 @@ capability revision 41.
 - The page is registered when the section is first expanded, at which point Winc starts the process (if not running yet) and sends
   `winc/pageOpened`. Collapsing the section keeps the page, its content and its local state. When the window closes,
   `winc/pageClosed` is sent.
-- The user can expand several sections at once and drag the top edge of a section to change its height. Winc remembers the height and
-  whether the section is expanded for each folder. A section left expanded starts the process when the folder opens with the file
+- The user can expand several sections at once and drag the top edge of a section to change its height. All folders and windows
+  share the height, and Winc remembers for each folder whether the section is expanded. A section left expanded starts the process when the folder opens with the file
   view shown.
 - When a section is collapsed, text composition and keyboard focus in its inputs end with it.
 - The user can turn Winc's outline off and on in the settings, or with "Show Outline" in the right-click menu of the outline header

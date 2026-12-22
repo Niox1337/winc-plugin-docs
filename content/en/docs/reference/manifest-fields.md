@@ -29,12 +29,12 @@ also rely on completion and checking from the schema, see
 | `contributes` | object | No | The contributions, see below |
 
 ```text
-permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, command?, args?, scope? }
+permissions   "process" | "file" | "edit" | "keys" | "commands" | "projects" | { kind, command?, args?, scope? }
               kind     "process" | "file" | "edit"
               scope    "workspace" | "all", used only for file permissions
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, formatting?, worktrees?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, worktrees?, messages?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }
               binaries     { "<platform>-<architecture>": { url, sha256, size } }

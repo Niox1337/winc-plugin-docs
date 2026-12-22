@@ -21,6 +21,7 @@ pages and `main:` actions.
 | `completion` | object           | No       | The declaration that the process takes part in completion lists, see [completion](#completion) below |
 | `formatting` | object           | No       | The declaration that the process formats documents, see [formatting](#formatting) below |
 | `worktrees`  | boolean          | No       | Whether Winc starts the process when it creates a Git worktree, so that the process receives `winc/worktreeCreated`. Default `false`, see [Folders and Worktrees](/docs/code-plugins/capabilities.md#folders-and-worktrees) |
+| `messages`   | boolean          | No       | Whether Winc starts the process when the same plugin in another window sends `winc/postMessage`, so that the process receives `winc/message`. Default `false`, see [Messages between windows](/docs/code-plugins/capabilities.md#messages-between-windows) |
 | `binaries`   | object           | No       | Precompiled program archives declared per platform and architecture, see [binaries](#binaries) below |
 
 Unknown fields in `main` are ignored and reported as problems, and `main` takes effect as usual.
@@ -293,6 +294,7 @@ window needs it. The following situations start the process.
 | The window has a text document that matches `documents`                | The document is already read into memory and no larger than 16 MiB. Deferred when the process crashed recently, see below |
 | Formatting a document whose language is in `formatting.languages`      | Format Document, Format Selection or format on save, see [Formatting](/docs/code-plugins/formatting.md) |
 | Winc creates a Git worktree in the window                              | Only when `main.worktrees` is `true`                                 |
+| The same plugin in another window sends `winc/postMessage`             | Only when `main.messages` is `true`                                  |
 | The user clicks "Restart" on a page, or uses "Restart process"         | A forced start, not subject to the crash count limit                 |
 | Permissions or the start command change, or after switching folders, and the window still has pages of the plugin | Winc restarts the process and resends those pages |
 
@@ -337,6 +339,7 @@ plugin.json:8:23: Error: "main.command" runs "python3", which is not covered by 
 | `main.completion.transform`      | Not a boolean                                                  | "main.completion.transform" must be true or false                          |
 | `main.formatting`                | Not an object, or `languages` is missing                       | "main.formatting" must be an object / Missing required field "main.formatting.languages" |
 | `main.worktrees`                 | Not a boolean                                                  | "main.worktrees" must be true or false                                     |
+| `main.messages`                  | Not a boolean                                                  | "main.messages" must be true or false                                      |
 | `main.formatting.languages`      | Empty or more than 64 items                                    | "main.formatting.languages" cannot be empty / Exceeds the limit of 64 items and was ignored |
 | `main.binaries`                  | Not an object or empty                                         | "main.binaries" must be an object / "main.binaries" cannot be empty        |
 | `main.binaries.<key>`            | The key is not one of the six combinations                     | The value "…" of "main.binaries.…" is invalid, the available values are "macos-arm64", … |

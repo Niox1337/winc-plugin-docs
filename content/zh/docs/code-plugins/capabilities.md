@@ -3,7 +3,7 @@ title: "其他能力"
 weight: 230
 ---
 
-本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、在侧栏图标上显示圆点、使用 Winc 已运行的语言服务器、运行程序、打开终端、打开文件夹、监视文件、报告问题、读取机密设置、
+本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、在侧栏图标上显示圆点、使用 Winc 已运行的语言服务器、运行程序、打开终端、打开文件夹、列出项目、在窗口之间发送消息、监视文件、报告问题、读取机密设置、
 请用户选择或输入、预先送入图片、读取在编辑区中键入的按键、执行编辑器命令和读取快捷键，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
 [补全](/docs/code-plugins/completion.md)，给文档上色、标记文件和行见[颜色与改动标记](/docs/code-plugins/decorations.md)，
 用声明式用法触发动作见[动作](/docs/code-plugins/actions.md)。传输、`winc/initialize`、通知与错误码的总则见
@@ -28,7 +28,9 @@ weight: 230
 | [语言服务器](#语言服务器) | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
 | [运行程序](#运行程序) | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
 | [终端](#终端) | `winc/openTerminal`，`winc/terminalOutput`，`winc/waitTerminal`，`winc/killTerminal`，`winc/releaseTerminal`，`winc/showTerminal`，`winc/closeTerminal`，`winc/terminalExited` | 前七个由插件发出，为请求，最后一个由 Winc 发出，为通知 | `process` 权限覆盖所运行的程序 |
-| [打开文件夹](#wincopenfolder) | `winc/openFolder` | 插件发给 Winc，请求 | `all` 范围的 `file` 权限，且最近 5 秒内有一次用户操作 |
+| [打开文件夹](#wincopenfolder) | `winc/openFolder` | 插件发给 Winc，请求 | `all` 范围的 `file` 权限，或对列表中的项目有 `projects` 权限，且最近 5 秒内有一次用户操作 |
+| [项目列表](#wincgetprojects) | `winc/getProjects`，`winc/projectsChanged` | 前者由插件发出，为请求，后者由 Winc 发出，为通知 | `projects` 权限 |
+| [窗口之间的消息](#窗口之间的消息) | `winc/postMessage`，`winc/message` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无。清单中的 `main.messages` 使 Winc 为它启动进程 |
 | [新建工作树](#wincworktreecreated) | `winc/worktreeCreated` | Winc 发给插件，通知 | 无。清单中的 `main.worktrees` 使 Winc 为它启动进程 |
 | [文件变化](#wincwatchfiles) | `winc/watchFiles`，`winc/filesChanged` | 前者由插件发出，为请求，后者由 Winc 发出，为通知 | `file` 权限 |
 | [选择与输入](#选择与输入) | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
@@ -278,16 +280,17 @@ Winc → 插件  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":
 | 参数 | 类型 | 必需 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `path` | 字符串 | 二选一 | 本机上的绝对路径 |
-| `remote` | 对象 | 二选一 | 当前文件夹所在 SSH 主机上的文件夹 `{host, path}` |
+| `remote` | 对象 | 二选一 | 当前文件夹所在 SSH 主机上的文件夹 `{host, path}`，或任意主机上列表中的项目 |
 | `newWindow` | 布尔 | 否 | 为 `true` 时在新窗口中打开，默认 `false` |
 
 - 已有窗口打开着这个文件夹时，改为把那个窗口切到前面。
+- 能力修订 43 起，有 `projects` 权限的插件不需要 `file` 权限就能打开 [winc/getProjects](#wincgetprojects) 列出的项目，`path` 或 `remote` 照列表中的填写。这样的项目可以是项目文件，需要时 Winc 会连接它所在的主机。
 - 在本窗口打开时，Winc 照常询问未保存的修改和运行中的终端，用户可以取消。
 - 在本窗口打开会关闭当前文件夹的标签和终端，并在 Winc 读取新文件夹的插件设置期间停止插件进程。进程仍有打开的页面时，Winc 随即重新启动它，否则等下次需要时再启动。进程需要保留的内容应在发出请求之前保存。
 
 | 错误码 | 情形 |
 | ------ | ---- |
-| `-32010` | 插件没有 `all` 范围的 `file` 权限 |
+| `-32010` | 插件没有 `all` 范围的 `file` 权限，该位置也不是凭 `projects` 权限可以打开的项目 |
 | `-32006` | 主机不可用 |
 | `-32007` | 该位置不是文件夹 |
 | `-32009` | 用户最近 5 秒内没有使用插件，或这次机会已用过 |
@@ -295,6 +298,38 @@ Winc → 插件  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":
 ```json
 {"jsonrpc":"2.0","id":30,"method":"winc/openFolder","params":{"path":"/work-feature","newWindow":true}}
 ```
+
+### `winc/getProjects`
+
+返回用户最近的项目，之后是有窗口打开着而不在最近列表中的项目。需要 `projects` 权限。能力修订 43 起支持。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `watch` | 布尔 | 否 | `true` 开启 `winc/projectsChanged`，`false` 关闭，省略时不改变 |
+
+应答为 `{projects}`，是由以下对象组成的数组。
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `path` | 字符串或 null | 本机上的文件夹或项目文件，远程项目为 `null` |
+| `remote` | 对象或 null | 远程项目 `{host, path}`，本机项目为 `null` |
+| `name` | 字符串 | Winc 显示的项目名称 |
+| `pinned` | 布尔 | 用户是否在最近列表中固定了它 |
+| `openedAt` | 数字或 null | 最近一次打开的时间，以毫秒为单位的 Unix 时间，没有记录时为 `null` |
+| `window` | 整数或 null | 打开着它的窗口的编号，没有窗口打开时为 `null` |
+
+开启 `watch` 后，列表变化时 Winc 发出 `winc/projectsChanged`，带形式相同的完整列表，至多每 250 毫秒比较一次。开启了通知的进程不会因为空闲而停止。
+
+要切换到某个项目，在用户操作插件之后把它的 `path` 或 `remote` 交给 [winc/openFolder](#wincopenfolder)。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":32,"method":"winc/getProjects","params":{"watch":true}}
+Winc → 插件  {"jsonrpc":"2.0","id":32,"result":{"projects":[{"path":"/work/shop","remote":null,"name":"shop","pinned":true,"openedAt":1797900000000,"window":0},{"path":null,"remote":{"host":"build","path":"/srv/api"},"name":"api","pinned":false,"openedAt":null,"window":null}]}}
+```
+
+| 错误码 | 情形 |
+| ------ | ---- |
+| `-32010` | 插件没有 `projects` 权限 |
 
 ### `winc/worktreeCreated`
 
@@ -339,6 +374,34 @@ Winc 新建 Git 工作树，并把设置 `git.worktreeCopy` 匹配的文件复�
 插件 → Winc  {"jsonrpc":"2.0","id":31,"method":"winc/watchFiles","params":{"patterns":["*.{yml,yaml}","ci/**"]}}
 Winc → 插件  {"jsonrpc":"2.0","id":31,"result":{}}
 Winc → 插件  {"jsonrpc":"2.0","method":"winc/filesChanged","params":{"files":[{"path":"/work/ci/build.sh","remote":null}],"rescan":false}}
+```
+
+## 窗口之间的消息
+
+每个窗口各自运行插件的一个进程。这些进程可以用 `winc/postMessage` 互相告知情况，例如在一处显示所有打开的项目的运行状态。能力修订 43 起支持。
+
+### `winc/postMessage`
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `window` | 整数或 null | 否 | 接收消息的窗口的编号，省略时其他所有窗口都会收到 |
+| `message` | 任意 JSON 值 | 是 | 消息内容，Winc 原样转交 |
+
+### `winc/message`
+
+| 字段 | 类型 | 说明 |
+| ---- | ---- | ---- |
+| `window` | 整数或 null | 发出消息的窗口的编号，可以用它回复 |
+| `message` | 任意 JSON 值 | 消息内容 |
+
+- 进程从 [winc/initialize](/docs/code-plugins/protocol.md#wincinitialize) 的 `window` 得知自己所在窗口的编号。编号在 Winc 运行期间不会重复使用，Winc 退出后不再有意义。
+- 只有同一个插件会收到消息，发出消息的窗口自己收不到。
+- 没有运行的进程只有在清单把 `main.messages` 设为 `true` 时才会收到，此时 Winc 启动进程。这样一来，向所有窗口发一条消息就会让每个窗口都运行一个进程，因此只在没有使用插件的窗口也必须回应时才设置它。
+- 消息不保证送达。等待接收方处理的消息过多时，Winc 丢弃新的消息，并写入输出记录。应发送当前的状态而不是每一步变化，接收方需要时可以再次询问。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","method":"winc/postMessage","params":{"message":{"state":"running"}}}
+Winc → 插件  {"jsonrpc":"2.0","method":"winc/message","params":{"window":0,"message":{"state":"running"}}}
 ```
 
 ## 问题
@@ -640,7 +703,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `-32007` | 凭据存储不可用，程序或终端无法启动，终端已关闭或释放，`winc/openFolder` 指定的位置不是文件夹，或语言服务器超时、不可用 |
 | `-32008` | `winc/showPick`、`winc/showInput` 没有用户操作的许可，或 Winc 正在显示别的列表或对话框，或插件已有一个在等待 |
 | `-32009` | `winc/openFolder` 或 `winc/showTerminal` 没有用户操作的许可 |
-| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，`winc/watchFiles` 没有文件权限，`winc/getSecret` 指定的设置没有在清单中声明为机密，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
+| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，`winc/watchFiles` 没有文件权限，没有 `projects` 权限时发出 `winc/getProjects`，`winc/getSecret` 指定的设置没有在清单中声明为机密，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
 | `-32014` | `winc/sendKeys` 找不到开启了 Vim 模式的当前文本编辑区 |
 | `-32602` | 参数有误，或 `winc/runCommand` 指定了不能执行的命令 |
 | `-32800` | 请求已被取消 |

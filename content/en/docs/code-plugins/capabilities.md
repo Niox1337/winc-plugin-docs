@@ -4,7 +4,7 @@ weight: 230
 ---
 
 This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar and a dot on a sidebar icon,
-using language servers that Winc is already running, running programs, opening terminals, opening folders, watching files, reporting problems, reading secret settings, asking the user to pick or enter a value,
+using language servers that Winc is already running, running programs, opening terminals, opening folders, listing projects, sending messages between windows, watching files, reporting problems, reading secret settings, asking the user to pick or enter a value,
 preloading images, reading the keys typed in the editor, running editor commands and reading the keymap. It also summarizes
 the prerequisites of each capability, the time windows for user actions, the error codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
 documents and marking files and lines, see [Colors and Change Markers](/docs/code-plugins/decorations.md). For triggering actions
@@ -30,7 +30,9 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 | [Language servers](#language-servers) | `winc/lspServers`, `winc/lspRequest` | Plugin to Winc, request | The document is tracked |
 | [Running programs](#running-programs) | `winc/run` | Plugin to Winc, request | A `process` permission that covers the program |
 | [Terminals](#terminals) | `winc/openTerminal`, `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/showTerminal`, `winc/closeTerminal`, `winc/terminalExited` | The plugin sends the first seven as requests and Winc sends the last as a notification | A `process` permission that covers the program |
-| [Opening folders](#wincopenfolder) | `winc/openFolder` | Plugin to Winc, request | A `file` permission with the `all` scope and a user action within the last 5 seconds |
+| [Opening folders](#wincopenfolder) | `winc/openFolder` | Plugin to Winc, request | A `file` permission with the `all` scope, or the `projects` permission for a listed project, and a user action within the last 5 seconds |
+| [Projects](#wincgetprojects) | `winc/getProjects`, `winc/projectsChanged` | The plugin sends the former as a request and Winc sends the latter as a notification | The `projects` permission |
+| [Messages between windows](#messages-between-windows) | `winc/postMessage`, `winc/message` | The plugin sends the former and Winc sends the latter, both notifications | None. `main.messages` in the manifest starts the process for them |
 | [New worktrees](#wincworktreecreated) | `winc/worktreeCreated` | Winc to plugin, notification | None. `main.worktrees` in the manifest starts the process for it |
 | [File changes](#wincwatchfiles) | `winc/watchFiles`, `winc/filesChanged` | The plugin sends the former as a request and Winc sends the latter as a notification | A `file` permission |
 | [Pick and input](#pick-and-input) | `winc/showPick`, `winc/showInput`, `winc/chooseFile` | Plugin to Winc, request | A user action within the last 5 seconds |
@@ -282,16 +284,17 @@ Opens a folder in this window or in a new one. The response is `null` and is sen
 | Parameter | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `path` | string | One of two | An absolute folder on this machine |
-| `remote` | object | One of two | A folder `{host, path}` on the SSH host of the current folder |
+| `remote` | object | One of two | A folder `{host, path}` on the SSH host of the current folder, or a listed project on any host |
 | `newWindow` | boolean | No | `true` opens the folder in a new window. Default `false` |
 
 - A window that already has the folder open comes to the front instead.
+- Since capability revision 43, a plugin with the `projects` permission can open every project that [winc/getProjects](#wincgetprojects) lists without a `file` permission. Give `path` or `remote` as in the list. Such a project can be a project file, and Winc connects to its host when needed.
 - In this window Winc asks about unsaved changes and running terminals as usual, so the user can cancel.
 - Opening a folder in this window closes the tabs and terminals of the current folder and stops the plugin process while Winc loads the plugin settings of the new folder. Winc starts the process again at once when it still has an open page, and otherwise when it is next needed. Save anything the process must keep before sending the request.
 
 | Error code | Case |
 | ------ | ---- |
-| `-32010` | The plugin has no `file` permission with the `all` scope |
+| `-32010` | The plugin has no `file` permission with the `all` scope, and the location is not a project it may open with the `projects` permission |
 | `-32006` | The host is not available |
 | `-32007` | The location is not a folder |
 | `-32009` | The user did not use the plugin within the last 5 seconds, or that action has been used |
@@ -299,6 +302,38 @@ Opens a folder in this window or in a new one. The response is `null` and is sen
 ```json
 {"jsonrpc":"2.0","id":30,"method":"winc/openFolder","params":{"path":"/work-feature","newWindow":true}}
 ```
+
+### `winc/getProjects`
+
+Returns the recent projects of the user, followed by the projects that are open in a window and not in the recent list. It needs the `projects` permission. Supported since capability revision 43.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `watch` | boolean | No | `true` turns on `winc/projectsChanged` and `false` turns it off. Without it nothing changes |
+
+The response is `{projects}`, an array of the following.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `path` | string or null | The folder or project file on this machine, `null` for a remote project |
+| `remote` | object or null | The remote project `{host, path}`, `null` for a local project |
+| `name` | string | The name Winc shows for the project |
+| `pinned` | boolean | Whether the user pinned it in the recent list |
+| `openedAt` | number or null | When it was last opened, as Unix time in milliseconds, `null` when not recorded |
+| `window` | integer or null | The number of the window that has it open, `null` when no window does |
+
+While `watch` is on, Winc sends `winc/projectsChanged` with the whole list, in the same form, whenever it changes. It compares the list at most every 250 milliseconds. A process that watches projects is not stopped for being idle.
+
+To switch to a project, pass its `path` or `remote` to [winc/openFolder](#wincopenfolder) after the user has used the plugin.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":32,"method":"winc/getProjects","params":{"watch":true}}
+Winc → Plugin  {"jsonrpc":"2.0","id":32,"result":{"projects":[{"path":"/work/shop","remote":null,"name":"shop","pinned":true,"openedAt":1797900000000,"window":0},{"path":null,"remote":{"host":"build","path":"/srv/api"},"name":"api","pinned":false,"openedAt":null,"window":null}]}}
+```
+
+| Error code | Case |
+| ------ | ---- |
+| `-32010` | The plugin has no `projects` permission |
 
 ### `winc/worktreeCreated`
 
@@ -343,6 +378,34 @@ Winc then sends `winc/filesChanged`.
 Plugin → Winc  {"jsonrpc":"2.0","id":31,"method":"winc/watchFiles","params":{"patterns":["*.{yml,yaml}","ci/**"]}}
 Winc → Plugin  {"jsonrpc":"2.0","id":31,"result":{}}
 Winc → Plugin  {"jsonrpc":"2.0","method":"winc/filesChanged","params":{"files":[{"path":"/work/ci/build.sh","remote":null}],"rescan":false}}
+```
+
+## Messages between windows
+
+Each window runs its own process of a plugin. With `winc/postMessage` these processes can tell each other what they are doing, for example to show the state of every open project in one place. Supported since capability revision 43.
+
+### `winc/postMessage`
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `window` | integer or null | No | The number of the window that receives the message. Without it, all other windows receive it |
+| `message` | any JSON value | Yes | The content. Winc passes it on unchanged |
+
+### `winc/message`
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `window` | integer or null | The number of the window that sent the message. Use it to answer |
+| `message` | any JSON value | The content |
+
+- A process learns the number of its own window from `window` in [winc/initialize](/docs/code-plugins/protocol.md#wincinitialize). A number is not reused while Winc runs and means nothing after Winc quits.
+- Only the same plugin receives the message, and never the window that sent it.
+- A process that is not running receives it only when the manifest sets `main.messages` to `true`, in which case Winc starts the process. One message to all windows then leaves a process running in each of them, so set it only when windows that do not use the plugin must answer as well.
+- Delivery is not guaranteed. When too many messages are waiting for the receiver, Winc drops new ones and writes a line to its output log. Send the current state rather than every step, and let the receiver ask again when it needs to.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","method":"winc/postMessage","params":{"message":{"state":"running"}}}
+Winc → Plugin  {"jsonrpc":"2.0","method":"winc/message","params":{"window":0,"message":{"state":"running"}}}
 ```
 
 ## Problems
@@ -643,7 +706,7 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 | `-32007` | The credential store is not available, the program or terminal cannot be started, the terminal was closed or released, `winc/openFolder` names a location that is not a folder, or the language server timed out or is unavailable |
 | `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
 | `-32009` | `winc/openFolder` or `winc/showTerminal` has no user action permission |
-| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, `winc/watchFiles` has no file permission, `winc/getSecret` names a setting the manifest does not declare as secret, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
+| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, `winc/watchFiles` has no file permission, `winc/getProjects` is sent without the `projects` permission, `winc/getSecret` names a setting the manifest does not declare as secret, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
 | `-32014` | `winc/sendKeys` finds no current text editor with Vim mode on |
 | `-32602` | The parameters are invalid, or `winc/runCommand` names a command it cannot run |
 | `-32800` | The request was canceled |

@@ -83,7 +83,7 @@ weight: 50
 进程在以下条件同时成立的情况下，五分钟（300 秒）内没有与 Winc 往来任何消息，Winc 就请求它退出。
 
 - 窗口中没有该插件的页面，不论位置、状态。
-- 没有跟踪的文档、状态栏文字项、侧栏圆点、报告的问题、生效中的 `winc/watchFiles` 或 `winc/watchSelection`、插件打开的运行中的终端、进行中的请求（`winc/run` 与文件请求、`winc/openFile`、排队的写入、等待用户的选择或输入、
+- 没有跟踪的文档、状态栏文字项、侧栏圆点、报告的问题、生效中的 `winc/watchFiles`、`winc/watchSelection` 或 `winc/getProjects` 的 `watch`、插件打开的运行中的终端、进行中的请求（`winc/run` 与文件请求、`winc/openFile`、排队的写入、等待用户的选择或输入、
   差异比较）、正在合并的行标记，以及尚未送出的页面内容、消息或应答。
 
 请求退出的过程如下。

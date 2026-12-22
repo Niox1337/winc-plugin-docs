@@ -20,11 +20,12 @@ decide whether to approve it. Winc loads only the entries that the permissions c
 | `"edit"` | Modify text files in the workspace through the editor | Change files in this workspace |
 | `"keys"` | Read the keys typed in a text editor | Read the keys you type in the editor |
 | `"commands"` | Run editor commands and type keys into the editor | Run editor commands and type keys into the editor |
+| `"projects"` | List the recent projects and the projects open in other windows, and open them | See your recent projects and the projects open in other windows, and open them |
 
 - Process permissions apply to every entry that starts an external program: language servers, debug
   adapters, formatters, fixers, commands, the listing commands of options, and the `main` of a code plugin. This page describes
   process permissions.
-- `file`, `edit`, `keys` and `commands` matter only for code plugins. They limit the requests a code plugin makes through the
+- `file`, `edit`, `keys`, `commands` and `projects` matter only for code plugins. They limit the requests a code plugin makes through the
   protocol, see [Code Plugin Permissions](/docs/code-plugins/permissions.md).
 - `permissions` can list several items at once, and duplicates are merged. A permission that is not recognized
   makes the manifest invalid.

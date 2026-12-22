@@ -116,7 +116,8 @@ not fit on one line, the items are arranged in columns, up to four.
   menu is opened. See [Discovering Values](/docs/contributions/discover.md).
 - "Pages" lists the titles of the pages declared by a code plugin. "File access" shows the display text of the `file`
   and `edit` permissions, for example "Read and write files in the workspace folder". "Keyboard" shows the display text
-  of the `keys` and `commands` permissions, for example "Read the keys you type in the editor". See
+  of the `keys` and `commands` permissions, for example "Read the keys you type in the editor". "Projects" shows the display text of the
+  `projects` permission. See
   [Code Plugins](/docs/code-plugins/_index.md).
 - The last row, "Programs It Can Start", is always shown and lists, one by one, the programs that the declared
   permissions allow to start, for example "cargo, rustfmt", with `"process"` written as "Any program". The programs
@@ -143,8 +144,8 @@ following in order.
 3. The programs the plugin can start, titled "Programs it can start:", one program per line, written as in the
    "Programs It Can Start" row, for example "• black" and "• py (Windows)".
 4. What the plugin provides, with each row written as "Kind: names", the same as in the "Provides" group. At most 6
-   names are listed per kind, and the rest are written as "N more". For code plugins, "Pages", "File access" and
-   "Keyboard" are also listed.
+   names are listed per kind, and the rest are written as "N more". For code plugins, "Pages", "File access",
+   "Keyboard" and "Projects" are also listed.
 
 - For a plugin that starts programs, the dialog says "Community plugins are published by third parties and are not
   reviewed by Winc. The following permissions apply to requests on this machine and on the workspace SSH host.

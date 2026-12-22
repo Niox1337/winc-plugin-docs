@@ -27,12 +27,12 @@ weight: 10
 | `contributes` | 对象 | 否 | 各类用法，见下文 |
 
 ```text
-permissions   "process" | "file" | "edit" | "keys" | "commands" | { kind, command?, args?, scope? }
+permissions   "process" | "file" | "edit" | "keys" | "commands" | "projects" | { kind, command?, args?, scope? }
               kind     "process" | "file" | "edit"
               scope    "workspace" | "all"，只用于 file 权限
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
-main          { command, platforms?, documents?, completion?, formatting?, worktrees?, binaries? }
+main          { command, platforms?, documents?, completion?, formatting?, worktrees?, messages?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }
               binaries     { "<系统>-<架构>": { url, sha256, size } }

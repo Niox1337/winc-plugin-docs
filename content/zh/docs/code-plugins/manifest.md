@@ -19,6 +19,7 @@ weight: 30
 | `completion` | 对象            | 否   | 进程参与补全列表的声明，见下文的[completion](#completion)                         |
 | `formatting` | 对象            | 否   | 进程格式化文档的声明，见下文的[formatting](#formatting)                           |
 | `worktrees`  | 布尔值          | 否   | Winc 新建 Git 工作树时是否启动进程，使它收到 `winc/worktreeCreated`。默认 `false`，见[文件夹与工作树](/docs/code-plugins/capabilities.md#文件夹与工作树) |
+| `messages`   | 布尔值          | 否   | 同一插件在其他窗口中发出 `winc/postMessage` 时是否启动进程，使它收到 `winc/message`。默认 `false`，见[窗口之间的消息](/docs/code-plugins/capabilities.md#窗口之间的消息) |
 | `binaries`   | 对象            | 否   | 按系统与架构声明的预编译程序压缩包，见下文的[binaries](#binaries)               |
 
 `main` 中的未知字段被忽略并作为问题报告，`main` 照常生效。
@@ -249,6 +250,7 @@ weight: 30
 | 窗口中有匹配 `documents` 的文本文档                                    | 文档已读入内存且不超过 16 MiB。进程近期崩溃时暂缓，见下文                 |
 | 格式化语言在 `formatting.languages` 中的文档                           | 「格式化文档」「格式化所选内容」或保存时格式化，见[格式化](/docs/code-plugins/formatting.md) |
 | 窗口中新建了 Git 工作树                                                | 仅当 `main.worktrees` 为 `true`                                      |
+| 同一插件在其他窗口中发出 `winc/postMessage`                            | 仅当 `main.messages` 为 `true`                                       |
 | 用户在页面上点击「重新启动」，或使用「重新启动进程」                   | 强制启动，不受崩溃次数限制                                           |
 | 权限或启动命令变化，或切换文件夹之后，窗口中仍有该插件的页面           | Winc 重新启动进程并重新发送这些页面                                  |
 
@@ -289,6 +291,7 @@ plugin.json:8:23: 错误: 「main.command」运行的 "python3" 不在「permiss
 | `main.completion.transform`      | 不是布尔值                                                     | 「main.completion.transform」须为 true 或 false                            |
 | `main.formatting`                | 不是对象，或缺少 `languages`                                   | 「main.formatting」须为对象 / 缺少必需的字段「main.formatting.languages」  |
 | `main.worktrees`                 | 不是布尔值                                                     | 「main.worktrees」须为 true 或 false                                       |
+| `main.messages`                  | 不是布尔值                                                     | 「main.messages」须为 true 或 false                                        |
 | `main.formatting.languages`      | 为空或超过 64 项                                               | 「main.formatting.languages」不能为空 / 超过 64 项的上限，已忽略           |
 | `main.binaries`                  | 不是对象或为空                                                 | 「main.binaries」须为对象 / 「main.binaries」不能为空                      |
 | `main.binaries.<键>`             | 键不是六个组合之一                                             | 「main.binaries.…」的值 "…" 无效，可用的取值为 "macos-arm64"、……           |

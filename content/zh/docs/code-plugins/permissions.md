@@ -4,8 +4,8 @@ weight: 40
 ---
 
 代码插件使用与声明式插件相同的批准流程（见[启用与批准](/docs/usage/enable-approve.md#批准)）和同一个 `permissions` 字段，
-并在进程权限之外增加两种文件相关的权限和两种编辑器相关的权限。进程权限的写法和覆盖规则见[权限](/docs/manifest/permissions.md)，
-本页不重复，只说明代码插件如何使用它们，以及新增的 `file`、`edit`、`keys` 与 `commands`。
+并在进程权限之外增加两种文件相关的权限、两种编辑器相关的权限和一种项目权限。进程权限的写法和覆盖规则见[权限](/docs/manifest/permissions.md)，
+本页不重复，只说明代码插件如何使用它们，以及新增的 `file`、`edit`、`keys`、`commands` 与 `projects`。
 
 ## 权限不是沙箱
 
@@ -27,11 +27,12 @@ weight: 40
 | `"edit"`                                                         | 经编辑器缓冲区修改工作区内的文本文件                      | 修改工作区内的文件                               |
 | `"keys"`                                                         | 接收在文本编辑区中键入的按键（`winc/editorKey`）          | 读取在编辑区中键入的按键                         |
 | `"commands"`                                                     | 执行编辑器命令（`winc/runCommand`），向编辑区输入按键（`winc/sendKeys`） | 执行编辑器命令，向编辑区输入按键  |
+| `"projects"`                                                     | 列出最近的项目和其他窗口打开的项目（`winc/getProjects`），并打开它们（`winc/openFolder`） | 查看最近的项目和其他窗口打开的项目，并打开它们 |
 | `"process"`                                                      | 启动任意程序                                              | 启动程序                                         |
 | `{ "kind": "process", "command": "<程序名>" }`                   | 只启动按 `PATH` 查找的这个程序                            | 启动 <程序名>                                    |
 | `{ "kind": "process", "command": "<程序>", "args": [...] }`      | 只不经 shell 启动这个程序，参数须以所列各项开头。程序也可以是 `${plugin:dir}/…` 形式的插件内文件，此时可省略 `args` | 启动 <程序> <参数…>，`${plugin:dir}` 显示为「<插件目录>」 |
 
-- `file` 的对象形式必须同时写 `kind` 和 `scope`，`scope` 只能是 `"workspace"` 或 `"all"`。`edit`、`keys` 和 `commands` 只有字符串写法。
+- `file` 的对象形式必须同时写 `kind` 和 `scope`，`scope` 只能是 `"workspace"` 或 `"all"`。`edit`、`keys`、`commands` 和 `projects` 只有字符串写法。
 - 同时声明 `workspace` 与 `all` 时，`all` 包含 `workspace`。
 - 一项权限中含有控制字符，或 `process` 的 `command` 带参数而 `args` 不是字符串数组，清单无效。
   `args` 中只能引用 `${plugin:dir}`，写法见[权限](/docs/manifest/permissions.md#插件自带的脚本)。
@@ -66,13 +67,13 @@ weight: 40
 3. 「可启动的程序：」，之后每项进程权限一行，写作「• <程序>」。`"process"` 写作「任意程序」，插件目录中的程序写作
    「• <插件目录>/.winc-bin/acme-viewer」。
 4. 插件提供的内容，每类一行，其中「页面：<标题>」列出声明的页面，「文件访问：<权限>」列出 `file` 与 `edit` 的显示文字，
-   「键盘：<权限>」列出 `keys` 与 `commands` 的显示文字。
+   「键盘：<权限>」列出 `keys` 与 `commands` 的显示文字，「项目：<权限>」列出 `projects` 的显示文字。
 5. 复选框「我已了解风险，并信任此插件的作者」，勾选之后「开启」才可用。
 
 代码插件至少声明了一项进程权限（它须覆盖 `main`），因此总是带复选框。
 
-开启之后，插件设置页面「提供」一组的「可启动的程序」一行、「文件访问」一行和「键盘」一行同样列出这些内容。
-`keys` 与 `commands` 不列在可启动的程序中，见
+开启之后，插件设置页面「提供」一组的「可启动的程序」一行、「文件访问」一行、「键盘」一行和「项目」一行同样列出这些内容。
+`keys`、`commands` 与 `projects` 不列在可启动的程序中，见
 [启用与批准](/docs/usage/enable-approve.md#插件状态)。
 
 ## 批准与版本、权限绑定
@@ -143,6 +144,12 @@ weight: 40
   打开光标处的路径和关闭窗口的 Vim 命令。两者都不需要用户操作。见
   [编辑区按键与命令](/docs/code-plugins/capabilities.md#编辑区按键与命令)。
 
+### 项目权限
+
+- **`projects`。** 没有授予 `projects` 时，`winc/getProjects` 应答 `-32010`。列表中有工作区以外的文件夹的名称和位置，但不授予对其中文件的访问。
+- 有这项权限就可以用 `winc/openFolder` 打开列表中的项目，仍需要用户操作。见
+  [文件夹与工作树](/docs/code-plugins/capabilities.md#文件夹与工作树)。
+
 ### 进程权限
 
 - **`main` 的命令。** 加载清单和启动进程时都要检查，命令的程序和参数须被某一项进程权限覆盖，每个适用的系统都要覆盖。
@@ -181,7 +188,8 @@ weight: 40
 | `winc/run`                                                            | 一项进程权限覆盖 `argv`                                                              |
 | `winc/openTerminal`                                                   | 一项进程权限覆盖 `argv`                                                              |
 | `winc/terminalOutput`、`winc/waitTerminal`、`winc/killTerminal`、`winc/releaseTerminal`、`winc/showTerminal`、`winc/closeTerminal` | 终端须由同一个进程打开，`winc/showTerminal` 另需 5 秒用户操作                                             |
-| `winc/openFolder`                                                     | `all` 范围的 `file`，另需 5 秒用户操作                                               |
+| `winc/openFolder`                                                     | `all` 范围的 `file`，列表中的项目有 `projects` 即可，另需 5 秒用户操作               |
+| `winc/getProjects`、`winc/projectsChanged`                            | `projects`                                                                           |
 | `winc/readFile`                                                       | `file`，或读取页面自己的文件                                                         |
 | `winc/watchFiles`、`winc/filesChanged`                                | `file`，工作区范围的权限只包括打开的文件夹                                           |
 | `winc/writeFile`（整文件、分块）                                      | `file`，或带有效 `saveToken`                                                         |
@@ -201,7 +209,7 @@ weight: 40
 | `winc/runCommand`、`winc/sendKeys`                                    | `commands`                                                                           |
 | `winc/format`                                                         | 文档须被进程跟踪，因此带磁盘路径的文档需要 `file`                                    |
 | `winc/getKeymap`、`winc/keymapChanged`、`winc/modeChanged`            | 不需要权限                                                                           |
-| `winc/worktreeCreated`、`winc/foldersChanged`、`winc/selectionChanged`                                                | 不需要权限                                                                           |
+| `winc/worktreeCreated`、`winc/foldersChanged`、`winc/selectionChanged`、`winc/postMessage`、`winc/message`                                                | 不需要权限                                                                           |
 | `winc/render`、`winc/update`、`winc/notify`、`winc/setStatus`、`winc/setBadge`、`winc/setDiagnostics`、`winc/setColors` 等 | 不需要权限                                                              |
 
 各方法的参数和应答见[协议](/docs/code-plugins/protocol.md) 与对应页面。
@@ -210,7 +218,7 @@ weight: 40
 
 | 情形                                                 | 结果                                                                            |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 缺少所需的文件、编辑、命令或进程权限，或路径超出权限的范围 | 请求应答错误码 `-32010`，说明为「插件没有执行此请求的权限。」，同时写入输出记录 |
+| 缺少所需的文件、编辑、命令、项目或进程权限，或路径超出权限的范围 | 请求应答错误码 `-32010`，说明为「插件没有执行此请求的权限。」，同时写入输出记录 |
 | 页面请求不属于本插件，或页面已被遮挡、失去键盘焦点   | 请求应答错误码 `-32010`                                                         |
 | 缺少所需的用户操作                                   | 见上表，`-32004`、`-32008`、`-32009`，通知类方法没有应答                        |
 | 工作区或连接已变化，或位置不在窗口所在主机上         | 请求应答错误码 `-32006`，说明为「工作区或 SSH 连接已更改，请求已取消。」或「<主机> 不是本窗口目录所在、已连接的主机」 |
