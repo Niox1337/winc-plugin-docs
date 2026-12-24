@@ -275,7 +275,7 @@ The key points are as follows.
 - Disabled controls are dimmed, do not receive input, and are skipped by Tab.
 - Clicking an input with the mouse gives the keyboard to the input, and clicking a button or link takes the keyboard away from the input.
 - The plugin can use the requests `winc/focus` and `winc/reveal` to move the focus and scroll position of a page. For the parameters of the requests, see [winc/focus and winc/reveal](#wincfocus-and-wincreveal) below.
-  They act only on a page that the user operated most recently, that is being shown and that has keyboard focus. When the page has no such node, error code -32602 is returned. When the page is covered, has no keyboard focus, is no longer the target of the most recent operation, or the node is not visible or not available, -32010 is returned. When the input method is composing, -32011 is returned.
+  They act only on a page that the user operated most recently, that is being shown and that has keyboard focus. `winc/reveal` also acts on a page of the plugin in an expanded sidebar section, whether or not it has keyboard focus. When the page has no such node, error code -32602 is returned. When the page does not meet these conditions, or the node is not visible or not available, -32010 is returned. When the input method is composing, -32011 is returned.
 - Keyboard navigation produces `winc/focused`, and it is reported when Tab reaches an input, when `winc/focus` focuses an input and when the mouse clicks an input.
 
 ## winc/focus and winc/reveal
@@ -286,22 +286,30 @@ These two requests move the focus and the scroll position within the plugin's ow
 | ------ | ------ | ---- | ------------ | ------------------------------------------------------------------------------------------ |
 | `page` | string | Yes  | Both         | The page identifier, not empty                                                             |
 | `id`   | string | Yes  | Both         | The node identifier. It must be a node that currently exists in the page, otherwise error code -32602 |
-| `tab`  | integer | No  | Both         | The tab number. When given, it must be exactly the tab the user is operating               |
+| `tab`  | integer | No  | Both         | The tab number. When given, it must be exactly the tab the user is operating, or for `winc/reveal` the number of the shown section page |
 | `at`   | string | No   | `winc/focus` | `"start"` or `"end"`, whether the cursor in an input goes to the start or the end of the text. The default is `"end"`. Any other value gives error code -32602 |
 
 Both requests respond with `null`. `winc/focus` moves keyboard focus to a focusable node in the page, such as a button, an input or a box whose `activate` is true,
 and `winc/reveal` only scrolls to the node without moving the focus.
 
-They work only for a page that the user operated most recently, and only when that page is currently visible and has keyboard focus in the pane or sidebar where it is. It must not be covered by a settings overlay, a dialog or a picker, and the window must be in the foreground.
+In general they work only for a page that the user operated most recently, and only when that page is currently visible and has keyboard focus in the pane or sidebar where it is. It must not be covered by a settings overlay, a dialog or a picker, and the window must be in the foreground.
+
+`winc/reveal` has one exception. It also scrolls a page of the plugin whose `where` is `section` while the sidebar shows the file view and the section is expanded. The page needs neither keyboard focus nor a previous operation by the user, so an outline can follow the cursor of the editor. Keyboard focus stays where it is, and no tab, section or panel is opened or switched. A collapsed section, a hidden sidebar and pages of other plugins are still refused. `winc/focus` has no such exception.
 
 | Error code | Case |
 | ------ | ----------------------------------------------------------------------------------------- |
-| -32010 | The page is covered, has no keyboard focus, is no longer the target of the most recent operation, `tab` does not match it, or the node is hidden, unavailable or not focusable. The message is "Check that the page has keyboard focus and the control is visible and available." |
-| -32011 | The input method is composing. The message is "Finish composing text before moving to another control." |
+| -32010 | The page is covered, has no keyboard focus, is no longer the target of the most recent operation (none of these apply to `winc/reveal` on a shown section page), `tab` does not match it, or the node is hidden, unavailable or not focusable. The message is "Check that the page has keyboard focus and the control is visible and available." |
+| -32011 | The input method is composing. For `winc/reveal` on a shown section page this applies only while that page has keyboard focus. The message is "Finish composing text before moving to another control." |
 | -32602 | The parameters are invalid, or the page has no such node                                  |
 
 The following is taken from the official plugin agent, which returns the focus to the input after a reply is sent.
 
 ```json
 {"jsonrpc":"2.0","id":9,"method":"winc/focus","params":{"page":"agent","id":"composer","at":"end"}}
+```
+
+The following keeps the entry of the current symbol visible in an outline section.
+
+```json
+{"jsonrpc":"2.0","id":10,"method":"winc/reveal","params":{"page":"outline","id":"item-24"}}
 ```

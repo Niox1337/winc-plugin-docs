@@ -233,7 +233,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | -32007  | 执行、传输或比较失败                       | 程序无法启动，文件无法读写，连接中断，`winc/getSecret` 的凭据存储不可用，`winc/lspRequest` 超时或语言服务器已停止，已关闭或被替换的 `winc/showDiff`，编辑权限下保存失败。SSH 写入在 -32006 或 -32007 之后结果仍可能未知 |
 | -32008  | 提示正忙                                   | `winc/showPick`、`winc/showInput`、`winc/chooseFile`。插件已有一个选择或输入在等待用户，Winc 正在显示别的列表或对话框，或没有可用的用户操作                                              |
 | -32009  | 没有可用的用户操作                         | `winc/openFolder`、`winc/showTerminal`，或 `winc/showDiff` 要打开新标签或改变文件关联，而用户操作插件之后已超过 5 秒或这次机会已用过                                                                           |
-| -32010  | 没有权限                                   | 缺少已批准的进程、文件、编辑、命令或项目权限，路径超出权限范围，`winc/getSecret` 指定的设置没有在清单中声明为机密，`saveToken` 过期或不符，`winc/focus`、`winc/reveal` 的页面被遮挡、没有键盘焦点或不再是交互目标，`winc/showDiff` 无法确认文件来源 |
+| -32010  | 没有权限                                   | 缺少已批准的进程、文件、编辑、命令或项目权限，路径超出权限范围，`winc/getSecret` 指定的设置没有在清单中声明为机密，`saveToken` 过期或不符，`winc/focus`、`winc/reveal` 的页面被遮挡、没有键盘焦点或不再是交互目标（`winc/reveal` 也接受正在显示的收缩栏页面），`winc/showDiff` 无法确认文件来源 |
 | -32011  | 冲突                                       | `winc/writeFile` 与文件页面的状态冲突，页面保持未保存。`winc/focus`、`winc/reveal` 在输入法组字期间                                                                 |
 | -32012  | 不是可编辑的文本文件                       | 编辑权限下的 `winc/writeFile`                                                                                                                                       |
 | -32013  | 没有记录的基线                             | `winc/getBaseline`，插件没有写过这个文件                                                                                                                            |
