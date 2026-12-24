@@ -447,7 +447,7 @@ The page is in the modified state when any of the following holds: there are ann
 
 ### Toolbar and pointer operations
 
-Winc draws the toolbar. Its buttons are, in order, each tool, color, decrease line width (decrease font size for the text box tool), increase line width (increase font size), undo, redo, and save and revert. Save and revert appear only in file pages and are unavailable when there are no changes or a request is in progress. The select and eraser tools do not use color and line width, so the color and line width buttons are unavailable.
+Winc draws the toolbar. Its buttons are, in order, each tool, color, decrease line width (decrease font size for the text box tool), increase line width (increase font size), undo, redo, save and revert, and zoom out, the zoom level (a click resets it to 100%) and zoom in. Save and revert appear only in file pages and are unavailable when there are no changes or a request is in progress. The select and eraser tools do not use color and line width, so the color and line width buttons are unavailable.
 
 | User operation | Operation sent |
 | --- | --- |

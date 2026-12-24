@@ -226,7 +226,7 @@ Winc sends requests only for visible content and cancels requests when the conte
 
 ### Tiles
 
-- Pages are arranged vertically. The width fits the widest page to the pane width (leaving 32 logical pixels on each side, with the fitted width not exceeding 860 logical pixels), then multiplies by the zoom ratio. There is a 16 logical pixel gap between pages.
+- Pages are arranged vertically. The width fits the widest page to the pane width (leaving 32 logical pixels on each side, with the fitted width not exceeding 860 logical pixels), then multiplies by the zoom ratio. In a file page of a picture (a bitmap or an SVG file) the fitted width does not exceed the width of the page itself, so a small picture is not enlarged and a wide one can use the whole pane. There is a 16 logical pixel gap between pages.
 - The raster size of each page is the page size times `scale`, where `scale` is the number of physical pixels per page unit. `size` is the width and height of the whole page raster, and `rect` is `[x, y, width, height]`. `x` and `y` are always integer multiples of the tile side, and tiles at the edge can be smaller.
 - **Winc first requests a low-resolution tile.** Its longer side does not exceed the tile side, and one tile covers the whole page. It is used to show the page before the fine tiles arrive. Tiles at the target resolution are requested afterwards. While zooming is in progress, Winc waits for zooming to settle for 80 milliseconds before requesting fine tiles, and reuses existing tiles in the meantime.
 - The target resolution is decided jointly by the pane's `devicePixelRatio` and the cache budget. When the total of visible tiles exceeds the cache budget, Winc lowers `scale`, so `scale` can be lower than the display's actual resolution. Each side of a whole-page raster is at most 131072 pixels, and each side of a page is at most 1000000 page units.
@@ -287,8 +287,8 @@ The following actions are handled by Winc, and the plugin does not receive a cor
 | Action | Behavior |
 | --- | --- |
 | Wheel, trackpad, dragging the scrollbar | Scrolls the page, and horizontal scrolling pans the page |
-| Font size shortcuts for zoom in, zoom out and reset | Zooms, changing step by step through 50%, 67%, 80%, 100%, 125%, 150% and 200%, and resets to 100%. The anchor is the center of the viewport |
-| Scrolling the wheel while holding Ctrl or Command, two-finger pinch | Zooms proportionally, from 50% to 200%, and the anchor is the pointer position |
+| Font size shortcuts for zoom in, zoom out and reset, or the zoom buttons of the toolbar | Zooms, changing step by step through 50%, 67%, 80%, 100%, 125%, 150% and 200%, and resets to 100%. Pictures use the steps of the built-in picture preview, from 50% to 3200%. The anchor is the center of the viewport, and the status bar shows the new level |
+| Scrolling the wheel while holding Ctrl or Command, two-finger pinch | Zooms proportionally, from 50% to 200%, or to 3200% for pictures, and the anchor is the pointer position |
 | Pressing and dragging on text | Selects text, and scrolls automatically when it reaches the viewport edge |
 | Double-click, triple-click | Selects a word or a line, and Shift plus click extends the selection to the click position |
 | Copy | Copies the selected text, and the selection can span pages. The copied total does not exceed 64 MiB, and when it is exceeded or the text of a page is unavailable, "Could not copy the complete selection." is shown |
