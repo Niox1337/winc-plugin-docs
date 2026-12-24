@@ -63,3 +63,12 @@ After you turn on the plugin and pick Dusk among the dark themes in "Settings �
 and the keyword and string colors come from the theme file, and all other colors come from `winc-night`.
 
 ![Dusk theme](/images/g51-theme-dusk.png)
+
+## Converting themes from other editors
+
+VS Code color themes can be converted with "Import VS Code Color Theme…" in "Settings → Appearance", or into a
+plugin with [`winc plugin import-vscode`](/docs/usage/cli.md#import-vscode).
+
+Zed themes can be converted with the community tool
+[zed2winc](https://github.com/Ameenz7/winc-gpui-themes#convert-a-zed-theme), which builds on `import-vscode`.
+It is not maintained by the Winc team.
