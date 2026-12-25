@@ -179,7 +179,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 42   | `winc/initialize` 的 `folders`，`winc/foldersChanged`、`winc/filesChanged`、`winc/selectionChanged`、`winc/decorationClicked` 事件，`winc/watchFiles`、`winc/getSecret`、`winc/showTerminal`、`winc/closeTerminal` 请求，以及 `winc/watchSelection`、`winc/setBadge`、`winc/setDecorations`、`winc/setDiagnostics` 通知 |
 | 43   | `projects` 权限，`winc/getProjects` 请求，`winc/projectsChanged` 与 `winc/message` 事件，`winc/postMessage` 通知，`main.messages`，`winc/initialize` 的 `window`，以及用 `winc/openFolder` 打开列表中的项目 |
 | 44   | `tree` 节点，以及 `winc/click` 与 `winc/change` 事件的 `item` |
-| 45   | `winc/setSelection` 请求，`documentView` 的 `layoutRevision`，`main.documentPatterns`，`winc/setDecorations` 的 SVG 文件、`color`、`tooltipIcon`、`tooltipIconColor` 与 `menu`，以及 `winc/decorationClicked` 事件的 `item` |
+| 45   | `winc/setSelection` 请求，`documentView` 的 `layoutRevision`，`main.documentPatterns`，`winc/setDecorations` 的 SVG 文件、`color`、`tooltipIcon`、`tooltipIconColor` 与 `menu`，`winc/decorationClicked` 事件的 `item`，以及 `winc/openTerminal` 的 `save` 和可以省略的 `cwd` |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
@@ -234,7 +234,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | -32006  | 位置不可达，或工作区、连接已更改           | 文件位置既不在本机也不在窗口文件夹所在的已连接主机上。窗口文件夹变化、SSH 连接断开或被替换后，仍在等待的请求以它结束，错误说明为「工作区或 SSH 连接已更改，请求已取消。」 |
 | -32007  | 执行、传输或比较失败                       | 程序无法启动，文件无法读写，连接中断，`winc/getSecret` 的凭据存储不可用，`winc/lspRequest` 超时或语言服务器已停止，已关闭或被替换的 `winc/showDiff`，编辑权限下保存失败。SSH 写入在 -32006 或 -32007 之后结果仍可能未知 |
 | -32008  | 提示正忙                                   | `winc/showPick`、`winc/showInput`、`winc/chooseFile`。插件已有一个选择或输入在等待用户，Winc 正在显示别的列表或对话框，或没有可用的用户操作                                              |
-| -32009  | 没有可用的用户操作                         | `winc/openFolder`、`winc/showTerminal`，或 `winc/showDiff` 要打开新标签或改变文件关联，而用户操作插件之后已超过 5 秒或这次机会已用过                                                                           |
+| -32009  | 没有可用的用户操作                         | `winc/openFolder`、`winc/showTerminal`、要显示终端或保存文档的 `winc/openTerminal`，或 `winc/showDiff` 要打开新标签或改变文件关联，而用户操作插件之后已超过 5 秒或这次机会已用过                                                                           |
 | -32010  | 没有权限                                   | 缺少已批准的进程、文件、编辑、命令或项目权限，路径超出权限范围，`winc/getSecret` 指定的设置没有在清单中声明为机密，`saveToken` 过期或不符，`winc/focus`、`winc/reveal` 的页面被遮挡、没有键盘焦点或不再是交互目标（`winc/reveal` 也接受正在显示的收缩栏页面），`winc/showDiff` 无法确认文件来源 |
 | -32011  | 冲突                                       | `winc/writeFile` 与文件页面的状态冲突，页面保持未保存。`winc/focus`、`winc/reveal` 在输入法组字期间                                                                 |
 | -32012  | 不是可编辑的文本文件                       | 编辑权限下的 `winc/writeFile`                                                                                                                                       |
@@ -294,7 +294,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 - `winc/writeFile` 的普通写入，在同一个窗口内对同一路径按收到的顺序发布。编辑权限下的写入按收到的顺序一条接一条运行。
 - `winc/run`、`winc/readFile`、`winc/writeFile`（不经过编辑权限的磁盘写入）在后台线程执行，它们的应答可能晚于之后发出的其他消息的应答。需要顺序时等待应答再发下一条。
 - 分块读写时，等每一块的应答之后再发下一块。一个进程同时只能有一个分块读和一个分块写在进行（`transfersPerDirection`）。
-- **几条消息只在用户刚刚操作过插件时才被接受。** `winc/openUrl`、`winc/openFile`、`winc/showPick`、`winc/showInput`、`winc/chooseFile`、`winc/openFolder`、`winc/showTerminal` 和需要新开标签的 `winc/showDiff` 要求操作发生在 5 秒之内，`winc/applyEdit` 为 30 秒之内。每次操作只能用一次。Winc 只认在收到这条消息之前记录的操作，已排队的消息也是如此。
+- **几条消息只在用户刚刚操作过插件时才被接受。** `winc/openUrl`、`winc/openFile`、`winc/showPick`、`winc/showInput`、`winc/chooseFile`、`winc/openFolder`、`winc/showTerminal`、要显示终端或保存文档的 `winc/openTerminal` 和需要新开标签的 `winc/showDiff` 要求操作发生在 5 秒之内，`winc/applyEdit` 为 30 秒之内。每次操作只能用一次。Winc 只认在收到这条消息之前记录的操作，已排队的消息也是如此。
 
 ### 队列与背压
 

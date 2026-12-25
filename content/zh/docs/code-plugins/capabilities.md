@@ -227,11 +227,14 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 | 参数 | 类型 | 必需 | 说明 |
 | ---- | ---- | ---- | ---- |
 | `argv` | 字符串数组 | 是 | 程序和参数，规则与 [`winc/run`](#运行程序) 相同 |
-| `cwd` | 对象 | 是 | 工作目录 `{path}`，本机上的绝对路径，不接受 SSH 主机上的文件夹 |
+| `cwd` | 对象 | 否 | 工作目录 `{path}`，本机上的绝对路径，不接受 SSH 主机上的文件夹。省略时用窗口中打开的文件夹，它须在本机上。能力修订 45 之前必须给出 |
 | `env` | 对象 | 否 | 环境变量，值为字符串，至多 128 项（限额名 `terminalEnv`）。不能设置 `PATH` 和 `HOME`。会改变程序查找或程序所加载代码的变量，例如 `NODE_OPTIONS` 和以 `LD_` 开头的名称，需要不限程序的进程权限 |
 | `title` | 字符串 | 否 | 标签的名称，默认为命令行 |
 | `show` | 布尔 | 否 | `true`（默认）时显示终端面板，切换到新标签并交给它焦点。`false` 时标签开在当前标签后面，面板和焦点保持原样 |
+| `save` | 字符串 | 否 | 程序启动前保存什么。`none`（默认）不保存，`file` 保存当前文档，`all` 保存所有有未保存修改的文档。能力修订 45 起支持 |
 
+- `show` 为 `true`，以及 `save` 为 `file` 或 `all` 时，需要最近 5 秒内有一次用户操作，两者合用一次操作。
+- `save` 只保存对应文件在插件权限范围内的文档，其他文档保持未保存，不影响程序启动。有文档无法保存时不打开终端，请求应答错误。
 - 标识在每个进程中从 1 起计数，不会重复使用。插件只能使用自己的进程打开的终端。
 - 一个插件至多持有 32 个终端，含已结束的（限额名 `terminals`）。不再需要的终端应当释放。
 - 插件进程停止时，Winc 结束仍在运行的程序，标签保持打开。有终端在运行的进程不会因空闲而被请求退出。
@@ -259,13 +262,13 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 | ------ | ---- |
 | `-32005` | 插件已持有 32 个终端，或同时进行的 `winc/terminalOutput` 过多 |
 | `-32006` | `cwd` 不是本机上的绝对路径 |
-| `-32602` | 参数有误，缺少 `cwd`，或 `cwd` 是 `remote` 位置 |
-| `-32007` | `cwd` 不是文件夹，终端无法启动，或终端已被用户关闭，或请求等待期间终端被释放 |
-| `-32009` | `winc/showTerminal` 之前的 5 秒内没有用户操作，或这次机会已用过 |
+| `-32602` | 参数有误，或 `cwd` 是 `remote` 位置 |
+| `-32007` | `cwd` 不是文件夹，省略了 `cwd` 而窗口没有打开本机上的文件夹，有文档无法保存，终端无法启动，或终端已被用户关闭，或请求等待期间终端被释放 |
+| `-32009` | `winc/showTerminal`，或者要显示终端或保存文档的 `winc/openTerminal`，之前的 5 秒内没有用户操作，或这次机会已用过 |
 | `-32010` | 权限没有覆盖 `argv`，或标识未知、已释放、属于其他插件 |
 
 ```text
-插件 → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"cwd":{"path":"/work"},"title":"测试","show":false}}
+插件 → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"title":"测试","save":"all"}}
 Winc → 插件  {"jsonrpc":"2.0","id":21,"result":{"id":1}}
 Winc → 插件  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":1,"code":0,"signal":null}}
 ```
@@ -685,6 +688,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `winc/openUrl`、`winc/openFile` | 5 秒 | 消耗一次，没有时被忽略并写入输出记录，见[协议](/docs/code-plugins/protocol.md)和[文本文档](/docs/code-plugins/documents.md) |
 | `winc/openFolder` | 5 秒 | 消耗一次，没有时返回 `-32009` |
 | `winc/showTerminal` | 5 秒 | 消耗一次，没有时返回 `-32009` |
+| 带有 `show` 或 `save` 的 `winc/openTerminal` | 5 秒 | 消耗一次，没有时返回 `-32009` |
 | `winc/applyEdit` | 30 秒 | 消耗一次，没有时返回 `-32004`，见[文本文档](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand`（`winc/lspRequest`） | 30 秒 | 不消耗，没有时返回 `-32004` |
 

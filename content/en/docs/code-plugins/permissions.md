@@ -227,7 +227,7 @@ Ordinary typing in an input box and changes of a control's value do not count.
 | 5 s    | `winc/openUrl`, `winc/openFile` (notifications)                                               | Not executed. The output log gets "Ignored a message: … is only valid within 5 seconds after a click on the plugin, an action or a page you opened, and only once", and it counts as an invalid message |
 | 5 s    | `winc/showPick`, `winc/showInput`, `winc/chooseFile`                                          | Responds with error code `-32008` and does not take focus    |
 | 5 s    | `winc/showDiff`, only when opening a new tab or changing the compared files                   | Responds with error code `-32009`. Updating an already open diff tab by `id` does not need it, as long as the compared files have not changed |
-| 5 s    | `winc/openFolder`, `winc/showTerminal`                                                                             | Responds with error code `-32009`                            |
+| 5 s    | `winc/openFolder`, `winc/showTerminal`, `winc/openTerminal` with `show` or `save`                                                                             | Responds with error code `-32009`                            |
 | 30 s   | `winc/applyEdit`, and `workspace/executeCommand` forwarded through `winc/lspRequest`          | Responds with error code `-32004` with the message "edits are only allowed once within 30 seconds after a click on the plugin, an action or a page you opened" |
 
 The 30-second edit permission covers only the active document at the time of the user action, and the file shown by a
@@ -241,7 +241,7 @@ or edit permission, even if a page is opened or becomes the active page as a res
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Starting the plugin process                                           | A process permission covering `main.command`                                         |
 | `winc/run`                                                            | One process permission covering `argv`                                               |
-| `winc/openTerminal`                                                   | One process permission covering `argv`                                               |
+| `winc/openTerminal`                                                   | One process permission covering `argv`, plus a 5 s user action when it shows the terminal or saves documents |
 | `winc/terminalOutput`, `winc/waitTerminal`, `winc/killTerminal`, `winc/releaseTerminal`, `winc/showTerminal`, `winc/closeTerminal` | The terminal must have been opened by the same process, and `winc/showTerminal` also needs a 5 s user action |
 | `winc/openFolder`                                                     | `file` with the `all` scope, or `projects` for a listed project, plus a 5 s user action |
 | `winc/getProjects`, `winc/projectsChanged`                            | `projects`                                                                           |

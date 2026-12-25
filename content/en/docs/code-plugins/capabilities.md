@@ -231,11 +231,15 @@ Runs a program in a new terminal tab and responds with `{id}`. The program is st
 | Parameter | Type | Required | Description |
 | ---- | ---- | ---- | ---- |
 | `argv` | string array | Yes | The program and its arguments, following the same rules as in [`winc/run`](#running-programs) |
-| `cwd` | object | Yes | The working directory, `{path}`, an absolute folder on this machine. A folder on an SSH host is not accepted |
+| `cwd` | object | No | The working directory, `{path}`, an absolute folder on this machine. A folder on an SSH host is not accepted. When omitted, the folder open in the window is used, which must be on this machine. Required before capability revision 45 |
 | `env` | object | No | Environment variables with string values, at most 128 (limit name `terminalEnv`). `PATH` and `HOME` cannot be set. Variables that change program lookup or the code a program loads, such as `NODE_OPTIONS` or names starting with `LD_`, need an unrestricted process permission |
 | `title` | string | No | The name of the tab. Defaults to the command line |
 | `show` | boolean | No | `true` (the default) shows the terminal panel, switches to the new tab and focuses it. With `false` the tab opens behind the current one, and the panel and the focus stay as they are |
+| `save` | string | No | What to save before the program starts. `none` (the default) saves nothing, `file` saves the current document, and `all` saves every document with unsaved changes. Supported since capability revision 45 |
 
+- `show` set to `true`, and `save` set to `file` or `all`, need a user action within the last 5 seconds. One action is enough for both.
+- `save` covers only documents that belong to a file the plugin has permission to access. Others stay unsaved and do not stop the program from
+  starting. When a document cannot be saved, the terminal does not open and the request returns an error.
 - Identifiers count from 1 in each process and are never reused. A plugin can use only the terminals its own process opened.
 - A plugin holds at most 32 terminals, finished ones included (limit name `terminals`). Release the ones you no longer need.
 - When the plugin process stops, Winc ends the programs that are still running and leaves their tabs open. A process with a running terminal is not asked to exit for being idle.
@@ -263,13 +267,13 @@ Winc sends `{id, code, signal}` once when the program of a terminal ends. `code`
 | ------ | ---- |
 | `-32005` | The plugin already holds 32 terminals, or has too many `winc/terminalOutput` requests in progress |
 | `-32006` | `cwd` is not an absolute path on this machine |
-| `-32602` | A parameter is invalid, `cwd` is missing or `cwd` is a `remote` location |
-| `-32007` | `cwd` is not a folder, the terminal cannot start, or the terminal was closed by the user or released while a request was waiting |
-| `-32009` | `winc/showTerminal` has no user action within the last 5 seconds, or that action has been used |
+| `-32602` | A parameter is invalid, or `cwd` is a `remote` location |
+| `-32007` | `cwd` is not a folder, `cwd` is omitted and the window has no folder on this machine open, a document could not be saved, the terminal cannot start, or the terminal was closed by the user or released while a request was waiting |
+| `-32009` | `winc/showTerminal`, or `winc/openTerminal` that shows the terminal or saves documents, has no user action within the last 5 seconds, or that action has been used |
 | `-32010` | The permissions do not cover `argv`, or the identifier is unknown, released or belongs to another plugin |
 
 ```text
-Plugin → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"cwd":{"path":"/work"},"title":"Tests","show":false}}
+Plugin → Winc  {"jsonrpc":"2.0","id":21,"method":"winc/openTerminal","params":{"argv":["cargo","test"],"title":"Tests","save":"all"}}
 Winc → Plugin  {"jsonrpc":"2.0","id":21,"result":{"id":1}}
 Winc → Plugin  {"jsonrpc":"2.0","method":"winc/terminalExited","params":{"id":1,"code":0,"signal":null}}
 ```
@@ -688,6 +692,7 @@ running the plugin's actions, opening the plugin's pages, clicking the plugin's 
 | `winc/openUrl`, `winc/openFile` | 5 seconds | Consumes one, ignored and written to the output log when there is none, see [Protocol](/docs/code-plugins/protocol.md) and [Text Documents](/docs/code-plugins/documents.md) |
 | `winc/openFolder` | 5 seconds | Consumes one, returns `-32009` when there is none |
 | `winc/showTerminal` | 5 seconds | Consumes one, returns `-32009` when there is none |
+| `winc/openTerminal` with `show` or `save` | 5 seconds | Consumes one, returns `-32009` when there is none |
 | `winc/applyEdit` | 30 seconds | Consumes one, returns `-32004` when there is none, see [Text Documents](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand` (`winc/lspRequest`) | 30 seconds | Does not consume, returns `-32004` when there is none |
 

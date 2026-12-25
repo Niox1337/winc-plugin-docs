@@ -175,7 +175,7 @@ weight: 40
 | 5 秒  | `winc/openUrl`、`winc/openFile`（通知）                                                       | 不执行，在输出记录写「已忽略一条消息：…只在点击插件、运行动作或打开其页面之后的 5 秒内有效，且只能用一次」，计入无效消息 |
 | 5 秒  | `winc/showPick`、`winc/showInput`、`winc/chooseFile`                                          | 应答错误码 `-32008`，不抢占焦点                              |
 | 5 秒  | `winc/showDiff`，仅在打开新标签或改变所比较的文件时                                           | 应答错误码 `-32009`。用 `id` 更新已打开的差异标签，并且比较的文件没有改变时不需要 |
-| 5 秒  | `winc/openFolder`、`winc/showTerminal`                                                                             | 应答错误码 `-32009`                                          |
+| 5 秒  | `winc/openFolder`、`winc/showTerminal`、带有 `show` 或 `save` 的 `winc/openTerminal`                                                                             | 应答错误码 `-32009`                                          |
 | 30 秒 | `winc/applyEdit`，以及经 `winc/lspRequest` 转发的 `workspace/executeCommand`                  | 应答错误码 `-32004`，说明为「修改只在点击插件、运行动作或打开其页面之后的 30 秒内有效，且只能用一次」 |
 
 30 秒的编辑许可只覆盖用户操作时的活动文档，以及该插件打开着的文件页面所显示的文件，且成功修改一次后即用掉。进程退出、
@@ -187,7 +187,7 @@ weight: 40
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | 启动插件进程                                                          | 进程权限覆盖 `main.command`                                                          |
 | `winc/run`                                                            | 一项进程权限覆盖 `argv`                                                              |
-| `winc/openTerminal`                                                   | 一项进程权限覆盖 `argv`                                                              |
+| `winc/openTerminal`                                                   | 一项进程权限覆盖 `argv`，要显示终端或保存文档时另需 5 秒用户操作 |
 | `winc/terminalOutput`、`winc/waitTerminal`、`winc/killTerminal`、`winc/releaseTerminal`、`winc/showTerminal`、`winc/closeTerminal` | 终端须由同一个进程打开，`winc/showTerminal` 另需 5 秒用户操作                                             |
 | `winc/openFolder`                                                     | `all` 范围的 `file`，列表中的项目有 `projects` 即可，另需 5 秒用户操作               |
 | `winc/getProjects`、`winc/projectsChanged`                            | `projects`                                                                           |
