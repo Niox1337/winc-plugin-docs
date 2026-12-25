@@ -59,7 +59,7 @@ The example above is adapted from the official plugin sqlite-viewer, which sends
 The rules are as follows.
 
 - The message body is at most 4 MiB (4194304 bytes). This limit applies only to `winc/render`, `winc/update` and `winc/putImage`, and other messages are at most 1 MiB (1048576 bytes).
-- The message is invalid when `page` is missing, `nodes` is not an array, `tab` is not a non-negative integer, or the position of a document view node does not meet the requirements (see [Document Views and Previews](/docs/code-plugins/document-views.md)). Winc writes one line to the output log, for example
+- The message is invalid when `page` is missing, `nodes` is not an array, `tab` is not a non-negative integer, or the position of a document view or canvas node does not meet the requirements (see [Document Views and Previews](/docs/code-plugins/document-views.md)). Winc writes one line to the output log, for example
   "Ignored a message: invalid parameters for winc/render: "nodes" is missing or has the wrong type", and counts it as an invalid message.
 - A render always replaces the whole page content and is not merged with the old content. When the content is exactly the same as the current content of the tab, Winc keeps the old node tree and only repaints.
 - **Every render decides the page width again.** When `width` is `"wide"`, the column is wide, and otherwise it has the default width.
@@ -94,7 +94,7 @@ The rules are as follows.
 - **The replacement node inherits the identifier of the target.** When it omits `id`, or when its own `id` duplicates that of a node outside the replaced subtree, the `id` of the target is used. When its `id` does not
   duplicate that of any node outside the subtree, it can use its own `id` instead.
 - Duplicate optional identifiers in child nodes are removed and the nodes are kept. When a node that requires an identifier (a button, a link without `url`, an input, an editable code box, a checkbox, a select, a slider,
-  a play control, a tree or a full-page document view) has a missing or duplicate identifier, the whole update is rejected.
+  a play control, a tree, a canvas or a full-page document view) has a missing or duplicate identifier, the whole update is rejected.
 - **A partial update requires a complete new subtree.** When a child node cannot be read, a required identifier cannot be determined, or the content would be truncated by a limit, Winc rejects the whole update, and the page content and input state stay unchanged.
   The only exception is the read-only preview that an editable code box shows when it is too long.
 - When the new subtree cannot be read (a node type or field is invalid, or a node that requires an identifier lacks one or duplicates one inside the new subtree), the message is treated as having invalid parameters (`"node"` is missing or has the wrong type) and counts as an invalid message.
@@ -113,7 +113,7 @@ Any node in a page can carry an `id`, 1 to 128 characters long, not starting wit
 
 | Node | Identifier |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Buttons, links without `url`, inputs, editable code boxes, checkboxes, selects, sliders, play controls, trees, full-page document views | Required and unique. When it is missing or duplicate, a render discards the node and a partial update is rejected |
+| Buttons, links without `url`, inputs, editable code boxes, checkboxes, selects, sliders, play controls, trees, canvases, full-page document views | Required and unique. When it is missing or duplicate, a render discards the node and a partial update is rejected |
 | Other nodes                                                      | Optional. When it is duplicate, a render keeps the node but removes the `id` of the later node |
 
 In addition, the identifier of a control or input cannot end with U+0001 followed by `hi`. Winc uses this suffix internally as the focus key of the upper thumb of a range slider, and a node that uses it is discarded.

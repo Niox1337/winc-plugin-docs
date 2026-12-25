@@ -46,6 +46,7 @@ Winc 按进程发来的节点树绘制。代码插件同样可以使用[用法](
 | [编辑权限与差异](/docs/code-plugins/edit-permission.md) | `edit` 权限、基线、保留与撤销、差异视图 |
 | [文档视图与预览](/docs/code-plugins/document-views.md) | 文档视图、批注、暂存保存和预览页面 |
 | [文档视图的消息](/docs/code-plugins/document-views-protocol.md) | 文档视图各条消息的字段 |
+| [画布](/docs/code-plugins/canvas.md) | 由插件绘制并接收鼠标和按键输入的图片 |
 
 ## 其他能力
 

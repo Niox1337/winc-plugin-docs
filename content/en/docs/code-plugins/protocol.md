@@ -141,19 +141,20 @@ Each key of `capabilities` is as follows.
 | Key               | Type             | Description                                                                                                    |
 | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
 | `revision`        | number           | Capability revision, currently 45. It increases each time a feature is added to the protocol, history in [Capability revisions](#capability-revisions) below |
-| `nodes`           | array of strings | The page node types, including `documentView`, `heading`, `text`, `separator`, `button`, `code`, `link`, `list`, `progress`, `input`, `checkbox`, `select`, `slider`, `play`, `markdown`, `math`, `table`, `image`, `svg`, `animation`, `box`, `tabs`, `tree` |
+| `nodes`           | array of strings | The page node types, including `documentView`, `canvas`, `heading`, `text`, `separator`, `button`, `code`, `link`, `list`, `progress`, `input`, `checkbox`, `select`, `slider`, `play`, `markdown`, `math`, `table`, `image`, `svg`, `animation`, `box`, `tabs`, `tree` |
 | `nodeProperties`  | object           | Keys are node types, values are arrays of the field names that type accepts. A dotted name denotes a field of a tree item, for example `items.text`. For what the fields mean, see [Page Nodes](/docs/code-plugins/nodes.md) |
 | `inputKeys`       | array of strings | The key names an input's `keys` can declare, including `up`, `down`, `tab`, `shift+tab`, `enter`, `escape`     |
 | `changeProperties`| object           | Keys are control types, values are the values the `property` of `winc/change` can take. `checkbox`, `select` and `slider` use `value`, `play` uses `value`, `playing` and `repeat`, `tabs` uses `selected`, and `tree` uses `selected` and `expanded` |
 | `notifications`   | array of strings | The notifications the plugin process can send to Winc, 19 in all                                               |
 | `requests`        | array of strings | The requests the plugin process can send to Winc and get responses to, 33 in all                               |
 | `events`          | array of strings | The notifications Winc sends to the plugin process, 41 in all, including `$/cancelRequest`                     |
-| `hostRequests`    | array of strings | The requests Winc sends to the plugin process, including `winc/save`, `winc/revert`, `winc/viewLayout`, `winc/viewTile`, `winc/viewLayer`, `winc/viewEdit`, `winc/viewMap`, `winc/completion`, `winc/format` |
+| `hostRequests`    | array of strings | The requests Winc sends to the plugin process, including `winc/save`, `winc/revert`, `winc/viewLayout`, `winc/viewTile`, `winc/viewLayer`, `winc/viewEdit`, `winc/viewMap`, `winc/canvasFrame`, `winc/completion`, `winc/format` |
 | `largeMessages`   | array of strings | The methods whose body limit is `limits.message`, including `winc/render`, `winc/update`, `winc/putImage`      |
 | `fields`          | object           | Keys are method names, values are arrays of the optional field names the method supports. A dotted name denotes a nested field, for example `context.path`, `items.label` |
 | `limits`          | object           | The limits. For keys, values and meanings, see [Protocol Limits](/docs/code-plugins/limits.md)                 |
 | `builtinIcons`    | array of strings | The names of the built-in icons, without the `winc:` prefix                                                    |
 | `documentView`    | object           | Document view capabilities, including `version`, `placements`, `formats`, `features`, `limits`, see [Document Views and Previews](/docs/code-plugins/document-views.md) |
+| `canvas`          | object           | Canvas capabilities, including `version`, `placements`, `formats`, `limits`, see [Canvas](/docs/code-plugins/canvas.md) |
 | `fileMarkRemoval` | boolean          | When `true`, an entry of `winc/setFileMarks` with `kind` set to `null` removes only the mark of that file      |
 
 ### Capability revisions
@@ -179,7 +180,7 @@ Each key of `capabilities` is as follows.
 | 42       | `folders` of `winc/initialize`, the `winc/foldersChanged`, `winc/filesChanged`, `winc/selectionChanged` and `winc/decorationClicked` events, the `winc/watchFiles`, `winc/getSecret`, `winc/showTerminal` and `winc/closeTerminal` requests, and the `winc/watchSelection`, `winc/setBadge`, `winc/setDecorations` and `winc/setDiagnostics` notifications |
 | 43       | The `projects` permission, the `winc/getProjects` request, the `winc/projectsChanged` and `winc/message` events, the `winc/postMessage` notification, `main.messages`, `window` of `winc/initialize`, and `winc/openFolder` for listed projects |
 | 44       | The `tree` node, and `item` of the `winc/click` and `winc/change` events                                            |
-| 45       | The `winc/setSelection` request, `layoutRevision` of `documentView`, `main.documentPatterns`, SVG files, `color`, `tooltipIcon`, `tooltipIconColor` and `menu` in `winc/setDecorations`, `item` of the `winc/decorationClicked` event, and `save` and an optional `cwd` in `winc/openTerminal` |
+| 45       | The [canvas](/docs/code-plugins/canvas.md) with the `canvas` node, `winc/canvasFrame` and `winc/redrawCanvas`, the `winc/setSelection` request, `layoutRevision` of `documentView`, `main.documentPatterns`, SVG files, `color`, `tooltipIcon`, `tooltipIconColor` and `menu` in `winc/setDecorations`, `item` of the `winc/decorationClicked` event, and `save` and an optional `cwd` in `winc/openTerminal` |
 
 Use `fields` to detect optional fields. For example, `fields["winc/click"]` is currently `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`, and older versions of Winc lack some of those names, so a plugin should not depend on them.
 
@@ -273,7 +274,7 @@ The requests that can be cancelled are `winc/run`, `winc/readFile`, `winc/showDi
 
 Cancellation is only advisory. If the request has already finished or the identifier is unknown, cancellation has no effect and the response arrives as usual. Cancellation does not undo side effects that have already happened, such as a write that has started. When the type, range or length of `id` is invalid, the notification counts as an invalid message. Stopping the plugin process cancels all of its requests.
 
-In the other direction, when a completion or document view request is superseded by a newer one, or a `winc/format` request times out or is cancelled, Winc sends the same `$/cancelRequest` to the plugin process, with `params.id` being Winc's request identifier. The plugin process can abandon the request or respond as usual. The reply can be a result or the error code -32800, and Winc ignores a late response. When the official library `winc-plugin` receives `$/cancelRequest`, it sets the cancellation flag of the matching request, and the request's handler checks the flag and responds with -32800.
+In the other direction, when a completion or document view request is superseded by a newer one, a `winc/canvasFrame` request times out or its canvas is hidden, or a `winc/format` request times out or is cancelled, Winc sends the same `$/cancelRequest` to the plugin process, with `params.id` being Winc's request identifier. The plugin process can abandon the request or respond as usual. The reply can be a result or the error code -32800, and Winc ignores a late response. When the official library `winc-plugin` receives `$/cancelRequest`, it sets the cancellation flag of the matching request, and the request's handler checks the flag and responds with -32800.
 
 ## Ordering and queuing
 
@@ -511,7 +512,7 @@ The four tables below list every message in the protocol. `$/cancelRequest` appe
 | `winc/connectionChanged`   | The connection state of the SSH host of the workspace changed                    | [This page](#wincconnectionchanged) |
 | `winc/action`              | The user ran an action that points to `main:`                                    | [This page](#wincaction) |
 | `winc/exit`                | Asks the plugin process to exit, then closes standard input                      | [This page](#exit) |
-| `$/cancelRequest`          | Cancels a completion, formatting or document view request sent by Winc           | This page                                                  |
+| `$/cancelRequest`          | Cancels a completion, formatting, document view or canvas request sent by Winc   | This page                                                  |
 | `winc/pageOpened`          | A page tab opened                                                                | [Pages](/docs/code-plugins/pages.md#wincpageopened) |
 | `winc/pageClosed`          | A page tab closed                                                                | [Pages](/docs/code-plugins/pages.md#wincpageclosed) |
 | `winc/pageMoved`           | The file of a file page was renamed or moved                                     | [Pages](/docs/code-plugins/pages.md#wincpagemoved) |
@@ -555,6 +556,7 @@ The plugin process must respond to these requests, and all of them are in `capab
 | `winc/viewLayer`    | Read the layers of one page of a document view    | [Document View Messages](/docs/code-plugins/document-views-protocol.md#wincviewlayer) |
 | `winc/viewEdit`     | Perform one edit on the annotations of a document view | [Document View Messages](/docs/code-plugins/document-views-protocol.md#wincviewedit) |
 | `winc/viewMap`      | Map positions between a document view and the source text | [Document View Messages](/docs/code-plugins/document-views-protocol.md#wincviewmap) |
+| `winc/canvasFrame`  | Draw the picture of a canvas and receive its input | [Canvas](/docs/code-plugins/canvas.md#winccanvasframe) |
 | `winc/completion`   | Request code completion from a process that declared completion | [Completion](/docs/code-plugins/completion.md#the-winccompletion-request) |
 | `winc/format`       | Request the edits that format a document from a process that declared formatting | [Formatting](/docs/code-plugins/formatting.md#the-wincformat-request) |
 
@@ -577,6 +579,7 @@ All of these notifications are in `capabilities.notifications` and have no respo
 | `winc/setColors`    | Colors text ranges in a tracked document          | [Colors and Change Markers](/docs/code-plugins/decorations.md#colors) |
 | `winc/setStatus`    | Sets or removes a text item on the status bar     | [Other Capabilities](/docs/code-plugins/capabilities.md#status-bar) |
 | `winc/setBadge`     | Shows or removes the dot on the icon of a sidebar page | [Other Capabilities](/docs/code-plugins/capabilities.md#wincsetbadge) |
+| `winc/redrawCanvas` | Asks for a new picture of a canvas                | [Canvas](/docs/code-plugins/canvas.md#wincredrawcanvas) |
 | `winc/watchSelection` | Turns `winc/selectionChanged` on or off         | [Text Documents](/docs/code-plugins/documents.md#wincwatchselection) |
 | `winc/setDiagnostics` | Reports problems in files                       | [Other Capabilities](/docs/code-plugins/capabilities.md#problems) |
 | `winc/postMessage`  | Sends a message to the same plugin in other windows | [Other Capabilities](/docs/code-plugins/capabilities.md#wincpostmessage) |

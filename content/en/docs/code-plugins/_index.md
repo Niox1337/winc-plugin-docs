@@ -48,6 +48,7 @@ the later pages when you need the parameters of a particular kind of message.
 | [Edit Permission and Diffs](/docs/code-plugins/edit-permission.md) | The `edit` permission, baselines, keep and undo, the diff view |
 | [Document Views and Previews](/docs/code-plugins/document-views.md) | Document views, annotations, staged saves and preview pages |
 | [Document View Messages](/docs/code-plugins/document-views-protocol.md) | The fields of each document view message |
+| [Canvas](/docs/code-plugins/canvas.md) | A picture drawn by the plugin that receives mouse and key input |
 
 ## Other capabilities
 

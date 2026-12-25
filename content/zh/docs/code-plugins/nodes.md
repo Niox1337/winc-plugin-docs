@@ -10,7 +10,7 @@ weight: 110
 本章分为三页。
 
 - 本页讲节点树的通用规则，包括类型一览、标识 `id`、字段的读取方式、单位和颜色、图标、各项上限、事件，
-  以及布局节点 `box`、`tabs`、`tree`、`separator` 和 `documentView`。
+  以及布局节点 `box`、`tabs`、`tree`、`separator`、`documentView` 和 `canvas`。
 - [内容节点](/docs/code-plugins/nodes-content.md)讲显示内容的节点，包括文字、代码、链接、列表、进度条、
   Markdown、公式、表格、图片、矢量图和动画。
 - [控件节点](/docs/code-plugins/nodes-controls.md)讲可以交互的节点，包括按钮、输入框、复选框、选择框、滑块和播放控件，
@@ -44,6 +44,7 @@ weight: 110
 | `type`         | 作用                                   | 必须有 `id` | 发出的事件                           |
 | -------------- | -------------------------------------- | ----------- | ------------------------------------ |
 | `documentView` | 由插件按视口提供图像的文档视图         | 是          | `winc/click`（文档内链接）           |
+| `canvas`       | 由插件绘制并接收输入的图片             | 是          | 无，输入随 `winc/canvasFrame` 到达   |
 | `heading`      | 标题                                   | 否          | 无                                   |
 | `text`         | 段落，可带样式、等宽或色调             | 否          | `winc/click`（文字段中的标识链接）   |
 | `separator`    | 分隔线                                 | 否          | 无                                   |
@@ -133,7 +134,7 @@ weight: 110
 | 类型不对         | 在渲染中，`id` 不是字符串或不合法时按没有 `id` 处理。在 `winc/update` 的替换节点中会使替换被拒绝 |
 
 需要 `id` 的节点是 `button`、无 `url` 的 `link`、`checkbox`、`select`、`slider`、`play`、`input`、可编辑的
-`code`、`tree` 和 `documentView`。它们缺少合法的 `id`，或者 `id` 与前面的节点重复时，被丢弃。
+`code`、`tree`、`documentView` 和 `canvas`。它们缺少合法的 `id`，或者 `id` 与前面的节点重复时，被丢弃。
 
 不需要 `id` 的节点重复使用已有的 `id` 时，节点保留，但去掉 `id`。也就是说，先出现的节点拥有这个 `id`。
 
@@ -191,7 +192,7 @@ weight: 110
 
 | 量                         | 单位                                        |
 | -------------------------- | ------------------------------------------- |
-| 间距 `gap`、`maxHeight`、图片和动画的 `width`、`height`、热点坐标、文档视图的 `height` | 逻辑像素（随系统缩放换算为物理像素） |
+| 间距 `gap`、`maxHeight`、图片和动画的 `width`、`height`、热点坐标、文档视图和画布的 `height` | 逻辑像素（随系统缩放换算为物理像素） |
 | `play` 的 `interval`、动画的 `durations` | 毫秒                          |
 | `progress` 的 `value`      | 0 到 1 的小数                               |
 | `slider`、`play` 的 `min`、`max`、`step`、`value` | 由插件自定的数值，没有单位   |
@@ -604,10 +605,19 @@ winc/click {"page":"files","tab":12,"id":"changes","item":"target"}
 
 - 必须有合法的、唯一的 `id`，否则被丢弃。
 - 没有 `height` 时占满可用区域，此时它必须是页面顶层唯一的节点。
-- 有 `height`（96 到 4096 的整数，逻辑像素）时可以嵌入页面，放在顶层或容器中，页面中最多 8 个。
+- 有 `height`（96 到 4096 的整数，逻辑像素）时可以嵌入页面，放在顶层或容器中，页面中连同画布最多 8 个。
 - 嵌套在容器中而没有 `height` 的 `documentView` 被丢弃。
 - 它不能有 `children`。
 
 ```json
 {"type": "documentView", "id": "output", "version": 1, "formats": ["rgbaFile", "rgbaBase64"], "features": ["text", "links"], "height": 360}
+```
+
+### canvas
+
+`canvas` 显示插件绘制的一幅图片，并把鼠标、滚轮、捏合和按键输入交给插件，用于 3D 模型、关系图和地图这类内容。字段和
+消息见[画布](/docs/code-plugins/canvas.md)。`id`、`height` 和位置的规则与 `documentView` 相同。
+
+```json
+{"type": "canvas", "id": "model", "version": 1, "formats": ["rgbaFile", "rgbaBase64"], "height": 320, "label": "齿轮"}
 ```

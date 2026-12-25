@@ -10,7 +10,7 @@ For how events are delivered, see [Page Events and Focus](/docs/code-plugins/eve
 This chapter has three pages.
 
 - This page covers the general rules of the node tree, including the list of types, the identifier `id`, how fields are read, units and colors, icons, the limits, events,
-  and the layout nodes `box`, `tabs`, `tree`, `separator` and `documentView`.
+  and the layout nodes `box`, `tabs`, `tree`, `separator`, `documentView` and `canvas`.
 - [Content Nodes](/docs/code-plugins/nodes-content.md) covers the nodes that display content, including text, code, links, lists, progress bars,
   Markdown, formulas, tables, images, vector graphics and animation.
 - [Control Nodes](/docs/code-plugins/nodes-controls.md) covers the nodes the user can interact with, including buttons, input fields, checkboxes, select boxes, sliders and playback controls,
@@ -44,6 +44,7 @@ A node whose `type` is a value other than those in the table below is discarded.
 | `type`         | Purpose                                | Requires `id` | Events it sends                      |
 | -------------- | -------------------------------------- | ----------- | ------------------------------------ |
 | `documentView` | A document view whose images the plugin supplies per viewport | Yes | `winc/click` (links inside the document) |
+| `canvas`       | A picture that the plugin draws and that receives input | Yes | None. Input arrives with `winc/canvasFrame` |
 | `heading`      | Heading                                | No          | None                                 |
 | `text`         | Paragraph, with optional styles, monospace or tone | No | `winc/click` (identifier links in text spans) |
 | `separator`    | Divider                                | No          | None                                 |
@@ -133,7 +134,7 @@ to keep the scroll position and focus during updates.
 | Wrong type       | In rendering, an `id` that is not a string or is invalid is treated as no `id`. In the replacement node of `winc/update` it causes the replacement to be rejected |
 
 The nodes that require an `id` are `button`, `link` without `url`, `checkbox`, `select`, `slider`, `play`, `input`, editable
-`code`, `tree` and `documentView`. They are discarded when they lack a valid `id`, or when the `id` duplicates that of an earlier node.
+`code`, `tree`, `documentView` and `canvas`. They are discarded when they lack a valid `id`, or when the `id` duplicates that of an earlier node.
 
 When a node that does not require an `id` reuses an existing `id`, the node is kept but its `id` is removed. That is, the node that appears first owns the `id`.
 
@@ -191,7 +192,7 @@ The `alt` of images and vector graphics is the replacement text used when the im
 
 | Quantity                   | Unit                                        |
 | -------------------------- | ------------------------------------------- |
-| Spacing `gap`, `maxHeight`, `width` and `height` of images and animations, hotspot coordinates, `height` of a document view | Logical pixels (converted to physical pixels by the system display scale) |
+| Spacing `gap`, `maxHeight`, `width` and `height` of images and animations, hotspot coordinates, `height` of a document view or canvas | Logical pixels (converted to physical pixels by the system display scale) |
 | `interval` of `play`, `durations` of an animation | Milliseconds                  |
 | `value` of `progress`      | A decimal from 0 to 1                       |
 | `min`, `max`, `step` and `value` of `slider` and `play` | Numbers defined by the plugin, with no unit |
@@ -604,10 +605,19 @@ follows these rules.
 
 - It must have a valid and unique `id`, otherwise it is discarded.
 - Without `height` it fills the available area, and it must then be the only node at the top level of the page.
-- With `height` (an integer from 96 to 4096, in logical pixels) it can be embedded in a page, at the top level or in a container, with at most 8 in a page.
+- With `height` (an integer from 96 to 4096, in logical pixels) it can be embedded in a page, at the top level or in a container, with at most 8 in a page, canvases included.
 - A `documentView` nested in a container without `height` is discarded.
 - It cannot have `children`.
 
 ```json
 {"type": "documentView", "id": "output", "version": 1, "formats": ["rgbaFile", "rgbaBase64"], "features": ["text", "links"], "height": 360}
+```
+
+### canvas
+
+`canvas` shows one picture that the plugin draws, and passes mouse, wheel, pinch and key input to the plugin. It suits 3D models, graphs, maps and similar content. The fields and
+messages are covered in [Canvas](/docs/code-plugins/canvas.md). The rules for `id`, `height` and placement are the same as for `documentView`.
+
+```json
+{"type": "canvas", "id": "model", "version": 1, "formats": ["rgbaFile", "rgbaBase64"], "height": 320, "label": "Gear wheel"}
 ```

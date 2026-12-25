@@ -141,19 +141,20 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
 | `revision`        | 数字     | 能力修订号，目前为 45，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
-| `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs`、`tree` |
+| `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`canvas`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs`、`tree` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，带点号的名称表示树的项的字段，例如 `items.text`，字段含义见[页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名，包括 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
 | `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值。`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected`，`tree` 为 `selected`、`expanded` |
 | `notifications`   | 字符串数组 | 插件进程可以发给 Winc 的通知，共 19 个                                                                 |
 | `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 33 个                                                       |
 | `events`          | 字符串数组 | Winc 发给插件进程的通知，共 41 个，含 `$/cancelRequest`                                                |
-| `hostRequests`    | 字符串数组 | Winc 发给插件进程的请求，包括 `winc/save`、`winc/revert`、`winc/viewLayout`、`winc/viewTile`、`winc/viewLayer`、`winc/viewEdit`、`winc/viewMap`、`winc/completion`、`winc/format` |
+| `hostRequests`    | 字符串数组 | Winc 发给插件进程的请求，包括 `winc/save`、`winc/revert`、`winc/viewLayout`、`winc/viewTile`、`winc/viewLayer`、`winc/viewEdit`、`winc/viewMap`、`winc/canvasFrame`、`winc/completion`、`winc/format` |
 | `largeMessages`   | 字符串数组 | 正文上限为 `limits.message` 的方法，包括 `winc/render`、`winc/update`、`winc/putImage`                      |
 | `fields`          | 对象     | 键为方法名，值为这个方法支持的可选字段名数组，带点的名称表示嵌套字段，例如 `context.path`、`items.label` |
 | `limits`          | 对象     | 各项限额，键、值和含义见[协议限额](/docs/code-plugins/limits.md)                     |
 | `builtinIcons`    | 字符串数组 | 内置图标的名称，不含 `winc:` 前缀                                                                      |
 | `documentView`    | 对象     | 文档视图的能力，包括 `version`、`placements`、`formats`、`features`、`limits`，见[文档视图与预览](/docs/code-plugins/document-views.md) |
+| `canvas`          | 对象     | 画布的能力，包括 `version`、`placements`、`formats`、`limits`，见[画布](/docs/code-plugins/canvas.md) |
 | `fileMarkRemoval` | 布尔值   | 为 `true` 时，`winc/setFileMarks` 的某一项把 `kind` 写成 `null` 可以只移除这个文件的标记                |
 
 ### 能力修订
@@ -179,7 +180,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 42   | `winc/initialize` 的 `folders`，`winc/foldersChanged`、`winc/filesChanged`、`winc/selectionChanged`、`winc/decorationClicked` 事件，`winc/watchFiles`、`winc/getSecret`、`winc/showTerminal`、`winc/closeTerminal` 请求，以及 `winc/watchSelection`、`winc/setBadge`、`winc/setDecorations`、`winc/setDiagnostics` 通知 |
 | 43   | `projects` 权限，`winc/getProjects` 请求，`winc/projectsChanged` 与 `winc/message` 事件，`winc/postMessage` 通知，`main.messages`，`winc/initialize` 的 `window`，以及用 `winc/openFolder` 打开列表中的项目 |
 | 44   | `tree` 节点，以及 `winc/click` 与 `winc/change` 事件的 `item` |
-| 45   | `winc/setSelection` 请求，`documentView` 的 `layoutRevision`，`main.documentPatterns`，`winc/setDecorations` 的 SVG 文件、`color`、`tooltipIcon`、`tooltipIconColor` 与 `menu`，`winc/decorationClicked` 事件的 `item`，以及 `winc/openTerminal` 的 `save` 和可以省略的 `cwd` |
+| 45   | [画布](/docs/code-plugins/canvas.md)，包括 `canvas` 节点、`winc/canvasFrame` 和 `winc/redrawCanvas`，`winc/setSelection` 请求，`documentView` 的 `layoutRevision`，`main.documentPatterns`，`winc/setDecorations` 的 SVG 文件、`color`、`tooltipIcon`、`tooltipIconColor` 与 `menu`，`winc/decorationClicked` 事件的 `item`，以及 `winc/openTerminal` 的 `save` 和可以省略的 `cwd` |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
@@ -273,7 +274,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 
 取消只是建议性的。请求已经完成，或者标识未知，取消没有任何作用，应答照常到达。取消不会撤销已经发生的副作用，例如已经开始的写入。`id` 的类型、范围或长度无效时，这条通知计为无效消息。停止插件进程会取消它的全部请求。
 
-反过来，Winc 在补全和文档视图的请求被新请求取代时，以及 `winc/format` 请求超时或被取消时，向插件进程发送同样的 `$/cancelRequest`，`params.id` 是 Winc 的请求标识。插件进程可以放弃这个请求，也可以照常应答。回复可以是结果，也可以是错误码 -32800，Winc 忽略晚到的应答。官方库 `winc-plugin` 在收到 `$/cancelRequest` 时设置对应请求的取消标志，请求的处理函数检查这个标志并以 -32800 应答。
+反过来，Winc 在补全和文档视图的请求被新请求取代时，`winc/canvasFrame` 请求超时或画布被隐藏时，以及 `winc/format` 请求超时或被取消时，向插件进程发送同样的 `$/cancelRequest`，`params.id` 是 Winc 的请求标识。插件进程可以放弃这个请求，也可以照常应答。回复可以是结果，也可以是错误码 -32800，Winc 忽略晚到的应答。官方库 `winc-plugin` 在收到 `$/cancelRequest` 时设置对应请求的取消标志，请求的处理函数检查这个标志并以 -32800 应答。
 
 ## 顺序与排队
 
@@ -510,7 +511,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/connectionChanged`   | 工作区所在 SSH 主机的连接状况变化                                   | [本页](#wincconnectionchanged) |
 | `winc/action`              | 用户运行了指向 `main:` 的动作                                       | [本页](#wincaction) |
 | `winc/exit`                | 请求插件进程退出，随后关闭标准输入                                  | [本页](#退出) |
-| `$/cancelRequest`          | 取消 Winc 发出的补全、格式化或文档视图请求                          | 本页                                                       |
+| `$/cancelRequest`          | 取消 Winc 发出的补全、格式化、文档视图或画布请求                    | 本页                                                       |
 | `winc/pageOpened`          | 一个页面标签打开                                                    | [页面](/docs/code-plugins/pages.md#wincpageopened) |
 | `winc/pageClosed`          | 一个页面标签关闭                                                    | [页面](/docs/code-plugins/pages.md#wincpageclosed) |
 | `winc/pageMoved`           | 文件页面的文件被重命名或移动                                        | [页面](/docs/code-plugins/pages.md#wincpagemoved) |
@@ -554,6 +555,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/viewLayer`    | 读取文档视图某一页的图层                          | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewlayer) |
 | `winc/viewEdit`     | 对文档视图的批注执行一次编辑                      | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewedit) |
 | `winc/viewMap`      | 在文档视图和源文本之间映射位置                    | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewmap) |
+| `winc/canvasFrame`  | 绘制画布的图片并接收输入                          | [画布](/docs/code-plugins/canvas.md#winccanvasframe) |
 | `winc/completion`   | 向声明了补全的进程请求代码补全                    | [补全](/docs/code-plugins/completion.md#请求-winccompletion) |
 | `winc/format`       | 向声明了格式化的进程请求格式化文档的修改          | [格式化](/docs/code-plugins/formatting.md#请求-wincformat) |
 
@@ -576,6 +578,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/setColors`    | 给跟踪的文档的文字范围着色                        | [颜色与改动标记](/docs/code-plugins/decorations.md#颜色) |
 | `winc/setStatus`    | 设置或移除状态栏上的文字项                        | [其他能力](/docs/code-plugins/capabilities.md#状态栏) |
 | `winc/setBadge`     | 显示或移除侧栏页面图标上的圆点                    | [其他能力](/docs/code-plugins/capabilities.md#wincsetbadge) |
+| `winc/redrawCanvas` | 要求画布的一幅新图片                              | [画布](/docs/code-plugins/canvas.md#wincredrawcanvas) |
 | `winc/watchSelection` | 开启或关闭 `winc/selectionChanged`              | [文本文档](/docs/code-plugins/documents.md#wincwatchselection) |
 | `winc/setDiagnostics` | 报告文件中的问题                                | [其他能力](/docs/code-plugins/capabilities.md#问题) |
 | `winc/postMessage`  | 向其他窗口中的同一插件发送消息                    | [其他能力](/docs/code-plugins/capabilities.md#wincpostmessage) |

@@ -236,7 +236,7 @@ Sent when the control that has keyboard focus in the page changes.
 {"jsonrpc":"2.0","method":"winc/focused","params":{"page":"agent","tab":31,"id":"prompt"}}
 ```
 
-- **Only controls that have an `id` are reported.** These are buttons, links without `url`, inputs, checkboxes, selects, sliders, play controls, tab groups, trees, animations, and nodes with `activate`.
+- **Only controls that have an `id` are reported.** These are buttons, links without `url`, inputs, checkboxes, selects, sliders, play controls, tab groups, trees, animations, canvases, and nodes with `activate`.
 - The focus counts only when the keyboard belongs to this page. When the page is covered, the window loses focus, the settings page or a dialog is open, or the page is closed, `null` is reported.
 - Before sending, the `winc/input` of that tab that has not been sent yet is sent first, so the plugin never sees the focus move away before it sees the text of the earlier input.
 - It is sent only when the focus actually changes. The two thumbs of a range slider share the identifier of the control.
@@ -271,12 +271,12 @@ and a preview page receives keys when it occupies the pane alone or the most rec
 | Up, Down                    | Scrolls two lines, or moves the selection when focus is on a tree                               |
 | PageUp, PageDown, Space     | Scrolls by ninety percent of the visible height of the page. Shift+Space scrolls up. When focus is on a control, Space acts on the control. On a tree, PageUp and PageDown move the selection by one screen |
 | Home, End                   | Scrolls to either end, unless the focused control uses these keys itself                        |
-| Tab, Shift+Tab              | Moves focus in document order among buttons, links, inputs, controls, tab groups, trees, animations and activatable nodes, wrapping around at the ends |
+| Tab, Shift+Tab              | Moves focus in document order among buttons, links, inputs, controls, tab groups, trees, animations, canvases and activatable nodes, wrapping around at the ends |
 | Enter                       | Activates the focused node. A button sends `winc/click`, an activatable node sends `winc/activate`, a collapsible panel expands or collapses, and a tree acts as if the selected row were clicked |
 | Left, Right                 | Switches child nodes when focus is on a tab group, steps frames back and forth on an animation, adjusts the value on a slider, and collapses or expands an item on a tree |
 | Esc                         | Removes focus and the selection. In an input or code box it only leaves editing, and that input remains the starting point for Tab |
 
-Keys with Ctrl, Alt or Cmd are not handled by the page. When a sidebar page, section page, panel page or dock page has no focused node and Esc is pressed, keyboard focus returns to the editor area.
+A focused [canvas](/docs/code-plugins/canvas.md#keyboard) receives all of these keys except Tab and Esc, and characters too. Keys with Ctrl, Alt or Cmd are not handled by the page. When a sidebar page, section page, panel page or dock page has no focused node and Esc is pressed, keyboard focus returns to the editor area.
 
 The key points are as follows.
 
