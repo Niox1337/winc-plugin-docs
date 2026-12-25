@@ -6,9 +6,10 @@ weight: 55
 Each entry in `debuggers` provides a debug adapter for a language. Winc talks to it over the Debug Adapter Protocol
 (DAP). Requires Winc 0.3.978 or later.
 
-Debugging is an experimental module and is off by default. Adapters provided by plugins are used only after the
-"Debugger" module is turned on in "Settings". Winc's own language plugins provide the types `python`, `go`, `node` and
-`lldb`, and Winc offers to install a missing one when debugging starts. Other plugins provide further types.
+Debugging is experimental. From Winc 0.4.0 it is available as soon as a plugin that provides an adapter is turned on, and
+it needs the "Terminal" module. Earlier versions also need the "Debugger" module in "Settings". Winc's own language
+plugins provide the types `python`, `go`, `node` and `lldb`, and Winc offers to install a missing one when debugging
+starts. Other plugins provide further types.
 
 | Field       | Type            | Required | Description                                                                 |
 | ----------- | --------------- | -------- | --------------------------------------------------------------------------- |
@@ -224,4 +225,4 @@ repository. Users can set the command of an adapter for their own machine in `de
 ```
 
 `acme-ruby-dap` stands for any debug adapter that communicates over standard input and standard output. With the
-plugin and the "Debugger" module turned on, open a Ruby file to start debugging it.
+plugin and the "Terminal" module turned on, open a Ruby file to start debugging it.

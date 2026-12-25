@@ -29,8 +29,8 @@ permission.
   inside the corresponding distribution, and a remote project runs it on the remote host. The program is looked
   up in the `PATH` of the user's login shell on that host, so `command` should be a program name and not an
   absolute path on the local machine.
-- A server provided by a plugin is used only when the "Language Server" module is on, and it starts under the
-  same rules as a server entered in settings.
+- A server provided by a plugin is used once the plugin is turned on, and it starts under the same rules as a
+  server entered in settings. Versions before 0.4.0 also need the "Language Server" module to be on.
 - When the user has already set a server command for the language, the user's command is used. See
   [Priority and Conflicts](/docs/usage/priority.md).
 - When the manifest has `requires`, those programs are looked up before the server starts. See
