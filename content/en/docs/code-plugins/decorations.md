@@ -220,25 +220,68 @@ Each item needs a `text` or an `icon`.
 | ---- | ---- | ---- | ---- |
 | `line` | integer | yes | The line, counted from 1 |
 | `text` | string | no | Text after the end of the line, on one line and at most 200 characters (limit name `decorationText`) |
-| `icon` | string | no | A built-in icon `winc:<name>`, see [Icons](/docs/code-plugins/nodes.md#icons). SVG files are not accepted |
+| `icon` | string | no | A built-in icon `winc:<name>`, or the path of an SVG file in the plugin folder such as `icons/run.svg`, see [Icons](/docs/code-plugins/nodes.md#icons). One message can use at most 64 different files (limit name `decorationIcons`). SVG files are supported since capability revision 45 |
 | `tone` | string | no | The color, `info`, `success`, `warning` or `error`. Muted text color when omitted |
+| `color` | string | no | The color of the text and the icon, see [Decoration colors](#decoration-colors). It takes precedence over `tone`. Supported since capability revision 45 |
 | `tooltip` | string | no | Shown while the pointer is over the item, at most 1000 characters (limit name `decorationTooltip`), with line breaks preserved |
+| `tooltipIcon` | string | no | An icon at the start of the tooltip, with the same values as `icon`. Shown only when the item has a `tooltip`. Supported since capability revision 45 |
+| `tooltipIconColor` | string | no | The color of `tooltipIcon`, with the same values as `color`. The color of the item when omitted. Supported since capability revision 45 |
 | `id` | string | no | Makes the item clickable. It is sent back with `winc/decorationClicked` |
+| `menu` | array | no | A menu that opens when the item is clicked, at most 32 items (limit name `decorationMenu`), see [Menus of decorations](#menus-of-decorations). Needs an `id`. Supported since capability revision 45 |
 
 - The text does not change how lines wrap or how far the editor scrolls. It is cut to the space that is left, comes after the inline message
   of a problem and before the inline blame, and is not shown on folded lines.
 - The icon uses the place of bookmarks. A bookmark, the quick fix bulb and the send button of an `.http` request take precedence, and the
-  icon takes precedence over the dot of a problem. When a line has several icons, the first one is shown. Icons are hidden together with the
-  line numbers.
+  icon takes precedence over the dot of a problem. When a line has several icons, the first one is shown, see
+  [Several icons on a line](#several-icons-on-a-line). Icons are hidden together with the line numbers.
+- An SVG icon uses only the opacity of its shapes and is drawn in the color of the item. It is read in the background and appears once it is
+  loaded. When the file cannot be read, the icon is not shown and the output log says so.
 - Text cannot be placed above a line.
 - When the revision is behind the current revision of the document, the items shift along with later edits, and items on lines covered by
   those edits are hidden until the plugin sends new ones. An older revision than one accepted earlier is silently ignored.
 - When the plugin does not track the document, the message is ignored and the output log says so.
 - When the document closes or the process stops, the items are cleared.
 
+### Decoration colors
+
+`color` and `tooltipIconColor` accept the following values. Every value except `#rrggbb` follows the theme.
+
+| Value | Color |
+| ---- | ---- |
+| `info`, `success`, `warning`, `error` | The same colors as `tone` |
+| `text`, `muted`, `accent` | The text, muted text and accent colors of the theme |
+| `added`, `modified`, `deleted` | The Git change colors of the theme |
+| `ansi:<name>` | A terminal color of the theme, such as `ansi:brightBlue` |
+| `#rrggbb` | A fixed color |
+
+### Menus of decorations
+
+Each item of `menu` has the following fields.
+
+| Field | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `id` | string | yes | Identifier of the menu item, sent back as `item` in `winc/decorationClicked` |
+| `title` | string | yes | Text of the menu item, on one line and at most 200 characters |
+| `icon` | string | no | An icon with the same values as the `icon` of a decoration |
+| `disabled` | boolean | no | `true` shows the item in gray, and it cannot be chosen. Default `false` |
+
+An item with a `menu` does not send `winc/decorationClicked` when it is clicked, only when the user chooses a menu item. An empty array is
+the same as no menu.
+
+### Several icons on a line
+
+When more than one decoration on a line has an icon, from one plugin or from several, only the first icon is drawn, and a small dot beside
+it marks the others.
+
+- The tooltip lists the tooltips of the first 5 of these decorations, and then the number of actions when there is more than one.
+- A click opens one menu with the actions of all of them. A separator divides the plugins. A decoration with a `menu` contributes its menu
+  items, and one with only an `id` contributes one item, named after the first line of its `tooltip`, or else its `text` or its `id`.
+- The chosen action is sent only to the plugin it belongs to.
+
 ### `winc/decorationClicked`
 
-Sent when the user clicks an item that has an `id`. The click counts as the user using the plugin.
+Sent when the user clicks an item that has an `id`, or chooses an item in its menu. The click or the choice counts as the user using the
+plugin.
 
 | Field | Type | Description |
 | ---- | ---- | ---- |
@@ -246,10 +289,11 @@ Sent when the user clicks an item that has an `id`. The click counts as the user
 | `revision` | integer | The current revision of the document |
 | `line` | integer | The line of the item in the current text, counted from 1 |
 | `id` | string | The `id` of the item |
+| `item` | string | The `id` of the chosen menu item, present only when the item has a `menu`. Supported since capability revision 45 |
 
 ```text
-Plugin → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"Run this test","id":"test:adds"},{"line":12,"text":"passed in 14 ms"}]}}
-Winc → Plugin  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds"}}
+Plugin → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"Run this test","id":"test:adds","menu":[{"id":"run","title":"Run Test","icon":"winc:run"},{"id":"debug","title":"Debug Test"}]},{"line":12,"text":"passed in 14 ms"}]}}
+Winc → Plugin  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds","item":"run"}}
 ```
 
 ## Limits shared by colors and marks

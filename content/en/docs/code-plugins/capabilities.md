@@ -746,6 +746,8 @@ The following table summarizes the limit names of the capabilities in the [overv
 | `decorations` | 10000 | The number of items in one `winc/setDecorations` |
 | `decorationText` | 200 | The number of characters of the text of a line decoration |
 | `decorationTooltip` | 1000 | The number of characters of the tooltip of a line decoration |
+| `decorationMenu` | 32 | The number of items in the menu of a line decoration |
+| `decorationIcons` | 64 | The number of different SVG files in one `winc/setDecorations` |
 | `statusItems` | 4 | The number of status bar items of a plugin |
 | `statusId` | 64 | The number of characters of a status bar item identifier |
 | `statusText` | 48 | The number of characters of status bar item text |

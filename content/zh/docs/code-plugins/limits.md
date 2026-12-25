@@ -142,6 +142,8 @@ aliases:
 | `decorations`     | 10000 项                    | 一条 `winc/setDecorations` 的项数                                                          |
 | `decorationText`  | 200 个字符                  | 行标注的文字的长度                                                                         |
 | `decorationTooltip` | 1000 个字符               | 行标注的悬停提示的长度                                                                     |
+| `decorationMenu`  | 32 项                       | 一个行标注的菜单的项数                                                                     |
+| `decorationIcons` | 64 个                       | 一条 `winc/setDecorations` 使用的不同 SVG 文件数                                           |
 | `diagnosticFiles` | 100 个                      | 一条 `winc/setDiagnostics` 的文件数                                                        |
 | `diagnostics`     | 10000 个                    | 一个插件保留的问题数                                                                       |
 

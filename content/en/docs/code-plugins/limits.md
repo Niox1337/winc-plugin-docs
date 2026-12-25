@@ -142,6 +142,8 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `decorations`     | 10000                       | Number of items in one `winc/setDecorations`                                               |
 | `decorationText`  | 200 characters              | Length of the text of a line decoration                                                    |
 | `decorationTooltip` | 1000 characters           | Length of the tooltip of a line decoration                                                 |
+| `decorationMenu`  | 32                          | Number of items in the menu of a line decoration                                           |
+| `decorationIcons` | 64                          | Number of different SVG files in one `winc/setDecorations`                                 |
 | `diagnosticFiles` | 100                         | Number of files in one `winc/setDiagnostics`                                               |
 | `diagnostics`     | 10000                       | Number of problems a plugin keeps                                                          |
 

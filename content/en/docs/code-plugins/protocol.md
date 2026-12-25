@@ -179,7 +179,7 @@ Each key of `capabilities` is as follows.
 | 42       | `folders` of `winc/initialize`, the `winc/foldersChanged`, `winc/filesChanged`, `winc/selectionChanged` and `winc/decorationClicked` events, the `winc/watchFiles`, `winc/getSecret`, `winc/showTerminal` and `winc/closeTerminal` requests, and the `winc/watchSelection`, `winc/setBadge`, `winc/setDecorations` and `winc/setDiagnostics` notifications |
 | 43       | The `projects` permission, the `winc/getProjects` request, the `winc/projectsChanged` and `winc/message` events, the `winc/postMessage` notification, `main.messages`, `window` of `winc/initialize`, and `winc/openFolder` for listed projects |
 | 44       | The `tree` node, and `item` of the `winc/click` and `winc/change` events                                            |
-| 45       | The `winc/setSelection` request, `layoutRevision` of `documentView`, and `main.documentPatterns` |
+| 45       | The `winc/setSelection` request, `layoutRevision` of `documentView`, `main.documentPatterns`, SVG files, `color`, `tooltipIcon`, `tooltipIconColor` and `menu` in `winc/setDecorations`, and `item` of the `winc/decorationClicked` event |
 
 Use `fields` to detect optional fields. For example, `fields["winc/click"]` is currently `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`, and older versions of Winc lack some of those names, so a plugin should not depend on them.
 

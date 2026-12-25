@@ -195,21 +195,60 @@ weight: 210
 | ---- | ---- | ---- | ---- |
 | `line` | 整数 | 是 | 所在的行，从 1 起 |
 | `text` | 字符串 | 否 | 行尾的文字，只有一行，至多 200 个字符（限额名 `decorationText`） |
-| `icon` | 字符串 | 否 | 内置图标 `winc:<名称>`，见[图标](/docs/code-plugins/nodes.md#图标)，不接受 SVG 文件 |
+| `icon` | 字符串 | 否 | 内置图标 `winc:<名称>`，或插件目录中 SVG 文件的路径，例如 `icons/run.svg`，见[图标](/docs/code-plugins/nodes.md#图标)。一条消息至多使用 64 个不同的文件（限额名 `decorationIcons`）。能力修订 45 起支持 SVG 文件 |
 | `tone` | 字符串 | 否 | 颜色，`info`、`success`、`warning` 或 `error`，省略时用淡色 |
+| `color` | 字符串 | 否 | 文字和图标的颜色，见[标注的颜色](#标注的颜色)，优先于 `tone`。能力修订 45 起支持 |
 | `tooltip` | 字符串 | 否 | 指针停在上面时的提示，至多 1000 个字符（限额名 `decorationTooltip`），保留换行 |
+| `tooltipIcon` | 字符串 | 否 | 提示开头的图标，取值与 `icon` 相同，只在标注有 `tooltip` 时显示。能力修订 45 起支持 |
+| `tooltipIconColor` | 字符串 | 否 | `tooltipIcon` 的颜色，取值与 `color` 相同，省略时用标注的颜色。能力修订 45 起支持 |
 | `id` | 字符串 | 否 | 有它时可以点击，点击后随 `winc/decorationClicked` 发回 |
+| `menu` | 数组 | 否 | 点击标注时打开的菜单，至多 32 项（限额名 `decorationMenu`），见[标注的菜单](#标注的菜单)。须同时有 `id`。能力修订 45 起支持 |
 
 - 文字不改变断行和横向滚动的范围，放不下时截短。它排在问题的行内说明之后、当前行追溯之前，折叠的行上不显示。
-- 图标占用书签的位置。书签、快速修复灯泡和 `.http` 请求的发送按钮优先于图标，图标优先于问题圆点。一行有多个图标时显示第一个。隐藏行号时图标一起隐藏。
+- 图标占用书签的位置。书签、快速修复灯泡和 `.http` 请求的发送按钮优先于图标，图标优先于问题圆点。一行有多个图标时显示第一个，见[一行上的多个图标](#一行上的多个图标)。隐藏行号时图标一起隐藏。
+- SVG 图标只取图形的不透明度，按标注的颜色绘制。它在后台读取，读取完后显示。文件无法读取时不显示图标，并写入输出记录。
 - 不能在行的上方显示文字。
 - 版本落后于文档的当前版本时，标注随之后的修改平移，修改覆盖的行上的标注隐藏，直到插件给出新的标注。早于此前已接受的版本时，消息被静默忽略。
 - 插件没有跟踪该文档时，消息被忽略并写入输出记录。
 - 文档关闭或进程停止后，标注随之清除。
 
+### 标注的颜色
+
+`color` 和 `tooltipIconColor` 接受以下值，除 `#rrggbb` 外都随主题变化。
+
+| 值 | 颜色 |
+| ---- | ---- |
+| `info`、`success`、`warning`、`error` | 与 `tone` 的颜色相同 |
+| `text`、`muted`、`accent` | 主题的文字颜色、淡色和强调色 |
+| `added`、`modified`、`deleted` | 主题的 Git 改动颜色 |
+| `ansi:<名称>` | 主题的终端颜色，例如 `ansi:brightBlue` |
+| `#rrggbb` | 固定的颜色 |
+
+### 标注的菜单
+
+`menu` 的每一项有以下字段。
+
+| 字段 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `id` | 字符串 | 是 | 菜单项的标识，随 `winc/decorationClicked` 的 `item` 发回 |
+| `title` | 字符串 | 是 | 菜单项的文字，只有一行，至多 200 个字符 |
+| `icon` | 字符串 | 否 | 图标，取值与标注的 `icon` 相同 |
+| `disabled` | 布尔 | 否 | `true` 时该项显示为灰色，不能选择。默认 `false` |
+
+有 `menu` 的标注在点击时不发送 `winc/decorationClicked`，用户选择了菜单项才发送。空数组与没有菜单相同。
+
+### 一行上的多个图标
+
+一行上有不止一个标注带有图标时，不论来自一个还是几个插件，都只绘制第一个图标，旁边的小圆点表示还有其他图标。
+
+- 提示依次列出其中前 5 个标注的提示，可用的操作不止一项时再写出操作数。
+- 点击后打开一个菜单，其中有所有这些标注的操作，不同插件之间以分隔线隔开。有 `menu` 的标注列出它的菜单项，只有 `id` 的标注列为一项，
+  名称取 `tooltip` 的第一行，没有时取 `text` 或 `id`。
+- 选中的操作只发给它所属的插件。
+
 ### `winc/decorationClicked`
 
-用户点击带有 `id` 的标注时发送。这次点击算作用户使用了插件。
+用户点击带有 `id` 的标注，或在标注的菜单中选择一项时发送。点击和选择都算作用户使用了插件。
 
 | 字段 | 类型 | 说明 |
 | ---- | ---- | ---- |
@@ -217,10 +256,11 @@ weight: 210
 | `revision` | 整数 | 文档的当前版本 |
 | `line` | 整数 | 标注在当前文本中所在的行，从 1 起 |
 | `id` | 字符串 | 标注的 `id` |
+| `item` | 字符串 | 选中的菜单项的 `id`，只在标注有 `menu` 时存在。能力修订 45 起支持 |
 
 ```text
-插件 → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"运行这个测试","id":"test:adds"},{"line":12,"text":"通过，14 毫秒"}]}}
-Winc → 插件  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds"}}
+插件 → Winc  {"jsonrpc":"2.0","method":"winc/setDecorations","params":{"document":3,"revision":18,"items":[{"line":12,"icon":"winc:run","tone":"success","tooltip":"运行这个测试","id":"test:adds","menu":[{"id":"run","title":"运行测试","icon":"winc:run"},{"id":"debug","title":"调试测试"}]},{"line":12,"text":"通过，14 毫秒"}]}}
+Winc → 插件  {"jsonrpc":"2.0","method":"winc/decorationClicked","params":{"document":3,"revision":19,"line":13,"id":"test:adds","item":"run"}}
 ```
 
 ## 颜色与标记的共同限额

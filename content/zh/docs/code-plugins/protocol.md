@@ -179,7 +179,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 42   | `winc/initialize` 的 `folders`，`winc/foldersChanged`、`winc/filesChanged`、`winc/selectionChanged`、`winc/decorationClicked` 事件，`winc/watchFiles`、`winc/getSecret`、`winc/showTerminal`、`winc/closeTerminal` 请求，以及 `winc/watchSelection`、`winc/setBadge`、`winc/setDecorations`、`winc/setDiagnostics` 通知 |
 | 43   | `projects` 权限，`winc/getProjects` 请求，`winc/projectsChanged` 与 `winc/message` 事件，`winc/postMessage` 通知，`main.messages`，`winc/initialize` 的 `window`，以及用 `winc/openFolder` 打开列表中的项目 |
 | 44   | `tree` 节点，以及 `winc/click` 与 `winc/change` 事件的 `item` |
-| 45   | `winc/setSelection` 请求，`documentView` 的 `layoutRevision`，以及 `main.documentPatterns` |
+| 45   | `winc/setSelection` 请求，`documentView` 的 `layoutRevision`，`main.documentPatterns`，`winc/setDecorations` 的 SVG 文件、`color`、`tooltipIcon`、`tooltipIconColor` 与 `menu`，以及 `winc/decorationClicked` 事件的 `item` |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 

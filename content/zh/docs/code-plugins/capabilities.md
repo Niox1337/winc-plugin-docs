@@ -743,6 +743,8 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `decorations` | 10000 | 一条 `winc/setDecorations` 的项数 |
 | `decorationText` | 200 | 行标注文字的字符数 |
 | `decorationTooltip` | 1000 | 行标注悬停提示的字符数 |
+| `decorationMenu` | 32 | 一个行标注的菜单的项数 |
+| `decorationIcons` | 64 | 一条 `winc/setDecorations` 使用的不同 SVG 文件数 |
 | `statusItems` | 4 | 一个插件的状态栏项数 |
 | `statusId` | 64 | 状态栏项标识的字符数 |
 | `statusText` | 48 | 状态栏项文字的字符数 |
