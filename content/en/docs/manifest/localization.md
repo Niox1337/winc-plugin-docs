@@ -32,7 +32,7 @@ partial substitution.
 | `inputs` | `title`, `description`, `placeholder`, `patternMessage`, `optionLabels` |
 | `commands` | `title`, `confirm`, and `message` in `requires` |
 | `menus`, `buttons` | `title` |
-| `pickerProviders` | `title`, and the `confirm` of `accept` |
+| `pickerProviders` | `title`, and in `accept` the `confirm` and the `message` in `requires` |
 | `dialogs` | `title`, `description`, the `title`, `description` and `label` of button rows, the `title` of footer buttons |
 | `pages` | `title` |
 
