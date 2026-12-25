@@ -78,9 +78,14 @@ contributes
 ├── grammarFragments   [路径]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        extensions 与 fileNames 至少一项
 ├── localizations      [{ id, name, path }]
-├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   启动程序
-├── debuggers          [{ type, language, command, args?, env?, port?, arguments?,         启动程序
-│                         program?, platforms?, localBin?, when? }]
+├── languageServers    [{ language | languages, command, args?, env?, platforms?,       启动程序
+│                         localBin?, when?, auto?, versionArgs?, settingsSection?,
+│                         initializationOptions?, settings?, rootMarkers?, install?,
+│                         features?, tools?, npmPackage?, companion? }]
+├── debuggers          [{ type, language | languages, command | commands, args?,         启动程序
+│                         env?, port?, arguments?, commonArguments?, envFormat?, program?,
+│                         interpreter?, rootMarkers?, importPathVariable?, nativePrograms?,
+│                         install?, platforms?, localBin?, when? }]
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] 启动程序
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                启动程序
 ├── snippets           [{ language, path }]

@@ -80,9 +80,14 @@ contributes
 ├── grammarFragments   [path]
 ├── fileIcons          [{ icon, extensions?, fileNames? }]        at least one of extensions and fileNames
 ├── localizations      [{ id, name, path }]
-├── languageServers    [{ language, command, args?, env?, platforms?, localBin?, when? }]   starts programs
-├── debuggers          [{ type, language, command, args?, env?, port?, arguments?,         starts programs
-│                         program?, platforms?, localBin?, when? }]
+├── languageServers    [{ language | languages, command, args?, env?, platforms?,       starts programs
+│                         localBin?, when?, auto?, versionArgs?, settingsSection?,
+│                         initializationOptions?, settings?, rootMarkers?, install?,
+│                         features?, tools?, npmPackage?, companion? }]
+├── debuggers          [{ type, language | languages, command | commands, args?,         starts programs
+│                         env?, port?, arguments?, commonArguments?, envFormat?, program?,
+│                         interpreter?, rootMarkers?, importPathVariable?, nativePrograms?,
+│                         install?, platforms?, localBin?, when? }]
 ├── formatters         [{ language, command, platforms?, localBin?, formatOnSave?, when? }] starts programs
 ├── fixers             [{ language, command, platforms?, localBin?, when? }]                starts programs
 ├── snippets           [{ language, path }]

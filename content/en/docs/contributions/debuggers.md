@@ -7,19 +7,21 @@ Each entry in `debuggers` provides a debug adapter for a language. Winc talks to
 (DAP). Requires Winc 0.3.978 or later.
 
 Debugging is an experimental module and is off by default. Adapters provided by plugins are used only after the
-"Debugger" module is turned on in "Settings". Winc has four built-in types, `python`, `go`, `node` and `lldb`, and
-plugins provide the others.
+"Debugger" module is turned on in "Settings". Winc's own language plugins provide the types `python`, `go`, `node` and
+`lldb`, and Winc installs them when they are needed. Other plugins provide further types.
 
 | Field       | Type            | Required | Description                                                                 |
 | ----------- | --------------- | -------- | --------------------------------------------------------------------------- |
 | `type`      | string          | Yes      | Debugger type, the value of `type` in a debug configuration, see [Types](#types) |
 | `language`  | string          | Yes      | Language identifier                                                         |
+| `languages` | array of string | No       | Several language identifiers in place of `language`, see [More options](#more-options) |
 | `command`   | string          | Yes      | Command line that starts the adapter. When `args` is written, it is only the program |
 | `args`      | array of string | No       | Arguments passed to the adapter, each item becoming one argument as is      |
 | `env`       | object          | No       | Environment variables for this adapter process only, with string keys and values |
 | `port`      | boolean         | No       | When `true`, Winc connects to the port the adapter listens on. By default standard input and standard output are used, see [Communication](#communication) |
 | `arguments` | object          | No       | Default launch arguments, see [Launch arguments](#launch-arguments)         |
 | `program`   | string          | No       | The launch argument `program` used to debug the current file without a debug configuration, see [Debugging the current file](#debugging-the-current-file) |
+| Other fields | | No | Several commands, shared arguments, project interpreter and install hint, see [More options](#more-options) |
 | `platforms` | array of string | No       | Platforms it applies to, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | `localBin`  | array of string | No       | Project folders searched for the program before `PATH`, for the syntax see [Formatters and Fixers](/docs/contributions/formatters.md#programs-in-the-project) |
 | `when`      | object          | No       | Decides whether the entry is used based on plugin settings. It can contain only `settings`, see [Language Servers](/docs/contributions/language-servers.md#enabling-by-setting) |
@@ -44,8 +46,8 @@ an entry is discarded and reported.
 
 ## Types
 
-- A debug configuration selects an adapter by `type`. The built-in types come first and those of plugins after them.
-  When a plugin uses the name of a built-in type, the built-in adapter is still the one used, so choose another name.
+- A debug configuration selects an adapter by `type`. An adapter with the name of a type from Winc's own language plugins
+  replaces that adapter, so choose another name unless this is intended. Before Winc 0.4.0 the built-in adapter was used.
 - A plugin can write one entry per language with the same `type`. When all fields other than `language` and `when` are
   the same, these entries are merged into one adapter. Otherwise they are reported as duplicates.
 - For two plugins that provide the same `type`, see
@@ -89,6 +91,60 @@ Arguments with the same name in a debug configuration take precedence.
 When an entry writes `program`, the user can open a file of that language and debug it directly, without a debug
 configuration. It is usually `"${file}"`, or `"${fileDirname}"` for an adapter that debugs a folder. Without
 `program`, the user has to write a debug configuration first.
+
+## More options
+
+The fields in this section require Winc 0.4.0 or later.
+
+| Field                | Type                      | Description |
+| -------------------- | ------------------------- | ----------- |
+| `languages`          | array of string           | The languages the adapter debugs, 1 to 32 different ones. Write either `language` or `languages` |
+| `commands`           | array of string or object | Command lines tried in order, in place of `command`. The first one whose program is found starts the adapter. Can be one list per system, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md). A command is skipped when its first argument is a `.js` file that does not exist. Cannot be combined with `args` |
+| `commonArguments`    | object                    | Arguments of both launch and attach requests. `arguments` and the debug configuration override them by name. The variables of [Launch arguments](#launch-arguments) can be used |
+| `envFormat`          | string                    | The form in which the adapter expects the argument `env`. `object`, the default, passes names and values as written in the debug configuration. `list` passes an array of `NAME=value` texts |
+| `interpreter`        | object                    | An interpreter of the project that runs the adapter, see [Project interpreter](#project-interpreter) |
+| `rootMarkers`        | array of string           | Names of files and folders that mark the project folder of a program. The nearest folder above the program that contains one of them is used, up to the opened folder |
+| `importPathVariable` | string                    | The environment variable with the folders modules are imported from, for example `PYTHONPATH`. Launch requests append the project folder found by `rootMarkers`, the working directory and the opened folder |
+| `nativePrograms`     | boolean                   | Uses this adapter in the debug configurations Winc generates for C, C++ and Rust source files |
+| `install`            | string or object          | The command that installs the adapter, or one per system. It is only shown as a hint when the adapter does not start and is never run |
+
+### Project interpreter
+
+Some adapters are modules that belong to the interpreter of the project. `interpreter` makes that interpreter run the
+adapter in place of the commands.
+
+| Field         | Type            | Required | Description |
+| ------------- | --------------- | -------- | ----------- |
+| `language`    | string          | Yes      | Language of the interpreter. The one the user chose for the language comes first |
+| `paths`       | array of string | Yes      | Paths relative to a project folder, tried in order in the folder found by `rootMarkers` and then in the opened folder |
+| `args`        | array of string | No       | Arguments that make the interpreter start the adapter |
+| `installArgs` | array of string | No       | Arguments that make the interpreter install the adapter, shown only in the install hint |
+
+When no interpreter is found, the commands are tried. A command from the settings or the debug configuration takes
+precedence.
+
+```jsonc
+"debuggers": [
+  {
+    "type": "acme-python",
+    "language": "python",
+    "commands": {
+      "windows": ["python -m acme_dap"],
+      "default": ["python3 -m acme_dap", "python -m acme_dap"]
+    },
+    "program": "${file}",
+    "interpreter": {
+      "language": "python",
+      "paths": [".venv/bin/python", ".venv/Scripts/python.exe"],
+      "args": ["-m", "acme_dap"],
+      "installArgs": ["-m", "pip", "install", "acme-dap"]
+    },
+    "rootMarkers": ["pyproject.toml", ".venv"],
+    "importPathVariable": "PYTHONPATH",
+    "install": "python3 -m pip install acme-dap"
+  }
+]
+```
 
 ## Debug configurations
 
@@ -142,7 +198,7 @@ repository. Users can set the command of an adapter for their own machine in `de
   are not used.
 - The `adapter` of a debug configuration takes precedence over it.
 - It applies only to projects on the local machine. WSL and remote projects keep using the command of the plugin.
-- The "Debugger" page of "Settings" lists the built-in types. Commands for the types of plugins are written in
+- The "Debugger" page of "Settings" lists the types of Winc's own language plugins. Commands for other types are written in
   `config.json`.
 
 ## Minimal example

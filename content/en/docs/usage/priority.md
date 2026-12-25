@@ -16,7 +16,8 @@ automatic choice. The order for each kind of contribution is as follows, from hi
 | Contribution | Order |
 | ---------- | --------------------------------------------------- |
 | File types | User `editor.extensionLanguages`, plugins, built-in rules |
-| Language servers | User `lsp.commands`, plugins, automatic choice |
+| Language servers | User `lsp.commands`, plugins, Winc's own language plugins |
+| Debug adapters | Command in the debug configuration, user `debug.adapters`, plugins, Winc's own language plugins |
 | Formatting | Project configuration, user `format.commands`, code plugins (see [Formatting](/docs/code-plugins/formatting.md)), other plugins, automatic choice |
 | Fixing | Project configuration, user `format.fixCommands`, plugins, automatic choice |
 | Keybindings | User `keyboard.shortcuts`, plugins, default keybindings |
@@ -53,8 +54,10 @@ Language servers, debug adapters, formatting, fixing, keybindings and commands c
 entries apply overlap. When they overlap, only the entry selected first takes effect on the overlapping platforms,
 and the later entry still takes effect on its other platforms, with the overlap reported as a conflict. Entries within
 the same plugin are decided by the same rule, so one plugin can provide several entries for the same command id or the
-same language per platform. When commands, file types, language servers, debug adapters, formatting and fixing overlap within the same
-plugin, the report reads "This plugin provides … more than once in …". Entries in the same plugin with the same
+same language per platform. When commands, file types, debug adapters, formatting and fixing overlap within the same
+plugin, the report reads "This plugin provides … more than once in …". Several language servers of one plugin for the same
+language are candidates and not conflicts, see
+[Language Servers](/docs/contributions/language-servers.md#several-servers-for-one-language). Entries in the same plugin with the same
 command id are also decided by `when`, and entries with mutually exclusive `when` do not conflict. See
 [Commands](/docs/contributions/commands.md).
 

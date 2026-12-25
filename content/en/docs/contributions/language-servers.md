@@ -9,12 +9,14 @@ permission.
 | Field       | Type            | Required | Description                                                                 |
 | ----------- | --------------- | -------- | --------------------------------------------------------------------------- |
 | `language`  | string          | Yes      | Language identifier                                                         |
+| `languages` | array of string | No       | Several language identifiers in place of `language`, see [More options](#more-options) |
 | `command`   | string          | Yes      | Command line that starts the server. When `args` is written, it is only the program |
 | `args`      | array of string | No       | Arguments passed to the server, each item becoming one argument as is, see [Arguments and environment variables](#arguments-and-environment-variables) |
 | `env`       | object          | No       | Environment variables for this server process only, with string keys and values, see [Arguments and environment variables](#arguments-and-environment-variables) |
 | `platforms` | array of string | No       | Platforms it applies to, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | `localBin`  | array of string | No       | Project folders searched for the program before `PATH`, see [Programs in the project](#programs-in-the-project) |
 | `when`      | object          | No       | Decides whether the entry is used based on plugin settings, see [Enabling by setting](#enabling-by-setting) |
+| Other fields | | No | Selection, default options, project markers, installation and npm packages, see [More options](#more-options) |
 
 ## Behavior
 
@@ -137,9 +139,149 @@ plugin's settings.
 - After a setting changes, the condition is evaluated again with the new value, and the server for the affected
   language stops or switches to the new command accordingly.
 - A language can have several entries, and only those whose condition is true take part, for example to choose
-  between two servers with an option setting. Entries whose conditions are true at the same time are reported as
-  duplicates.
+  between two servers with an option setting. When several conditions are true at the same time, the entries are
+  candidates, see [Several servers for one language](#several-servers-for-one-language).
 - The `when` of formatter and fixer entries follows the same rules.
+
+## More options
+
+The fields in this section require Winc 0.4.0 or later. Winc's own language plugins use the same fields.
+
+| Field                   | Type             | Description |
+| ----------------------- | ---------------- | ----------- |
+| `languages`             | array of string  | The languages the server handles, 1 to 32 different ones. Write either `language` or `languages` |
+| `auto`                  | boolean          | Whether the server is used when the user chose no server for the language. The default is `true`. With `false` it is only offered in the server menu of the language |
+| `versionArgs`           | array of string  | Arguments that make the program print its version and exit. The settings page uses them to check that the program runs. They must not read standard input or project files. Without them only the presence of the program is checked |
+| `settingsSection`       | string           | The key in the settings under which the server reads its own options, for example `basedpyright` |
+| `initializationOptions` | object           | Default initialization options, see [Default options](#default-options) |
+| `settings`              | object           | Default settings sent to the server, see [Default options](#default-options) |
+| `rootMarkers`           | array of object  | Files that mark the root folder of a project, see [Project root](#project-root) |
+| `install`               | array of object  | Ways to install the server, see [Installation](#installation) |
+| `features`              | array of string  | Requests outside the protocol that the server supports. `switchSourceHeader` is the request `textDocument/switchSourceHeader`, which switches between a source file and its header |
+| `tools`                 | array of string  | Formatters and linters that the server provides itself, for example `clang-format`. When one of them is the format command of the language, Winc asks the running server instead of looking for the program |
+| `npmPackage`            | object           | The npm package that contains the server, see [Servers from npm packages](#servers-from-npm-packages) |
+| `companion`             | object           | Another server that works together with this one, see [Companion servers](#companion-servers) |
+
+### Several servers for one language
+
+A plugin can write several entries for one language. They are candidates in the order of the manifest, and the first one
+whose program is installed is used. The user can choose another one in "Settings → Language Server". Entries with
+`"auto": false` are never chosen by themselves.
+
+### Default options
+
+`initializationOptions` and `settings` give the default values. Options the user or the project writes in
+`lsp.servers.<program name>` override them by name.
+
+A string that is exactly `${project:python}` stands for the Python interpreter of the project. When no interpreter is
+found, the member with that value is left out. Other variables cannot be used.
+
+```jsonc
+"languageServers": [
+  {
+    "language": "python",
+    "command": "pyright-langserver",
+    "args": ["--stdio"],
+    "settingsSection": "python",
+    "settings": { "python": { "pythonPath": "${project:python}" } }
+  }
+]
+```
+
+### Project root
+
+`rootMarkers` is a list of groups. For each group, Winc looks for the names in `files` from the folder of the file up to
+the opened folder or the repository. The first group with a match decides, and one matching name is enough.
+
+| Field   | Type            | Required | Description |
+| ------- | --------------- | -------- | ----------- |
+| `files` | array of string | Yes      | Names of files or folders, without a path |
+| `pick`  | string          | No       | Which folder is used when several levels have a marker |
+
+| Value of `pick`  | Folder used |
+| ---------------- | ----------- |
+| `outermost`      | The outermost one. This is the default |
+| `nearest`        | The one nearest to the file |
+| `cargoWorkspace` | The nearest Cargo workspace that does not exclude the package, otherwise the nearest one |
+
+When a language has several entries, the markers of the first entry that has them are used for all of them. Without a
+match, the root is the opened folder, the repository or the folder of the file.
+
+### Installation
+
+When no server of the language is found, Winc offers to install one. `install` lists the ways in order of preference, and
+the first one whose package manager is present is offered. The command runs in the terminal after the user agrees.
+
+| Field     | Type   | Required | Description |
+| --------- | ------ | -------- | ----------- |
+| `via`     | string | Yes      | The program the command needs, for example `npm`, `uv`, `brew` or `winget`. `apt`, `brew`, `winget`, `scoop` and `xcode-select` are used only on their own systems |
+| `command` | string | Yes      | The command that installs the server |
+
+The process permissions of the plugin must also cover the install commands. Otherwise the entry is discarded and reported.
+
+```jsonc
+"permissions": [
+  { "kind": "process", "command": "gopls" },
+  { "kind": "process", "command": "go" }
+],
+"contributes": {
+  "languageServers": [
+    {
+      "language": "go",
+      "command": "gopls",
+      "rootMarkers": [{ "files": ["go.work"] }, { "files": ["go.mod"], "pick": "nearest" }],
+      "install": [{ "via": "go", "command": "go install golang.org/x/tools/gopls@latest" }]
+    }
+  ]
+}
+```
+
+### Servers from npm packages
+
+`npmPackage` names the package the server comes from. Winc then checks what is really installed before it chooses the
+server.
+
+| Field     | Type   | Required | Description |
+| --------- | ------ | -------- | ----------- |
+| `name`    | string | Yes      | Name of the package |
+| `loads`   | object | No       | A file of another package that the server loads from the project or from next to its own package. A server that cannot find it is skipped |
+| `without` | string | No       | Path of a file that usable versions of the package do not have. Only programs that belong to such a version are used, and `node_modules/.bin` of the project is searched first |
+
+`loads` has these fields, all required. The two texts can be written as `%key%` from the translations of the plugin.
+
+| Field            | Type   | Description |
+| ---------------- | ------ | ----------- |
+| `package`        | string | Name of the other package |
+| `file`           | string | Path of the file in that package |
+| `message`        | string | Shown when no server can be used because the file is missing |
+| `installMessage` | string | Shown in place of the install action when the project does not have the file. `${command}` stands for the install command |
+
+### Companion servers
+
+Some servers need a second one for the same document. The Vue server, for example, hands its TypeScript questions to a
+TypeScript server. `companion` names that server. Both use the same root folder, and the `tsserver/request` notifications
+of this server are answered by the companion. An entry with `companion` must also write `npmPackage`.
+
+| Field                   | Type   | Required | Description |
+| ----------------------- | ------ | -------- | ----------- |
+| `language`              | string | Yes      | Language of the other server |
+| `server`                | string | Yes      | Program name of the other server |
+| `initializationOptions` | object | Yes      | Initialization options for the other server. A string that is exactly `${server:package}` stands for the folder of this server's npm package |
+| `dependency`            | string | No       | Name of an npm package. In a project that depends on it, documents of the other language use the same server with these options |
+| `peer`                  | object | No       | Lowest version of an npm package of the project |
+| `missing`               | string | Yes      | Shown when the other server is not installed |
+| `unusable`              | string | Yes      | Shown when the other server is installed but cannot be used in the project |
+| `packageMissing`        | string | Yes      | Shown when the npm package of this server is not found |
+
+`peer` has these fields. Versions are compared by their major and minor numbers.
+
+| Field     | Type   | Required | Description |
+| --------- | ------ | -------- | ----------- |
+| `package` | string | Yes      | Name of the package |
+| `minimum` | string | Yes      | Lowest version. A version in the `peerDependencies` of the server's own package takes precedence |
+| `since`   | string | Yes      | Version of the server's own package from which `minimum` applies |
+| `unless`  | string | No       | An initialization option of the other server, written as names joined by dots. The version is not checked when the user sets it |
+| `message` | string | Yes      | Shown when the version is too low. `${required}` and `${found}` stand for the versions |
 
 ## Minimal example
 
