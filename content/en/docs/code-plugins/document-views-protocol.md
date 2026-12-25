@@ -68,6 +68,7 @@ The fields of `content` are as follows.
 | `readOnly` | boolean | No | The view is editable when it is `false`, the node declared `tools` and `features` contains `annotations`. Omitting it or `true` means read-only |
 | `canUndo` | boolean | Required when editable | Whether undo is possible |
 | `canRedo` | boolean | Required when editable | Whether redo is possible |
+| `sourceRange` | object | No | `{start, end}`, the page positions where the source document starts and ends, each `{index, x, y}`. Used by a preview that maps positions, see [Purposes and behavior](#purposes-and-behavior) |
 
 Each item of `pages` is as follows.
 
@@ -110,7 +111,7 @@ For a request on an SSH file, `path` is replaced with `null` and `remote` with a
 
 - The plugin can return any error. `error.message` is shown in the view and pops up as an error notification. A preview page shows an error bar instead and can carry `error.data.diagnostics`, whose fields are in the section on diagnostics in [Document Views and Previews](/docs/code-plugins/document-views.md).
 - `-32005` means busy, and Winc retries later. `-32001` means a limit was exceeded, and Winc first releases the hidden views on the same plugin that can be released and then retries. When there is no view to release, the error message stays displayed.
-- When the page count, sizes or field types do not match the tables above, the response is voided and the view shows "Could not open the document view."
+- When the page count, sizes or field types do not match the tables above, or `sourceRange` is present without a valid `start` and `end` inside the pages, the response is voided and the view shows "Could not open the document view."
 - The timeout is 60 seconds.
 
 ## winc/viewTile
@@ -622,11 +623,18 @@ For an included file other than the source file, `document` and `revision` in `s
 <- #23 {"source":{"document":17,"revision":109,"path":"/work/report.typ","remote":null,"line":38,"column":7}}
 ```
 
+The `sourceRange` of a layout response for a source that starts on the second page and ends on the fifth is as follows.
+
+```json
+{"start": {"index": 1, "x": 72, "y": 96}, "end": {"index": 4, "x": 72, "y": 530}}
+```
+
 ### Purposes and behavior
 
 - **`scroll`.** Sent when the user scrolls the editor or the preview, to make the other side follow. Winc keeps only the most recent target and sends at most 20 per view per second. The column of the `source` used for scrolling is fixed at 1.
 - **`jump`.** Sent when the user clicks in the preview (without dragging and not on a link), runs "Go to Source", or runs "Reveal in Preview". A `jump` is sent immediately and is not rate limited, and the plugin should return the closest meaningful position.
 - **`anchors`.** Adjacent anchor points within the same version. The `line` and `column` of each item start at 1, and `position` is as above. Winc requires all anchors to be within the document, the page positions to be valid, and both the line numbers and the vertical positions in the page to be strictly increasing, otherwise the whole list is discarded. When the scroll position falls between two anchors, Winc interpolates linearly and sends no more requests. `document`, `revision` and `path` must not appear in an anchor.
+- **Ends of the source.** When the editor is scrolled to its top or bottom, or the preview to the start or the end of the source, Winc scrolls the other side to the matching end and sends no request. Without `sourceRange` in the layout response, the ends are those of all pages. When the source fills only some of the pages, such as a chapter shown in its whole document, set `sourceRange` to the positions where it starts and ends. The start is aligned with the top of the preview and the end with its bottom. While the preview shows pages before the start or after the end, the editor stays at its top or bottom. `x` must be valid but does not affect scrolling.
 - In a reverse mapping, the returned `document` and `revision` must equal the source document and version currently displayed, and the line number must be within the document, otherwise it is ignored. This way a response for an old version does not cause a wrong jump.
 - Only an explicit `jump` can open another file, and it is subject to the permission check of `winc/openFile`.
 - The timeout is 5 seconds. When `null`, an error or an unacceptable response is returned, Winc neither scrolls nor jumps, and writes a rejection record to the output log.

@@ -446,7 +446,7 @@ When typesetting fails, the plugin returns an error for `winc/viewLayout` and ca
 
 ### Position mapping
 
-A preview that declares `sourceMap` and keeps that feature in its layout can synchronize positions between preview scrolling, editor scrolling, clicks and jump commands. For the fields of the message `winc/viewMap`, see [Document View Messages](/docs/code-plugins/document-views-protocol.md). Scroll synchronization happens only in split display, and only when the preview shows the most recently delivered version of the source document.
+A preview that declares `sourceMap` and keeps that feature in its layout can synchronize positions between preview scrolling, editor scrolling, clicks and jump commands. For the fields of the message `winc/viewMap`, see [Document View Messages](/docs/code-plugins/document-views-protocol.md). Scroll synchronization happens only in split display, and only when the preview shows the most recently delivered version of the source document. When the source fills only some of the pages, the layout response gives its start and end in `sourceRange`, so that the ends of the editor match the right pages.
 
 ## Limits
 
