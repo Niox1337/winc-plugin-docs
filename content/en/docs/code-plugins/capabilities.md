@@ -17,7 +17,7 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 
 | Capability | Messages | Direction | Prerequisite |
 | ---- | ---- | ---- | ---- |
-| [Completion](/docs/code-plugins/completion.md) | `winc/completion` | Winc to plugin, request | `main.completion` and `main.documents` in the manifest |
+| [Completion](/docs/code-plugins/completion.md) | `winc/completion` | Winc to plugin, request | `main.completion`, and `main.documents` or `main.documentPatterns` in the manifest |
 | [Colors](/docs/code-plugins/decorations.md#colors) | `winc/setColors` | Plugin to Winc, notification | The document is tracked, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents) |
 | [File marks](/docs/code-plugins/decorations.md#file-marks) | `winc/setFileMarks` | Plugin to Winc, notification | None |
 | [Line marks](/docs/code-plugins/decorations.md#line-marks) | `winc/setLineMarks` | Plugin to Winc, notification | The document is tracked |

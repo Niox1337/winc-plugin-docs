@@ -226,14 +226,14 @@ You can detect this feature by checking whether `requests` contains `winc/setSel
 
 ## Tracking documents
 
-The `main.documents` field of the manifest lists language identifiers (or `*` for all languages) and declares that the plugin tracks text documents of those languages. For details, see
+The `main.documents` field of the manifest lists language identifiers (or `*` for all languages) and declares that the plugin tracks text documents of those languages. `main.documentPatterns` lists file name patterns such as `*.http`, alone or together with the languages. For details, see
 [Code Plugin Manifest](/docs/code-plugins/manifest.md). Once declared, Winc starts the process when a matching document is ready and sends document events to the process under the following rules.
-A plugin that does not declare `documents` does not receive `winc/documentOpened`, `winc/documentChanged` and `winc/documentClosed`, except for documents tracked by preview pages, see [Document Views and Previews](/docs/code-plugins/document-views.md).
+A plugin that declares none of `documents`, `documentPatterns` and `formatting` does not receive `winc/documentOpened`, `winc/documentChanged` and `winc/documentClosed`, except for documents tracked by preview pages, see [Document Views and Previews](/docs/code-plugins/document-views.md).
 
 A document is tracked under the following conditions.
 
 - It is a text document, its text is already displayed, and it does not exceed 16 MiB in memory. Larger documents are not tracked.
-- Its language matches `main.documents`. When the language of a document changes, the old subscription is closed, and if it still matches, a new subscription is established for the new language.
+- Its language matches `main.documents` and its file name matches `main.documentPatterns`, where a field that is not written sets no condition. When the language of a document changes, the old subscription is closed, and if it still matches, a new subscription is established for the new language.
 - When the document corresponds to a file on disk, the plugin has the `file` permission and the file is within the authorized scope. Unnamed documents need no permission. A document without sufficient permission is not sent to the plugin, and no denial is reported.
 - The process is not restarted because of a new document within 60 seconds after a crash. When that period ends, Winc checks the matching documents again.
 

@@ -18,6 +18,7 @@ pages and `main:` actions.
 | `command`    | string or object | Yes      | The command line that starts the plugin process, or a command line chosen per platform, see [command](#command) below |
 | `platforms`  | string array     | No       | The platforms the process can run on, with the values `"macos"`, `"linux"` and `"windows"`, which must be included in the top-level `platforms`. When omitted, the top level is used |
 | `documents`  | string array     | No       | The language identifiers of the text documents the process tracks, where `"*"` means all languages. At most 64 items, see [documents](#documents) below |
+| `documentPatterns` | string array | No | File name patterns such as `*.http` that decide which documents the process tracks, alone or together with `documents`. At most 32 items, see [documentPatterns](#documentpatterns) below |
 | `completion` | object           | No       | The declaration that the process takes part in completion lists, see [completion](#completion) below |
 | `formatting` | object           | No       | The declaration that the process formats documents, see [formatting](#formatting) below |
 | `worktrees`  | boolean          | No       | Whether Winc starts the process when it creates a Git worktree, so that the process receives `winc/worktreeCreated`. Default `false`, see [Folders and Worktrees](/docs/code-plugins/capabilities.md#folders-and-worktrees) |
@@ -117,6 +118,27 @@ languages.
   needing `documents`, see [Document Views and Previews](/docs/code-plugins/document-views.md).
 - The languages in `formatting.languages` are tracked as well, as if they were listed in `documents`.
 
+### documentPatterns
+
+`documentPatterns` lists file name patterns. It suits files that have no language of their own in Winc, and plugins that care
+about only a few files of a language. Supported since capability revision 45.
+
+```jsonc
+// Every file named *.http or *.rest, whatever its language is
+{ "main": { "command": "node ${plugin:dir}/main.js", "documentPatterns": ["*.http", "*.rest"] } }
+
+// Only the YAML files with these names
+{ "main": { "command": "node ${plugin:dir}/main.js", "documents": ["yaml"], "documentPatterns": ["Taskfile.*", "*.compose.yml"] } }
+```
+
+- An array of 1 to 32 different patterns. A pattern is compared with the file name only, so it cannot contain `/`, `\` or `:`. `*` matches
+  any number of characters and `?` matches one character. Case is ignored for files on Windows.
+- Without `documents`, documents of every language are tracked when their file name matches a pattern. With `documents`, both the
+  language and the file name must match.
+- A document without a file does not match any pattern.
+- The languages in `formatting.languages` are tracked whatever the file name is.
+- The other rules for tracked documents are the same as for [documents](#documents).
+
 ### completion
 
 `completion` lets the process add candidates to the completion list. For the protocol see
@@ -129,7 +151,7 @@ languages.
 | `transform`         | boolean      | No       | When `true`, Winc also sends the language server's candidates to the process, which filters and reorders them. Default `false` |
 
 `languages` only decides which documents are asked about. The process must also track those documents through
-`documents`, and languages that are not tracked are not asked about.
+`documents` or `documentPatterns`, and documents that are not tracked are not asked about.
 
 ### formatting
 
@@ -291,7 +313,7 @@ window needs it. The following situations start the process.
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Opening a page                                                         | Opening a tab page, showing a sidebar, panel or dock page for the first time, expanding a section for the first time, opening a file that matches `opens`, showing a preview page |
 | Running a `main:` action                                               | Through a button, menu item or keybinding                            |
-| The window has a text document that matches `documents`                | The document is already read into memory and no larger than 16 MiB. Deferred when the process crashed recently, see below |
+| The window has a text document that matches `documents` or `documentPatterns` | The document is already read into memory and no larger than 16 MiB. Deferred when the process crashed recently, see below |
 | Formatting a document whose language is in `formatting.languages`      | Format Document, Format Selection or format on save, see [Formatting](/docs/code-plugins/formatting.md) |
 | Winc creates a Git worktree in the window                              | Only when `main.worktrees` is `true`                                 |
 | The same plugin in another window sends `winc/postMessage`             | Only when `main.messages` is `true`                                  |
@@ -333,6 +355,8 @@ plugin.json:8:23: Error: "main.command" runs "python3", which is not covered by 
 | `main.platforms`                 | Not a string array, an invalid platform name, not in the top-level `platforms`, duplicated or empty | "main.platforms[N]" …, "main.platforms" cannot be empty |
 | `main.documents`                 | Not a string array or contains an empty string                 | "main.documents" must be an array of strings / "main.documents[N]" must be a non-empty string |
 | `main.documents`                 | More than 64 items                                             | Exceeds the limit of 64 items and was ignored                              |
+| `main.documentPatterns`          | Not a string array, or empty                                   | "main.documentPatterns" must be an array of strings / "main.documentPatterns" cannot be empty |
+| `main.documentPatterns`          | More than 32 items                                             | "main.documentPatterns" has more than 32 items                             |
 | `main.completion`                | Not an object, or `languages` is missing                       | "main.completion" must be an object / Missing required field "main.completion.languages" |
 | `main.completion.languages`      | Empty or more than 64 items                                    | "main.completion.languages" cannot be empty / Exceeds the limit of 64 items and was ignored |
 | `main.completion.triggerCharacters` | More than 16 items, or an item is not a single character    | "main.completion.triggerCharacters" exceeds the limit of 16 items / "…[N]" must be a single character |

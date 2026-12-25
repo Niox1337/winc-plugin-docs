@@ -224,14 +224,14 @@ weight: 150
 
 ## 跟踪文档
 
-清单的 `main.documents` 列出语言标识（或 `*` 表示所有语言），声明插件跟踪这些语言的文本文档，详见
+清单的 `main.documents` 列出语言标识（或 `*` 表示所有语言），声明插件跟踪这些语言的文本文档。`main.documentPatterns` 列出 `*.http` 这样的文件名模式，可以单独使用，也可以与语言一起使用。详见
 [代码插件的清单](/docs/code-plugins/manifest.md)。声明了以后 Winc 在有匹配的文档就绪时启动进程，并按以下规则向进程发送文档事件。
-没有声明 `documents` 的插件不收到 `winc/documentOpened`、`winc/documentChanged` 和 `winc/documentClosed`，预览页面所跟踪的文档除外，见[文档视图与预览](/docs/code-plugins/document-views.md)。
+`documents`、`documentPatterns` 和 `formatting` 都没有声明的插件不收到 `winc/documentOpened`、`winc/documentChanged` 和 `winc/documentClosed`，预览页面所跟踪的文档除外，见[文档视图与预览](/docs/code-plugins/document-views.md)。
 
 文档被跟踪的条件如下。
 
 - 是文本文档，已经显示文字，并且在内存中不超过 16 MiB。更大的文档不被跟踪。
-- 语言匹配 `main.documents`，文档的语言变化后旧的订阅关闭，仍匹配时按新语言重新建立。
+- 语言匹配 `main.documents`，文件名匹配 `main.documentPatterns`，没有写的字段不作限制。文档的语言变化后旧的订阅关闭，仍匹配时按新语言重新建立。
 - 文档对应磁盘上的文件时，插件有 `file` 权限，且文件在授权的范围之内。未命名的文档不需要权限。权限不够的文档不会发给插件，也不会通知拒绝。
 - 进程在崩溃之后的 60 秒内不因新文档而重新启动，期满后 Winc 重新检查匹配的文档。
 

@@ -16,6 +16,7 @@ weight: 30
 | `command`    | 字符串或对象    | 是   | 启动插件进程的命令行，或按系统取值的命令行，见下文的[command](#command)        |
 | `platforms`  | 字符串数组      | 否   | 进程可运行的系统，取值 `"macos"`、`"linux"`、`"windows"`，须包含在顶层 `platforms` 中。省略时沿用顶层 |
 | `documents`  | 字符串数组      | 否   | 进程跟踪的文本文档的语言标识，`"*"` 表示所有语言。至多 64 项，见下文的[documents](#documents) |
+| `documentPatterns` | 字符串数组 | 否 | 文件名模式，例如 `*.http`，单独或与 `documents` 一起决定进程跟踪哪些文档。至多 32 项，见下文的[documentPatterns](#documentpatterns) |
 | `completion` | 对象            | 否   | 进程参与补全列表的声明，见下文的[completion](#completion)                         |
 | `formatting` | 对象            | 否   | 进程格式化文档的声明，见下文的[formatting](#formatting)                           |
 | `worktrees`  | 布尔值          | 否   | Winc 新建 Git 工作树时是否启动进程，使它收到 `winc/worktreeCreated`。默认 `false`，见[文件夹与工作树](/docs/code-plugins/capabilities.md#文件夹与工作树) |
@@ -97,6 +98,25 @@ weight: 30
   [文档视图与预览](/docs/code-plugins/document-views.md)。
 - `formatting.languages` 中的语言同样被跟踪，如同写在 `documents` 中。
 
+### documentPatterns
+
+`documentPatterns` 列出文件名模式，适合在 Winc 中没有对应语言的文件，以及只关心某种语言中少数文件的插件。能力修订 45 起支持。
+
+```jsonc
+// 所有名为 *.http 或 *.rest 的文件，不论语言
+{ "main": { "command": "node ${plugin:dir}/main.js", "documentPatterns": ["*.http", "*.rest"] } }
+
+// 只跟踪这些名称的 YAML 文件
+{ "main": { "command": "node ${plugin:dir}/main.js", "documents": ["yaml"], "documentPatterns": ["Taskfile.*", "*.compose.yml"] } }
+```
+
+- 1 到 32 个互不相同的模式组成的数组。模式只与文件名比较，因此不能含有 `/`、`\` 或 `:`。`*` 匹配任意多个字符，`?` 匹配一个字符。
+  Windows 上的文件不区分大小写。
+- 没有写 `documents` 时，文件名与某个模式相符的文档都被跟踪，不论语言。写了 `documents` 时，语言和文件名都须相符。
+- 没有对应文件的文档不与任何模式相符。
+- `formatting.languages` 中的语言不受文件名限制，总是被跟踪。
+- 跟踪文档的其他规则与 [documents](#documents) 相同。
+
 ### completion
 
 `completion` 让进程向补全列表增加候选，协议见[补全](/docs/code-plugins/completion.md)。
@@ -107,7 +127,7 @@ weight: 30
 | `triggerCharacters` | 字符串数组 | 否   | 输入后立即打开补全的字符，每项恰为一个字符。至多 16 项，重复的项只保留一次 |
 | `transform`         | 布尔值     | 否   | 为 `true` 时，Winc 还把语言服务器的候选发给进程，由进程筛选和重排。默认 `false` |
 
-`languages` 只决定询问哪些文档，进程还须通过 `documents` 跟踪这些文档，没有跟踪的语言不会被询问。
+`languages` 只决定询问哪些文档，进程还须通过 `documents` 或 `documentPatterns` 跟踪这些文档，没有跟踪的文档不会被询问。
 
 ### formatting
 
@@ -247,7 +267,7 @@ weight: 30
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 打开页面                                                               | 打开标签页页面、第一次显示侧栏页面、面板页面或停靠页面、第一次展开收缩栏、打开匹配 `opens` 的文件、显示预览页面 |
 | 运行 `main:` 动作                                                      | 通过按钮、菜单项或快捷键                                             |
-| 窗口中有匹配 `documents` 的文本文档                                    | 文档已读入内存且不超过 16 MiB。进程近期崩溃时暂缓，见下文                 |
+| 窗口中有匹配 `documents` 或 `documentPatterns` 的文本文档 | 文档已读入内存且不超过 16 MiB。进程近期崩溃时暂缓，见下文                 |
 | 格式化语言在 `formatting.languages` 中的文档                           | 「格式化文档」「格式化所选内容」或保存时格式化，见[格式化](/docs/code-plugins/formatting.md) |
 | 窗口中新建了 Git 工作树                                                | 仅当 `main.worktrees` 为 `true`                                      |
 | 同一插件在其他窗口中发出 `winc/postMessage`                            | 仅当 `main.messages` 为 `true`                                       |
@@ -285,6 +305,8 @@ plugin.json:8:23: 错误: 「main.command」运行的 "python3" 不在「permiss
 | `main.platforms`                 | 不是字符串数组、系统名无效、不在顶层 `platforms` 中、重复或为空 | 「main.platforms[N]」……，「main.platforms」不能为空                        |
 | `main.documents`                 | 不是字符串数组或含空串                                         | 「main.documents」须为字符串数组 / 「main.documents[N]」须为非空字符串      |
 | `main.documents`                 | 超过 64 项                                                     | 超过 64 项的上限，已忽略                                                   |
+| `main.documentPatterns`          | 不是字符串数组，或为空                                         | 「main.documentPatterns」须为字符串数组 / 「main.documentPatterns」不能为空 |
+| `main.documentPatterns`          | 超过 32 项                                                     | 「main.documentPatterns」超过 32 项的上限                                  |
 | `main.completion`                | 不是对象，或缺少 `languages`                                   | 「main.completion」须为对象 / 缺少必需的字段「main.completion.languages」  |
 | `main.completion.languages`      | 为空或超过 64 项                                               | 「main.completion.languages」不能为空 / 超过 64 项的上限，已忽略           |
 | `main.completion.triggerCharacters` | 超过 16 项，或某项不是单个字符                              | 「main.completion.triggerCharacters」超过 16 项的上限 / 「…[N]」须为单个字符 |

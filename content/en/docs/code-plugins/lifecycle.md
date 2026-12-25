@@ -154,7 +154,7 @@ terminated after an exit timeout do not count as crashes.
   stopped several times in a row and was not started automatically again. Click "Restart" to try again.". When the number
   of crashes within 60 seconds drops below 3, the limit lifts automatically, and the user can also restart it directly.
   The window keeps at most the most recent 256 exit records.
-- **Startup triggered by documents.** A process that was started because of a `documents` match is not started again
+- **Startup triggered by documents.** A process that was started because of a `documents` or `documentPatterns` match is not started again
   because of documents within 60 seconds after the most recent crash. When the 60 seconds end, Winc checks the matching
   documents in the window again. Startups triggered by opening a page or running an action are not affected by this
   pause, and are subject only to the count limit above.

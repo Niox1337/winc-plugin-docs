@@ -6,7 +6,7 @@ weight: 200
 A plugin can add candidates to Winc's completion list, and can also filter and reorder the candidates a language server provides. When completion is needed, Winc sends the plugin the request
 `winc/completion`, and the plugin only has to respond within the time limit. No prior registration is needed.
 
-Completion requires `main.completion` and `main.documents` in the manifest. For document tracking, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents). The "limit name" in the tables on this page is the
+Completion requires `main.completion` and either `main.documents` or `main.documentPatterns` in the manifest. For document tracking, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents). The "limit name" in the tables on this page is the
 corresponding field name in `capabilities.limits` of `winc/initialize`. For all the values, see [Limits at a glance](/docs/code-plugins/capabilities.md#limits),
 and for error codes, see [Error code quick reference](/docs/code-plugins/capabilities.md#error-code-reference).
 
@@ -22,7 +22,7 @@ The `completion` key in the top-level `main` of the manifest declares which lang
 
 `main` is invalid when `completion` is not an object, `languages` is missing or empty, or `triggerCharacters` has an entry that is not a single character. Unknown keys are ignored and reported as problems.
 
-Winc asks only about documents the process is tracking, so the languages in `languages` must also be covered by `main.documents` (the array contains the same language identifier or `*`).
+Winc asks only about documents the process is tracking, so the languages in `languages` must also be covered by `main.documents` (the array contains the same language identifier or `*`) or `main.documentPatterns`.
 Otherwise no request is sent. For the meaning of `main.documents` and the permissions it needs, see [Code Plugin Manifest](/docs/code-plugins/manifest.md) and [Text Documents](/docs/code-plugins/documents.md).
 
 ```json

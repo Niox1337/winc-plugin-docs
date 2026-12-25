@@ -15,7 +15,7 @@ weight: 230
 
 | 能力 | 消息 | 方向 | 前提 |
 | ---- | ---- | ---- | ---- |
-| [补全](/docs/code-plugins/completion.md) | `winc/completion` | Winc 发给插件，请求 | 清单中的 `main.completion` 与 `main.documents` |
+| [补全](/docs/code-plugins/completion.md) | `winc/completion` | Winc 发给插件，请求 | 清单中的 `main.completion`，以及 `main.documents` 或 `main.documentPatterns` |
 | [颜色](/docs/code-plugins/decorations.md#颜色) | `winc/setColors` | 插件发给 Winc，通知 | 跟踪该文档，见[文本文档](/docs/code-plugins/documents.md#跟踪文档) |
 | [文件标记](/docs/code-plugins/decorations.md#文件标记) | `winc/setFileMarks` | 插件发给 Winc，通知 | 无 |
 | [行标记](/docs/code-plugins/decorations.md#行标记) | `winc/setLineMarks` | 插件发给 Winc，通知 | 跟踪该文档 |

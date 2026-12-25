@@ -35,7 +35,7 @@ requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
 categories    ["languages" | "localizations" | "themes" | "snippets" | "formatters" | "debuggers"
                | "source-control" | "viewers" | "databases" | "ai" | "tools"]
-main          { command, platforms?, documents?, completion?, formatting?, worktrees?, messages?, binaries? }
+main          { command, platforms?, documents?, documentPatterns?, completion?, formatting?, worktrees?, messages?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }
               binaries     { "<系统>-<架构>": { url, sha256, size } }

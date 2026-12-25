@@ -6,7 +6,7 @@ weight: 200
 插件可以向 Winc 的补全列表加入候选，也可以筛选并重排语言服务器给出的候选。Winc 在需要补全时向插件发出请求
 `winc/completion`，插件在时限内应答即可，不需要事先注册。
 
-补全的前提是清单中的 `main.completion` 与 `main.documents`，文档的跟踪见[文本文档](/docs/code-plugins/documents.md#跟踪文档)。本页各表中的「限额名」是
+补全的前提是清单中的 `main.completion`，以及 `main.documents` 或 `main.documentPatterns`，文档的跟踪见[文本文档](/docs/code-plugins/documents.md#跟踪文档)。本页各表中的「限额名」是
 `winc/initialize` 的 `capabilities.limits` 中对应的字段名，全部数值见[限额一览](/docs/code-plugins/capabilities.md#限额一览)，
 错误码见[错误码速查](/docs/code-plugins/capabilities.md#错误码速查)。
 
@@ -22,7 +22,7 @@ weight: 200
 
 `completion` 不是对象、`languages` 缺失或为空、`triggerCharacters` 中有不是单个字符的项时，`main` 无效。未知的键被忽略并作为问题报告。
 
-Winc 只询问进程正在跟踪的文档，因此 `languages` 中的语言还须被 `main.documents` 覆盖（该数组含有同一语言标识或 `*`），
+Winc 只询问进程正在跟踪的文档，因此 `languages` 中的语言还须被 `main.documents`（该数组含有同一语言标识或 `*`）或 `main.documentPatterns` 覆盖，
 否则不会发出请求。`main.documents` 的含义和需要的权限见[代码插件的清单](/docs/code-plugins/manifest.md)与[文本文档](/docs/code-plugins/documents.md)。
 
 ```json
