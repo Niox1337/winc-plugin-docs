@@ -90,7 +90,8 @@ When no plugin is installed yet, "Installed" shows two more rows besides the hin
 
 The "Provides" group lists what the plugin provides by kind, one row per kind, with the kind on the left and the
 names of the items on the right, for example the "Commands" row reads "Cargo: Build, Cargo: Test". When a row does
-not fit on one line, the items are arranged in columns, up to four.
+not fit on one line, the items are arranged in columns, up to four. A row lists at most 200 names and gives the number
+of the rest.
 
 - The kinds are, in order, commands, buttons, menu items, shortcuts, replaced shortcuts, snippets, dialogs, pages,
   languages, file types, file icons, themes, interface languages, language servers, debuggers, formatters, fixers, editor defaults, format on save,

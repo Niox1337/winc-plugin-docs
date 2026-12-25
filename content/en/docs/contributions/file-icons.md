@@ -5,8 +5,8 @@ weight: 40
 
 Each entry in `fileIcons` maps a set of extensions and full file names to one SVG icon in the plugin folder. The
 file tree, the Git changes and commit lists, editor tabs, quick open, search results and menus that list files
-all show this icon in place of the built-in file icon. File names that no entry lists keep the built-in icon. A
-plugin can have at most 64 entries.
+all show this icon in place of the built-in file icon. File names that no entry lists keep the built-in icon. The
+number of entries is not limited, but the icons of a plugin share a memory budget, see [Icon files](#icon-files).
 
 | Field        | Type            | Required | Description                                                                |
 | ------------ | --------------- | -------- | -------------------------------------------------------------------------- |
@@ -35,19 +35,22 @@ Multi-segment extensions are compared before single-segment ones, so the icon fo
 `user.spec.ts`, while `user.ts` still uses the icon for `ts` or the built-in icon. When two enabled plugins list
 the same extension or file name, only one plugin's icon takes effect under the rules in
 [Priority and Conflicts](/docs/usage/priority.md#conflicts-between-plugins), and the conflict is noted under "Problems" in the
-"Overview" of the other plugin.
+"Overview" of the other plugin. All conflicting names of a plugin are noted in one problem, which lists at most 6 of
+them and the number of the rest.
 
 ## Icon files
 
 - Icons are read in the background together with the manifest. The path rules are in
   [Path rules](/docs/start/layout.md#path-rules). A path cannot go through a symbolic link, and the size limit is
   16 KiB.
+- The file icons of one plugin use at most 8 MiB of memory together, counting the SVG source and the parsed shapes.
+  An icon file that several entries use counts once. An icon that no longer fits is not shown.
 - Icons are rasterized with the longest side at 13 pixels and the screen scale, keeping the aspect ratio.
 - An icon keeps its own colors and does not change with the theme. Shapes without a fill color are drawn in
   black, so give every shape an explicit `fill` and account for both dark and light themes.
 - Text in an icon is not drawn and must be converted to paths first. External images and references to other
   files are not loaded, and only embedded images are drawn.
-- When an icon is missing, too large or cannot be parsed, the plugin page notes "Couldn’t load plugin icon …:
+- When an icon is missing, too large, over the memory budget or cannot be parsed, the plugin page notes "Couldn’t load plugin icon …:
   \<reason>.", and the affected file names use the built-in icon.
 - When the plugin is enabled, disabled or updated, file icons that are already shown update accordingly.
 
