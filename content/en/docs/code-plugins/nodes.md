@@ -10,7 +10,7 @@ For how events are delivered, see [Page Events and Focus](/docs/code-plugins/eve
 This chapter has three pages.
 
 - This page covers the general rules of the node tree, including the list of types, the identifier `id`, how fields are read, units and colors, icons, the limits, events,
-  and the layout nodes `box`, `tabs`, `separator` and `documentView`.
+  and the layout nodes `box`, `tabs`, `tree`, `separator` and `documentView`.
 - [Content Nodes](/docs/code-plugins/nodes-content.md) covers the nodes that display content, including text, code, links, lists, progress bars,
   Markdown, formulas, tables, images, vector graphics and animation.
 - [Control Nodes](/docs/code-plugins/nodes-controls.md) covers the nodes the user can interact with, including buttons, input fields, checkboxes, select boxes, sliders and playback controls,
@@ -65,6 +65,7 @@ A node whose `type` is a value other than those in the table below is discarded.
 | `animation`    | Images or vector graphics played frame by frame | No | None                              |
 | `box`          | Container that lays out children in a column or a row | No | `winc/activate`, `winc/click`, `winc/drop` |
 | `tabs`         | Tab group or accordion                 | No          | `winc/change`                        |
+| `tree`         | Nested items in the style of the file tree | Yes     | `winc/click`, `winc/change`          |
 
 "Requires `id`" means the node is discarded when it has no valid and unique `id`. The `id` of other nodes can be omitted, but without an `id` the node cannot be replaced with
 `winc/update`, and a `box`'s scroll position retention, `activate`, `click` and `drop` also depend on `id`.
@@ -79,9 +80,10 @@ This table lists only the fields that identify the node. Every event carries `pa
 | --------------- | -------------------------------------------- | ----------------------------------- | ------------------------------ |
 | `winc/click`    | A button, a link without `url`, a link to an identifier in a text span, a hotspot with `id`, a `box` with `click` set to `true` | `id` |                |
 | `winc/click`    | A link in `markdown` that cannot be opened directly | `url` (no `id`)              |                                |
+| `winc/click`    | A row of a `tree`                            | `id`                                | `item` is the `id` of the item |
 | `winc/input`    | `input`, editable `code`                     | `id`                                | `value` is the current full text, at most one per frame |
 | `winc/submit`   | `input`, editable `code`                     | `id`                                | `value` is the current full text |
-| `winc/change`   | `checkbox`, `select`, `slider`, `play`, `tabs` with an `id` | `id`                 | `property` and `value`         |
+| `winc/change`   | `checkbox`, `select`, `slider`, `play`, `tree`, `tabs` with an `id` | `id`         | `property` and `value`, and `item` for the expansion of a `tree` |
 | `winc/activate` | A `box` with an `id` and `activate` set to `true`, and `markdown` | `id`                   |                                |
 | `winc/key`      | An `input` that declares `keys`              | `id`                                | `key` is the declared key name |
 | `winc/paste`    | An `input` with `images` set to `true`       | `id`                                | `mime` and `data` are the image type and the base64 content |
@@ -98,6 +100,8 @@ The `property` and `value` of `winc/change` correspond as follows. The field nam
 | `play`     | `playing`   | Boolean                                          |
 | `play`     | `repeat`    | Boolean                                          |
 | `tabs`     | `selected`  | Index of the open child, `null` for an accordion with none open |
+| `tree`     | `selected`  | `id` of the selected item, `null` for no selection |
+| `tree`     | `expanded`  | Boolean, for the item given in `item`            |
 
 Changes the user makes on the page stay on the page until the plugin renders the control again, so the plugin does not need to re-render just to show the user's choice.
 `tabs` sends `winc/change` only when it has an `id`.
@@ -129,9 +133,11 @@ to keep the scroll position and focus during updates.
 | Wrong type       | In rendering, an `id` that is not a string or is invalid is treated as no `id`. In the replacement node of `winc/update` it causes the replacement to be rejected |
 
 The nodes that require an `id` are `button`, `link` without `url`, `checkbox`, `select`, `slider`, `play`, `input`, editable
-`code` and `documentView`. They are discarded when they lack a valid `id`, or when the `id` duplicates that of an earlier node.
+`code`, `tree` and `documentView`. They are discarded when they lack a valid `id`, or when the `id` duplicates that of an earlier node.
 
 When a node that does not require an `id` reuses an existing `id`, the node is kept but its `id` is removed. That is, the node that appears first owns the `id`.
+
+The `id` of a `tree` item is separate from node identifiers. It has its own rules, see [tree](#tree).
 
 The `id` of a hotspot and the `id` of a text span link are event identifiers, not node identifiers. They do not take part in the uniqueness check and need not differ from node `id` values.
 But they must likewise be valid strings of 1 to 128 characters that do not start with U+0000.
@@ -148,7 +154,8 @@ The character counts in the table below are in characters. When a limit is excee
 | `text` of `heading`, `button`, `link` and `progress`         | 2000         |
 | Each item of `list`, each title of `tabs`                    | 2000         |
 | `label`, `placeholder`, each option of `select`, `alt`       | 2000         |
-| `tooltip` (nodes and hotspots)                               | 500          |
+| `text`, `detail` and `file` of a `tree` item                 | 2000         |
+| `tooltip` (nodes, hotspots and `tree` items)                 | 500          |
 | Each table cell and `caption`                                | 2000         |
 | `text` of `text`, or the total text of all `spans`           | 100000       |
 | `value` of `input`                                           | 10000        |
@@ -161,7 +168,7 @@ The character counts in the table below are in characters. When a limit is excee
 
 Control characters are handled as follows.
 
-- Control characters in `label`, `placeholder`, options, titles, `alt` and frame labels are replaced with spaces, and the text displays on a single line.
+- Control characters in `label`, `placeholder`, options, titles, `alt`, frame labels and the `text` and `detail` of `tree` items are replaced with spaces, and the text displays on a single line.
 - `tooltip`, the text of text spans and table cells keep line breaks. Both `\r\n` and a lone `\r` are treated as `\n`, and other control characters are replaced with spaces.
 - The `value` of an input field keeps tabs. Line breaks in a single-line input field are replaced with spaces, and a multi-line input field keeps them.
 
@@ -169,7 +176,7 @@ The text of all nodes in one page totals at most 1000000 characters, including t
 
 ### Hover hint tooltip
 
-`button`, `input`, `code` (when editable), `checkbox`, `select`, `slider`, `play` and image hotspots can carry a `tooltip`.
+`button`, `input`, `code` (when editable), `checkbox`, `select`, `slider`, `play`, image hotspots and `tree` items can carry a `tooltip`.
 It is shown while the pointer hovers, is at most 500 characters, and can contain line breaks. A hint that is empty after trimming leading and trailing whitespace is the same as no hint.
 
 There is no `title` field. The `titles` of `tabs` are the titles of the child nodes, and the title of a page tab is set with `winc/setTitle`, see
@@ -214,7 +221,7 @@ hue, and when a `progress` node has a `tone`, the bar uses that hue, otherwise i
 
 ## Icons
 
-The `icon` of `button` and the `icon` of a compact `select` accept the same kinds of values, following the same rules as the `icon` of a declarative plugin button, see
+The `icon` of `button`, the `icon` of a compact `select` and the `icon` of a `tree` item accept the same kinds of values, following the same rules as the `icon` of a declarative plugin button, see
 [Buttons](/docs/contributions/buttons.md). The value is a string of at most 1024 bytes, and can be written in two ways.
 
 ### Built-in icons
@@ -251,7 +258,7 @@ Written as a path relative to the plugin folder, such as `icons/send.svg`.
 - Text inside an icon is not drawn and must first be converted to paths. External images are not loaded.
 
 When the `icon` is invalid, or the file is missing, too large or cannot be parsed, the icon is not displayed and the button shows its text instead. So a button with an `icon` must also give
-`text`.
+`text`. A `tree` item draws its icon in the muted text color, and uses its `file` instead when the `icon` cannot be displayed.
 
 Icons are parsed when the message is read, and their SVG source and parse results count toward the page's 8 MiB metadata budget. Winc rasterizes icons in the background at the display scale.
 
@@ -271,17 +278,20 @@ The limits for the node tree as a whole are as follows. For the field limits of 
 | Page metadata                | 8 MiB     | `pageMetadata`                 |
 | Layout blocks in a page      | 4096      | `pageBlocks`                   |
 | Table cells in a page        | 50000     | `pageTableCells`               |
+| `tree` items in a page       | 10000     | `treeItems`                    |
+| Nesting depth of `tree` items | 32       | `treeDepth`                    |
 | Characters in an `id`        | 128       | `id`                           |
+| Characters in the `id` of a `tree` item | 1024 | `treeItemId`             |
 | Message body of `winc/render` and `winc/update` | 4 MiB | `message`      |
 
 Notes:
 
-- Controls include buttons, input fields, editable code boxes, checkboxes, select boxes, sliders, playback controls, links without `url`, `tabs`, animations, and
+- Controls include buttons, input fields, editable code boxes, checkboxes, select boxes, sliders, playback controls, links without `url`, `tabs`, `tree`, animations, and
   a `box` or `markdown` with `activate` set to `true`.
 - The container depth counts only `box` and `tabs`. A container at the top level of the page is level 1, so containers nest at most 8 levels, and a level 8 container can still hold
   non-container nodes.
 - The number of layout blocks is shared by `markdown`, `math` and `table`, and nested blocks and generated blocks also count.
-- The metadata budget includes node storage, text, the child node index, rich text spans, link targets, parsed layout data and image metadata such as frame labels,
+- The metadata budget includes node storage, text, the child node index, rich text spans, link targets, `tree` items, parsed layout data and image metadata such as frame labels,
   names and hotspots. The data of embedded images is counted separately, see `winc/putImage` in [Other Capabilities](/docs/code-plugins/capabilities.md).
 - The whole window also has limits of 16000000 characters of total input field text (`windowFieldText`) and 4096 playback controls playing at the same time
   (`playTimers`), see [Rendering and Partial Updates](/docs/code-plugins/rendering.md#limits-and-discarding).
@@ -293,7 +303,7 @@ Rendering (`winc/render`) behaves as follows.
 - Invalid nodes, nodes that do not fit within the limits, and nodes that duplicate a required `id` are discarded, and the remaining nodes continue to display. A discarded node is not read further together with its children,
   and only the node itself counts toward the number of discarded nodes.
 - When the number of retained nodes reaches 4096, or the number of inspected nodes reaches 16384, all the remaining nodes at that level are discarded.
-- When the number of discarded nodes is greater than zero, Winc writes a line in the plugin's output log, `Page "<page>" has N nodes discarded because they are invalid or exceed the limits`.
+- When the number of discarded nodes is greater than zero, Winc writes a line in the plugin's output log, `N nodes or tree items of the page "<page>" were dropped because they are invalid or over the limit`.
   Rendering itself does not fail.
 - When `tabs` has more than 64 children, the extra children are discarded and counted.
 
@@ -303,7 +313,7 @@ Partial updates (`winc/update`) behave as follows.
   the page keeps its previous content, and Winc writes a line in the output log,
   `Ignored a message: invalid parameters for winc/update: "node" is missing or has the wrong type`, and counts it as an invalid message.
 - When the page as a whole would exceed the limits on nodes, depth, controls or metadata after the replacement, the update likewise does not take effect, and Winc writes in the output log
-  `Page "<page>" has 1 node discarded because it is invalid or exceeds the limits`.
+  `1 node or tree item of the page "<page>" was dropped because it is invalid or over the limit`.
 - When the replacement would exceed the total page text, the total window input field text or the playback control limit, the affected tabs keep their previous content, and Winc writes in the output log
   `Page "<page>" exceeds the text or playback control limit, and the affected tabs keep their previous content.`.
 - When the page has no node with the given `id`, it writes `Ignored winc/update: page "<page>" has no open node "<id>"`.
@@ -474,6 +484,108 @@ The official agent plugin uses an accordion to show the agent's thinking, with a
   "selected": null,
   "children": [{"type": "text", "muted": true, "text": "Read the configuration file first."}]
 }
+```
+
+### tree
+
+`tree` shows nested items in rows that look and behave like Winc's file tree. It suits file lists, outlines and other hierarchies. The items are plain data and not nodes, so one `tree`
+counts as one node and one control however many items it holds. Supported since capability revision 44.
+
+| Field      | Type           | Required | Default  | Description                                                                    |
+| ---------- | -------------- | ---- | -------- | ------------------------------------------------------------------------------ |
+| `id`       | string         | Yes  | None     | The node is invalid without a valid and unique `id`                            |
+| `items`    | array of objects | Yes | None    | The items of the top level, may be empty. The node is invalid when it is not an array |
+| `selected` | string or `null` | No | None     | The `id` of the selected item, `null` for no selection. A value of any other type makes the node invalid |
+
+The fields of an item are as follows.
+
+| Field        | Type           | Required | Default | Description                                                                 |
+| ------------ | -------------- | ---- | ------- | --------------------------------------------------------------------------- |
+| `id`         | string         | Yes  | None    | 1 to 1024 characters, unique within the tree. A file path can serve as one  |
+| `text`       | string         | Yes  | None    | The name                                                                    |
+| `detail`     | string         | No   | None    | Muted text after the name                                                   |
+| `icon`       | string         | No   | None    | The icon before the name, see [Icons](#icons). `winc:folder` draws the folder of the file tree, open while the item is expanded |
+| `file`       | string         | No   | None    | A file name. Its file type icon is drawn when there is no `icon` or the `icon` cannot be read. It is only a name, and Winc neither looks up nor opens the file |
+| `mark`       | string         | No   | None    | `added`, `modified`, `deleted`, `renamed`, `untracked`, `ignored` or `conflict`, the same kinds as in [File marks](/docs/code-plugins/decorations.md#file-marks). Other values are ignored |
+| `count`      | non-negative integer | No | None | A number shown at the right end. Other values are ignored                 |
+| `tooltip`    | string         | No   | None    | The hover hint of the row                                                   |
+| `expanded`   | boolean        | No   | None    | Whether the item is expanded. An item starts collapsed when this is missing |
+| `expandable` | boolean        | No   | `false` | Draws the arrow on an item whose children have not been sent                |
+| `items`      | array of objects | No | Empty   | The children, shown one level deeper while the item is expanded             |
+
+#### Display
+
+- Each row is 24 logical pixels high, and each level is indented by 16 logical pixels. Without `icon` and `file`, the name starts in place of the icon.
+- `mark` colors the name as in the file tree and adds a status letter at the right end, or a dot on an item with an arrow. `ignored` only dims the name.
+- When a row is too narrow, Winc shortens `detail` first and then fades out the end of the name. Neither wraps. The mark and the count are always complete. When the item has no `tooltip`, resting
+  the pointer on a row that does not fit shows its whole name and detail.
+- In a sidebar page, section page, panel page or dock page, a tree as wide as the body column reaches both edges of the page, also inside a `box` without padding.
+
+#### Expansion and selection
+
+- An item with children has an arrow. To load children on demand, set `expandable` to `true`, and send the tree again with the children after the user expands the item.
+- Winc shows the user's click or key press at once and keeps the expansion and the selection by item `id` when the page is rendered or updated.
+- `expanded` and `selected` are applied only when they differ from the values in the previous render. A plugin can therefore repeat its initial values or leave them out, and the user's choice stays.
+  To change the state later, send a different value, or send the same value again after a render without it.
+- A `selected` that repeats an item Winc reported within the last second does not move the selection back, so a late reply does not override a newer choice of the user.
+- A `selected` that is not in the tree yet takes effect once the item appears, unless the user selects an item first.
+- When the selected item is gone, Winc selects its nearest remaining parent, or nothing when none remains, and sends `winc/change`.
+
+#### Tree events
+
+| Notification  | When                                                          | Fields                                                                       |
+| ------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `winc/change` | The selected item changes                                     | `id` of the tree, `property` is `selected`, and `value` is the `id` of the item or `null`. At most one per frame |
+| `winc/change` | An item is expanded or collapsed                              | `id` of the tree, `item`, `property` is `expanded`, and `value` is a boolean |
+| `winc/click`  | A row is clicked, or Enter or Space is pressed on it          | `id` of the tree and `item`                                                  |
+
+`item` is the `id` of the item in the tree. Pressing the mouse on a row selects it, and releasing it on the same item is the click. A click on an item with an arrow also expands or collapses it.
+For one click, the notifications arrive in the order of the selection, the expansion and `winc/click`.
+
+#### Tree keyboard
+
+A tree is one stop in the `Tab` order, and an empty tree is skipped. While it has the focus, it uses the following keys.
+
+| Key                 | Effect                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| Up, Down            | Selects the previous or next row. Without a selection, both select the first row           |
+| Home, End           | Selects the first or last row                                                              |
+| PageUp, PageDown    | Moves the selection by one screen                                                          |
+| Right               | Expands a collapsed item, and moves to the next row when the item is already expanded      |
+| Left                | Collapses an expanded item, and otherwise moves to the parent                              |
+| Enter, Space        | Acts as a click on the selected row                                                        |
+
+With Vim mode on, `j`, `k`, `h`, `l`, `gg`, `G` and `o` work as in Winc's own lists.
+
+#### Tree limits
+
+- The trees of one page hold at most 10000 items together (`treeItems`), nested at most 32 levels deep (`treeDepth`).
+- `text`, `detail` and `file` hold at most 2000 characters each (`treeItemText`), `tooltip` holds at most 500, and an item `id` has at most 1024 (`treeItemId`).
+- `text`, `detail` and `tooltip` count toward the text of the page, and the items with their icons count toward the page metadata.
+- A render drops an item without a valid `id`, with a repeated `id` or without `text`, together with its children, and also drops the items beyond the limits. Dropped items are counted with the
+  discarded nodes. An update with such an item is rejected as a whole.
+
+```json
+{
+  "type": "tree",
+  "id": "changes",
+  "selected": "src/main.rs",
+  "items": [
+    {"id": "src", "text": "src", "icon": "winc:folder", "expanded": true, "items": [
+      {"id": "src/main.rs", "text": "main.rs", "file": "main.rs", "mark": "modified", "count": 3},
+      {"id": "src/view.rs", "text": "view.rs", "detail": "new", "file": "view.rs", "mark": "added"}
+    ]},
+    {"id": "target", "text": "target", "icon": "winc:folder", "mark": "ignored", "expandable": true}
+  ]
+}
+```
+
+When the user clicks `target`, the plugin receives the following.
+
+```text
+winc/change {"page":"files","tab":12,"id":"changes","property":"selected","value":"target"}
+winc/change {"page":"files","tab":12,"id":"changes","item":"target","property":"expanded","value":true}
+winc/click {"page":"files","tab":12,"id":"changes","item":"target"}
 ```
 
 ### separator

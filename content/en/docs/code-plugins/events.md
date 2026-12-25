@@ -32,7 +32,7 @@ Events authorize user actions differently.
 | `winc/key`         | Yes        |                                                                                       |
 | `winc/paste`       | Yes        |                                                                                       |
 | `winc/drop`        | Yes        |                                                                                       |
-| `winc/change`      | Yes when changed manually | A `winc/change` produced by a play control advancing on its clock does not count. A change of the selection of a tab group that has an `id` counts |
+| `winc/change`      | Yes when changed manually | A `winc/change` produced by a play control advancing on its clock does not count. A change of the selection of a tab group that has an `id` counts. A selection or expansion the user makes in a `tree` counts, and one Winc makes by itself does not |
 | `winc/input`       | No         |                                                                                       |
 | `winc/focused`     | No         |                                                                                       |
 | `winc/scrolled`    | No         |                                                                                       |
@@ -42,18 +42,19 @@ An event that counts as a user action lets the process use `winc/openUrl` and `w
 
 `winc/click`, `winc/activate`, `winc/input`, `winc/submit` and `winc/change` can carry an integer `version`. Only file pages that have enabled saving with `winc/setDirty` carry `version` on events that modify the document, and each such event raises
 the version by one. The plugin should report the same version in `winc/setDirty` to acknowledge it. By default, changes to inputs, checkboxes and selects modify the document, and clicks, activations, submits, sliders,
-play controls and tab group selections do not. After the `edits` array of `winc/setDirty` lists the identifiers of controls or actions, only the listed identifiers modify the document, and the list stays in effect until it is replaced.
+play controls, tab group selections and changes of a `tree` do not. After the `edits` array of `winc/setDirty` lists the identifiers of controls or actions, only the listed identifiers modify the document, and the list stays in effect until it is replaced.
 Changes of play controls never modify the document. For versions and the saving flow, see [File Pages](/docs/code-plugins/file-pages.md).
 
 ## `winc/click`
 
-Sent when the user clicks or uses the keyboard to activate a button, a link, an image hotspot, a document link, or a `box` whose `click` is `true`.
+Sent when the user clicks or uses the keyboard to activate a button, a link, an image hotspot, a document link, a row of a `tree`, or a `box` whose `click` is `true`.
 
 | Field | Type | Required | Description |
 | ---------- | ------ | ---- | -------------------------------------------------------------------------------------------------------- |
 | `page`     | string | Yes  | The page identifier                                                                                      |
 | `tab`      | integer | Yes | The tab number                                                                                           |
-| `id`       | string | No   | The identifier of the clicked button, link without `url`, text span link with an `id`, image hotspot with an `id`, document link or clickable `box` |
+| `id`       | string | No   | The identifier of the clicked button, link without `url`, text span link with an `id`, image hotspot with an `id`, document link, `tree` or clickable `box` |
+| `item`     | string | No   | The `id` of the clicked item. Present only for a `tree`. Sent since capability revision 44               |
 | `url`      | string | No   | The address of the clicked Markdown link. Sent only when the address is not http, https or mailto, and then there is no `id` |
 | `version`  | integer | No  | See [Event sending rules](#event-sending-rules)                                                                 |
 | `view`     | integer | No  | The document view number. Present only for document links                                                |
@@ -65,10 +66,15 @@ Sent when the user clicks or uses the keyboard to activate a button, a link, an 
 ```
 
 ```json
+{"jsonrpc":"2.0","method":"winc/click","params":{"page":"files","tab":12,"id":"changes","item":"src/main.rs"}}
+```
+
+```json
 {"jsonrpc":"2.0","method":"winc/click","params":{"page":"report","tab":43,"id":"chart","view":10,"snapshot":24,"position":{"index":2,"x":72,"y":164}}}
 ```
 
 - Buttons and links can be clicked with the mouse, or focused and activated with Enter, and buttons can also be activated with Space.
+- For a `tree`, a click on a row, or Enter or Space on the selected row, sends this notification. A click on an item with an arrow also expands or collapses it, see [tree](/docs/code-plugins/nodes.md#tree).
 - A link whose target is an http, https or mailto address is opened by Winc in the system default app, and `winc/click` is not sent.
 - The `position` of a document link is the position of the click on the document page, or the center of the link when it is activated with the keyboard. For document views, see [Document Views and Previews](/docs/code-plugins/document-views.md).
 
@@ -181,13 +187,14 @@ The source can be the system file manager, the file tree of this window or the f
 
 ## `winc/change`
 
-Sent when the user changes the value of a checkbox, select, slider, play control or tab group.
+Sent when the user changes the value of a checkbox, select, slider, play control or tab group, or selects, expands or collapses an item of a `tree`.
 
 | Field | Type | Required | Description |
 | ---------- | ------ | ---- | -------------------------------------------------------- |
 | `page`     | string | Yes  | The page identifier                                      |
 | `tab`      | integer | Yes | The tab number                                           |
 | `id`       | string | Yes  | The identifier of the control. Not sent for a tab group without an `id` |
+| `item`     | string | No   | The `id` of the expanded or collapsed item. Present only when `property` is `expanded`. Sent since capability revision 44 |
 | `property` | string | Yes  | The property that changed, see the table below           |
 | `value`    | any    | Yes  | The new value, with the type given in the table below    |
 | `version`  | integer | No  | See [Event sending rules](#event-sending-rules)                 |
@@ -201,12 +208,15 @@ Sent when the user changes the value of a checkbox, select, slider, play control
 | Play control | `playing`  | A boolean, sent when the user plays or pauses, and when playback stops by itself at the end |
 | Play control | `repeat`   | A boolean, sent when the user toggles repeat                                         |
 | Tab group    | `selected` | The index of the open child node, or `null` when all panels of a collapsible panel are collapsed |
+| Tree         | `selected` | The `id` of the selected item, or `null` when nothing is selected                    |
+| Tree         | `expanded` | A boolean, whether the item given in `item` is expanded                              |
 
 ```json
 {"jsonrpc":"2.0","method":"winc/change","params":{"page":"database","tab":7,"id":"object","property":"value","value":1}}
 ```
 
 - The change happens only in Winc's local copy. For the page to show the new state, the plugin must render again or send a partial update. Until then, the local change stays visible, see [Local state](/docs/code-plugins/rendering.md#local-state).
+- For a `tree`, Winc also sends `selected` when the selected item is gone and the selection moves to a parent or is cleared, and `expanded` for each collapsed parent it opens for `winc/focus` or `winc/reveal`.
 - While a slider is being dragged, Winc ignores new values for that slider from the plugin, and the final value is sent when the drag ends. The window losing focus ends the drag.
 - When `playing` is true and the page has been rendered, a play control adds `step` to `value` every `interval` milliseconds (100 by default, at least 30). When it reaches the maximum, it returns to the minimum if `repeat`
   is true, and otherwise stops and sends `playing` as `false`. At most 4096 controls can play at the same time in each window, and at most 512 are advanced in one round.
@@ -226,7 +236,7 @@ Sent when the control that has keyboard focus in the page changes.
 {"jsonrpc":"2.0","method":"winc/focused","params":{"page":"agent","tab":31,"id":"prompt"}}
 ```
 
-- **Only controls that have an `id` are reported.** These are buttons, links without `url`, inputs, checkboxes, selects, sliders, play controls, tab groups, animations, and nodes with `activate`.
+- **Only controls that have an `id` are reported.** These are buttons, links without `url`, inputs, checkboxes, selects, sliders, play controls, tab groups, trees, animations, and nodes with `activate`.
 - The focus counts only when the keyboard belongs to this page. When the page is covered, the window loses focus, the settings page or a dialog is open, or the page is closed, `null` is reported.
 - Before sending, the `winc/input` of that tab that has not been sent yet is sent first, so the plugin never sees the focus move away before it sees the text of the earlier input.
 - It is sent only when the focus actually changes. The two thumbs of a range slider share the identifier of the control.
@@ -258,12 +268,12 @@ and a preview page receives keys when it occupies the pane alone or the most rec
 
 | Key | Effect |
 | --------------------------- | ----------------------------------------------------------------------------------------------- |
-| Up, Down                    | Scrolls two lines                                                                               |
-| PageUp, PageDown, Space     | Scrolls by ninety percent of the visible height of the page. Shift+Space scrolls up. When focus is on a control, Space acts on the control |
+| Up, Down                    | Scrolls two lines, or moves the selection when focus is on a tree                               |
+| PageUp, PageDown, Space     | Scrolls by ninety percent of the visible height of the page. Shift+Space scrolls up. When focus is on a control, Space acts on the control. On a tree, PageUp and PageDown move the selection by one screen |
 | Home, End                   | Scrolls to either end, unless the focused control uses these keys itself                        |
-| Tab, Shift+Tab              | Moves focus in document order among buttons, links, inputs, controls, tab groups, animations and activatable nodes, wrapping around at the ends |
-| Enter                       | Activates the focused node. A button sends `winc/click`, an activatable node sends `winc/activate`, and a collapsible panel expands or collapses |
-| Left, Right                 | Switches child nodes when focus is on a tab group, steps frames back and forth on an animation, and adjusts the value on a slider |
+| Tab, Shift+Tab              | Moves focus in document order among buttons, links, inputs, controls, tab groups, trees, animations and activatable nodes, wrapping around at the ends |
+| Enter                       | Activates the focused node. A button sends `winc/click`, an activatable node sends `winc/activate`, a collapsible panel expands or collapses, and a tree acts as if the selected row were clicked |
+| Left, Right                 | Switches child nodes when focus is on a tab group, steps frames back and forth on an animation, adjusts the value on a slider, and collapses or expands an item on a tree |
 | Esc                         | Removes focus and the selection. In an input or code box it only leaves editing, and that input remains the starting point for Tab |
 
 Keys with Ctrl, Alt or Cmd are not handled by the page. When a sidebar page, section page, panel page or dock page has no focused node and Esc is pressed, keyboard focus returns to the editor area.
@@ -291,6 +301,8 @@ These two requests move the focus and the scroll position within the plugin's ow
 
 Both requests respond with `null`. `winc/focus` moves keyboard focus to a focusable node in the page, such as a button, an input or a box whose `activate` is true,
 and `winc/reveal` only scrolls to the node without moving the focus.
+
+For a `tree`, both requests show the selected item, or the first row when nothing is selected. Winc expands the collapsed parents of the selected item and sends `winc/change` for each.
 
 In general they work only for a page that the user operated most recently, and only when that page is currently visible and has keyboard focus in the pane or sidebar where it is. It must not be covered by a settings overlay, a dialog or a picker, and the window must be in the foreground.
 

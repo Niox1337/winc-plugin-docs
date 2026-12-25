@@ -118,7 +118,7 @@ Windows 上常需要同时覆盖带 `.exe` 的路径。见[代码插件的权限
 请求标识不合法、未知的通知，以及 `winc/openUrl` 的地址协议不是 `http`、`https` 或 `mailto`。不认识的**请求**方法得到 `-32601` 的应答，不算无效消息。
 各方法的参数见各页，通用规则见[协议](/docs/code-plugins/protocol.md)。
 
-### 节点没有显示，输出记录中有「…个节点因无效或超出上限而被丢弃」
+### 节点没有显示，输出记录中有「…个节点或树形列表的项因无效或超出上限而被丢弃」
 
 `winc/render` 中无效的节点被丢弃并计数，其余节点照常显示。逐项核对节点的字段类型和取值范围，Winc 对未知字段静默忽略，所以拼错的字段名不会报错，只是不起作用。
 可以用 `winc/initialize` 中 `capabilities` 的 `nodeProperties` 与 `changeProperties` 检查当前 Winc 是否认识某个字段。限额见[页面节点](/docs/code-plugins/nodes.md)。

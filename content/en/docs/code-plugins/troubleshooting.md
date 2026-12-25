@@ -128,7 +128,7 @@ A message from the process was invalid, and Winc ignored it and wrote the reason
 an invalid request identifier, an unknown notification, and a `winc/openUrl` address whose scheme is not `http`, `https` or `mailto`. An unknown **request** method gets a `-32601` response and does not count as an invalid message.
 For the parameters of each method, see the respective pages, and for the general rules, see [Protocol](/docs/code-plugins/protocol.md).
 
-### Nodes are not displayed and the output log says "… nodes were dropped because they were invalid or over the limit"
+### Nodes are not displayed and the output log says "… nodes or tree items … were dropped because they are invalid or over the limit"
 
 Invalid nodes in `winc/render` are dropped and counted, and the remaining nodes are displayed as usual. Check the field types and value ranges of each node. Winc silently ignores unknown fields, so a misspelled field name does not cause an error and simply has no effect.
 You can use `nodeProperties` and `changeProperties` in `capabilities` of `winc/initialize` to check whether the current Winc recognizes a field. For limits, see [Page Nodes](/docs/code-plugins/nodes.md).

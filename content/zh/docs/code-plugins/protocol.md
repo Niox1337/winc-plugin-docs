@@ -5,7 +5,7 @@ weight: 60
 
 插件进程与 Winc 之间使用 JSON-RPC 2.0 通信。消息经标准输入和标准输出传递，每条消息带 `Content-Length` 报头，帧格式与语言服务器协议（LSP）相同。本页说明传输与帧格式、请求标识、初始化与退出、错误码、取消、顺序与排队，以及不属于其他页面的几条消息，末尾给出两个方向上全部消息的索引和一个完整的会话示例。各消息的参数和应答由索引中所列的页面说明。
 
-本页的数值对应 `capabilities.revision` 为 43 的 Winc。限额的完整清单见[协议限额](/docs/code-plugins/limits.md)。进程何时启动、何时退出、崩溃后如何处理见[进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
+本页的数值对应 `capabilities.revision` 为 44 的 Winc。限额的完整清单见[协议限额](/docs/code-plugins/limits.md)。进程何时启动、何时退出、崩溃后如何处理见[进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
 
 ## 传输
 
@@ -140,11 +140,11 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `revision`        | 数字     | 能力修订号，目前为 43，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
-| `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs` |
-| `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，字段含义见[页面节点](/docs/code-plugins/nodes.md)       |
+| `revision`        | 数字     | 能力修订号，目前为 44，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
+| `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs`、`tree` |
+| `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，带点号的名称表示树的项的字段，例如 `items.text`，字段含义见[页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名，包括 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
-| `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值。`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected` |
+| `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值。`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected`，`tree` 为 `selected`、`expanded` |
 | `notifications`   | 字符串数组 | 插件进程可以发给 Winc 的通知，共 19 个                                                                 |
 | `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 32 个                                                       |
 | `events`          | 字符串数组 | Winc 发给插件进程的通知，共 41 个，含 `$/cancelRequest`                                                |
@@ -178,8 +178,9 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 41   | 收缩栏页面，`winc/openFolder` 与 `winc/getSymbols` 请求，`winc/worktreeCreated` 事件与 `main.worktrees` |
 | 42   | `winc/initialize` 的 `folders`，`winc/foldersChanged`、`winc/filesChanged`、`winc/selectionChanged`、`winc/decorationClicked` 事件，`winc/watchFiles`、`winc/getSecret`、`winc/showTerminal`、`winc/closeTerminal` 请求，以及 `winc/watchSelection`、`winc/setBadge`、`winc/setDecorations`、`winc/setDiagnostics` 通知 |
 | 43   | `projects` 权限，`winc/getProjects` 请求，`winc/projectsChanged` 与 `winc/message` 事件，`winc/postMessage` 通知，`main.messages`，`winc/initialize` 的 `window`，以及用 `winc/openFolder` 打开列表中的项目 |
+| 44   | `tree` 节点，以及 `winc/click` 与 `winc/change` 事件的 `item` |
 
-`fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
+`fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
 ### 按名称协商
 
@@ -518,7 +519,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/focused`             | 页面上获得焦点的控件变化                                            | [页面事件与焦点](/docs/code-plugins/events.md#wincfocused) |
 | `winc/scrolled`            | 页面滚动到接近末尾或离开末尾                                        | [页面事件与焦点](/docs/code-plugins/events.md#wincscrolled) |
 | `winc/input`               | 输入框的文字变化                                                    | [页面事件与焦点](/docs/code-plugins/events.md#wincinput) |
-| `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化                        | [页面事件与焦点](/docs/code-plugins/events.md#wincchange) |
+| `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化，或树的项被选中、展开、收起 | [页面事件与焦点](/docs/code-plugins/events.md#wincchange) |
 | `winc/submit`              | 在输入框中提交                                                      | [页面事件与焦点](/docs/code-plugins/events.md#wincsubmit) |
 | `winc/paste`               | 向 `images` 为 `true` 的输入框粘贴了图片                            | [页面事件与焦点](/docs/code-plugins/events.md#wincpaste) |
 | `winc/drop`                | 把文件放到了输入框或容器上                                          | [页面事件与焦点](/docs/code-plugins/events.md#wincdrop) |

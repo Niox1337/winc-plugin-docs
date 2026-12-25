@@ -5,7 +5,7 @@ weight: 130
 
 This page covers the nodes the user can interact with, including `button`, `input`, `checkbox`, `select`, `slider`
 and `play`, and ends with several examples that combine the different kinds of nodes. For the rules for `id`, units,
-colors, icons, limits and event fields, and for the containers `box`, `tabs` and `separator`, see
+colors, icons, limits and event fields, and for the layout nodes `box`, `tabs`, `tree` and `separator`, see
 [Page Nodes](/docs/code-plugins/nodes.md). For the nodes that display content, see
 [Content Nodes](/docs/code-plugins/nodes-content.md). For the notifications the controls produce, see
 [Page Events and Focus](/docs/code-plugins/events.md).

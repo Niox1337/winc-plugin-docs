@@ -94,12 +94,12 @@ The rules are as follows.
 - **The replacement node inherits the identifier of the target.** When it omits `id`, or when its own `id` duplicates that of a node outside the replaced subtree, the `id` of the target is used. When its `id` does not
   duplicate that of any node outside the subtree, it can use its own `id` instead.
 - Duplicate optional identifiers in child nodes are removed and the nodes are kept. When a node that requires an identifier (a button, a link without `url`, an input, an editable code box, a checkbox, a select, a slider,
-  a play control or a full-page document view) has a missing or duplicate identifier, the whole update is rejected.
+  a play control, a tree or a full-page document view) has a missing or duplicate identifier, the whole update is rejected.
 - **A partial update requires a complete new subtree.** When a child node cannot be read, a required identifier cannot be determined, or the content would be truncated by a limit, Winc rejects the whole update, and the page content and input state stay unchanged.
   The only exception is the read-only preview that an editable code box shows when it is too long.
 - When the new subtree cannot be read (a node type or field is invalid, or a node that requires an identifier lacks one or duplicates one inside the new subtree), the message is treated as having invalid parameters (`"node"` is missing or has the wrong type) and counts as an invalid message.
   When the new subtree is valid but the page after replacement would exceed the limits for nodes, depth, text or controls, or the identifier of a node that requires one duplicates that of a node outside the subtree, the update is ignored,
-  the output log gets "page "…" has 1 node discarded because it is invalid or exceeds a limit", and the page stays as it was.
+  the output log gets "1 node or tree item of the page "…" was dropped because it is invalid or over the limit", and the page stays as it was.
 - When the target does not exist, the update is ignored. When `tab` is given, or none of the tabs of the page has the identifier, the output log gets "Ignored winc/update: page "…" has no open node "…"".
   When `tab` is omitted and only some tabs contain the identifier, the tabs without it are skipped silently.
 - When a child node of a tab group is deleted, its title is deleted with it, and the selection afterwards shifts forward with the content. When the deleted child is the one that is open, a collapsible panel collapses, and a tab group selects the next tab,
@@ -113,7 +113,7 @@ Any node in a page can carry an `id`, 1 to 128 characters long, not starting wit
 
 | Node | Identifier |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Buttons, links without `url`, inputs, editable code boxes, checkboxes, selects, sliders, play controls, full-page document views | Required and unique. When it is missing or duplicate, a render discards the node and a partial update is rejected |
+| Buttons, links without `url`, inputs, editable code boxes, checkboxes, selects, sliders, play controls, trees, full-page document views | Required and unique. When it is missing or duplicate, a render discards the node and a partial update is rejected |
 | Other nodes                                                      | Optional. When it is duplicate, a render keeps the node but removes the `id` of the later node |
 
 In addition, the identifier of a control or input cannot end with U+0001 followed by `hi`. Winc uses this suffix internally as the focus key of the upper thumb of a range slider, and a node that uses it is discarded.
@@ -171,7 +171,8 @@ and state outside the subtree is not affected.
 | Text of an editable code box | Same as an input. `text` is used only when the box first appears, and later `text` values are ignored until it is removed or its identifier changes | Same as a full-page render |
 | Values of checkboxes, selects, sliders and play controls | Cleared, and the values from the render are used. A slider that is being dragged keeps its drag position and snaps to the new step when the steps change | Only those inside the replaced subtree are cleared |
 | Selection of tab groups and collapsible panels | The user's selection is kept until the plugin renders a different `selected` or the tab group no longer exists | Same as a full-page render |
-| Scroll position | Kept and limited to the range of the new content. Winc anchors on the focused control, or on the first visible node that has an identifier, and keeps it at its original position, except at the top of the page and when the user has scrolled manually | Same as a full-page render |
+| Selection and expanded items of trees | Kept by item `id` until the plugin renders a different `selected` or `expanded`, or the tree no longer exists. When the selected item is gone, its nearest remaining parent is selected | Same as a full-page render |
+| Scroll position | Kept and limited to the range of the new content. Winc anchors on the focused control, or on the first visible node that has an identifier, and keeps it at its original position, except at the top of the page and when the user has scrolled manually. When that node is a tree, its first fully visible item is the anchor | Same as a full-page render |
 | Scrolling inside a container with `maxHeight` or `grow` | Kept while the container still exists. A container with `anchor` set to `"end"` follows the end until the user scrolls up | Same as a full-page render |
 | Keyboard focus | Kept when the node still exists and can take focus, otherwise cleared | Same as a full-page render |
 | Input method composition | The input that is composing is kept. Renders that would interrupt the composition and partial updates to that input or its ancestors are deferred, see below | Same as a full-page render |
@@ -214,6 +215,8 @@ The table below lists the page-level limits. For the complete node limits, see [
 | Ordinary inputs | 64 | `inputs` | Extra inputs are discarded |
 | Editable code boxes | 1024 | `codeInputs` | Extra code boxes are discarded |
 | Text of a page | 1,000,000 characters | `pageText` | Nodes that do not fit are discarded. The text currently in inputs is counted as well |
+| Items of all trees in a page | 10,000 | `treeItems` | Extra items are discarded |
+| Depth of nested tree items | 32 | `treeDepth` | Deeper items are discarded |
 | Page metadata | 8 MiB | `pageMetadata` | Nodes beyond the budget are discarded |
 | Text of an input | 10,000 characters | `fieldText` | A `winc/setInput` value that is too long makes the message invalid |
 | Input text in a window | 16,000,000 characters | `windowFieldText` | The render, partial update or `winc/setInput` for that tab is skipped, the original content is kept and a line is written to the output log |
@@ -230,10 +233,10 @@ During a render, Winc reads the nodes one by one. Nodes with an unknown type, in
 while its parent is kept. The number of discarded nodes is written to the plugin's output log.
 
 ```text
-page "database" has 3 nodes discarded because they are invalid or exceed a limit
+3 nodes or tree items of the page "database" were dropped because they are invalid or over the limit
 ```
 
-The number includes nested nodes. Nothing is written when no node is discarded. The output log can be viewed under "Output Log" on the plugin settings page, and the placeholder page shown after the process stops also has a "Show Output" button.
+The number includes nested nodes and the items discarded from trees. Nothing is written when no node is discarded. The output log can be viewed under "Output Log" on the plugin settings page, and the placeholder page shown after the process stops also has a "Show Output" button.
 
 A partial update does not discard nodes and is rejected as a whole instead, see `winc/update`. Validation is done for all target tabs together, and if any tab fails validation, every tab keeps its original content.
 

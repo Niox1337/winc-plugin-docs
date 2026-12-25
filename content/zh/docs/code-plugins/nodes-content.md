@@ -4,7 +4,7 @@ weight: 120
 ---
 
 本页讲显示内容的节点，包括 `heading`、`text`、`code`、`link`、`list`、`progress`、`markdown`、`math`、`table`、
-`image`、`svg` 和 `animation`。`id` 的规则、单位、颜色、图标、上限和事件字段，以及容器 `box`、`tabs` 和 `separator`
+`image`、`svg` 和 `animation`。`id` 的规则、单位、颜色、图标、上限和事件字段，以及布局节点 `box`、`tabs`、`tree` 和 `separator`
 见[页面节点](/docs/code-plugins/nodes.md)，可以交互的 `button`、`input`、`checkbox`、`select`、`slider` 和 `play`
 见[控件节点](/docs/code-plugins/nodes-controls.md)。
 

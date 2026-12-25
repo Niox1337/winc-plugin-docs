@@ -4,7 +4,7 @@ weight: 130
 ---
 
 本页讲可以交互的节点，包括 `button`、`input`、`checkbox`、`select`、`slider` 和 `play`，并在最后给出几个把各类节点
-组合起来的例子。`id` 的规则、单位、颜色、图标、上限和事件字段，以及容器 `box`、`tabs` 和 `separator` 见
+组合起来的例子。`id` 的规则、单位、颜色、图标、上限和事件字段，以及布局节点 `box`、`tabs`、`tree` 和 `separator` 见
 [页面节点](/docs/code-plugins/nodes.md)，显示内容的节点见[内容节点](/docs/code-plugins/nodes-content.md)，
 控件产生的通知见[页面事件与焦点](/docs/code-plugins/events.md)。
 

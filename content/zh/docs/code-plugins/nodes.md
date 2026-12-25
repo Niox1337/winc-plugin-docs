@@ -10,7 +10,7 @@ weight: 110
 本章分为三页。
 
 - 本页讲节点树的通用规则，包括类型一览、标识 `id`、字段的读取方式、单位和颜色、图标、各项上限、事件，
-  以及布局节点 `box`、`tabs`、`separator` 和 `documentView`。
+  以及布局节点 `box`、`tabs`、`tree`、`separator` 和 `documentView`。
 - [内容节点](/docs/code-plugins/nodes-content.md)讲显示内容的节点，包括文字、代码、链接、列表、进度条、
   Markdown、公式、表格、图片、矢量图和动画。
 - [控件节点](/docs/code-plugins/nodes-controls.md)讲可以交互的节点，包括按钮、输入框、复选框、选择框、滑块和播放控件，
@@ -65,6 +65,7 @@ weight: 110
 | `animation`    | 逐帧播放的图片或矢量图                 | 否          | 无                                   |
 | `box`          | 把子节点排成一列或一行的容器           | 否          | `winc/activate`、`winc/click`、`winc/drop` |
 | `tabs`         | 标签组或折叠面板                       | 否          | `winc/change`                        |
+| `tree`         | 文件树样式的嵌套列表                   | 是          | `winc/click`、`winc/change`          |
 
 「必须有 `id`」指缺少有效且唯一的 `id` 时节点被丢弃。其他节点的 `id` 可以省略，但没有 `id` 就不能用
 `winc/update` 替换它，`box` 的滚动位置保持、`activate`、`click` 和 `drop` 也依赖 `id`。
@@ -79,9 +80,10 @@ weight: 110
 | --------------- | -------------------------------------------- | ----------------------------------- | ------------------------------ |
 | `winc/click`    | 按钮、无 `url` 的链接、指向标识的文字段链接、带 `id` 的热点、`click` 为 `true` 的 `box` | `id`               |                                |
 | `winc/click`    | `markdown` 中不能直接打开的链接              | `url`（没有 `id`）                  |                                |
+| `winc/click`    | `tree` 的一行                                | `id`                                | `item` 表示该项的 `id`         |
 | `winc/input`    | `input`、可编辑的 `code`                     | `id`                                | `value` 表示当前全文，每帧最多一条 |
 | `winc/submit`   | `input`、可编辑的 `code`                     | `id`                                | `value` 表示当前全文              |
-| `winc/change`   | `checkbox`、`select`、`slider`、`play`、有 `id` 的 `tabs` | `id`                  | `property` 和 `value`          |
+| `winc/change`   | `checkbox`、`select`、`slider`、`play`、`tree`、有 `id` 的 `tabs` | `id`          | `property` 和 `value`，`tree` 的展开还有 `item` |
 | `winc/activate` | 带 `id` 且 `activate` 为 `true` 的 `box` 和 `markdown` | `id`                   |                                |
 | `winc/key`      | 声明了 `keys` 的 `input`                     | `id`                                | `key` 表示声明的按键名            |
 | `winc/paste`    | `images` 为 `true` 的 `input`                | `id`                                | `mime` 和 `data` 表示图片类型和 base64 内容 |
@@ -98,6 +100,8 @@ weight: 110
 | `play`     | `playing`   | 布尔值                                           |
 | `play`     | `repeat`    | 布尔值                                           |
 | `tabs`     | `selected`  | 打开的子节点序号，没有打开的折叠面板为 `null`    |
+| `tree`     | `selected`  | 选中项的 `id`，没有选中时为 `null`               |
+| `tree`     | `expanded`  | 布尔值，对应 `item` 给出的项                     |
 
 用户在页面上的改动先留在本页，直到插件再次渲染这个控件，因此插件不必为了显示用户的选择而重新渲染。
 `tabs` 只有带 `id` 时才发出 `winc/change`。
@@ -129,9 +133,11 @@ weight: 110
 | 类型不对         | 在渲染中，`id` 不是字符串或不合法时按没有 `id` 处理。在 `winc/update` 的替换节点中会使替换被拒绝 |
 
 需要 `id` 的节点是 `button`、无 `url` 的 `link`、`checkbox`、`select`、`slider`、`play`、`input`、可编辑的
-`code` 和 `documentView`。它们缺少合法的 `id`，或者 `id` 与前面的节点重复时，被丢弃。
+`code`、`tree` 和 `documentView`。它们缺少合法的 `id`，或者 `id` 与前面的节点重复时，被丢弃。
 
 不需要 `id` 的节点重复使用已有的 `id` 时，节点保留，但去掉 `id`。也就是说，先出现的节点拥有这个 `id`。
+
+`tree` 中各项的 `id` 与节点标识无关，另有规则，见 [tree](#tree)。
 
 热点的 `id` 和文字段链接的 `id` 是事件标识，不是节点标识，不参与唯一性检查，也不需要与节点 `id` 区别开。
 但它们同样须是 1 到 128 个字符的合法字符串，且不以 U+0000 开头。
@@ -148,7 +154,8 @@ weight: 110
 | `heading`、`button`、`link`、`progress` 的 `text`            | 2000         |
 | `list` 的每一项、`tabs` 的每个标题                           | 2000         |
 | `label`、`placeholder`、`select` 的每个选项、`alt`           | 2000         |
-| `tooltip`（节点和热点）                                      | 500          |
+| `tree` 各项的 `text`、`detail` 和 `file`                     | 2000         |
+| `tooltip`（节点、热点和 `tree` 的项）                        | 500          |
 | 表格的每个单元格和 `caption`                                 | 2000         |
 | `text` 的 `text` 或全部 `spans` 的文字合计                   | 100000       |
 | `input` 的 `value`                                           | 10000        |
@@ -161,7 +168,7 @@ weight: 110
 
 控制字符的处理如下。
 
-- `label`、`placeholder`、选项、标题、`alt` 和帧标签中的控制字符换成空格，单行显示。
+- `label`、`placeholder`、选项、标题、`alt`、帧标签以及 `tree` 各项的 `text` 和 `detail` 中的控制字符换成空格，单行显示。
 - `tooltip`、文字段的文字和表格单元格保留换行。`\r\n` 和单独的 `\r` 都按 `\n` 处理，其他控制字符换成空格。
 - 输入框的 `value` 保留制表符。单行输入框中的换行换成空格，多行输入框保留换行。
 
@@ -169,7 +176,7 @@ weight: 110
 
 ### 悬停提示 tooltip
 
-`button`、`input`、`code`（可编辑时）、`checkbox`、`select`、`slider`、`play` 和图片的热点可以带 `tooltip`。
+`button`、`input`、`code`（可编辑时）、`checkbox`、`select`、`slider`、`play`、图片的热点和 `tree` 的项可以带 `tooltip`。
 指针悬停时显示，最多 500 个字符，可以含换行。去掉首尾空白后为空的提示等于没有提示。
 
 没有 `title` 字段。`tabs` 的 `titles` 是各子节点的标题，页面标签的标题用 `winc/setTitle` 设置，见
@@ -214,7 +221,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 
 ## 图标
 
-`button` 的 `icon` 和紧凑 `select` 的 `icon` 接受同一种值，与声明式插件按钮的 `icon` 规则一致，见
+`button` 的 `icon`、紧凑 `select` 的 `icon` 和 `tree` 各项的 `icon` 接受同一种值，与声明式插件按钮的 `icon` 规则一致，见
 [按钮](/docs/contributions/buttons.md)。值是字符串，最长 1024 字节，有两种写法。
 
 ### 内置图标
@@ -251,7 +258,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 图标中的文字不会绘制，须先转换为路径。外部图片不加载。
 
 `icon` 无效、文件缺失、过大或无法解析时，图标不显示，按钮改为显示文字。因此带 `icon` 的按钮必须同时给出
-`text`。
+`text`。`tree` 的项以淡色文字的颜色绘制图标，`icon` 无法显示时改用它的 `file`。
 
 图标在读取消息时解析，其 SVG 原文和解析结果计入页面 8 MiB 的元数据预算。Winc 在后台按显示比例栅格化图标。
 
@@ -271,17 +278,20 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | 页面的元数据                 | 8 MiB     | `pageMetadata`                 |
 | 页面的排版块数               | 4096      | `pageBlocks`                   |
 | 页面的表格单元格数           | 50000     | `pageTableCells`               |
+| 页面中 `tree` 的项数         | 10000     | `treeItems`                    |
+| `tree` 各项的嵌套层数        | 32        | `treeDepth`                    |
 | `id` 的字符数                | 128       | `id`                           |
+| `tree` 的项的 `id` 的字符数  | 1024      | `treeItemId`                   |
 | `winc/render`、`winc/update` 的消息正文 | 4 MiB | `message`        |
 
 说明如下。
 
-- 控件包括按钮、输入框、可编辑代码框、复选框、选择框、滑块、播放控件、无 `url` 的链接、`tabs`、动画，以及
+- 控件包括按钮、输入框、可编辑代码框、复选框、选择框、滑块、播放控件、无 `url` 的链接、`tabs`、`tree`、动画，以及
   `activate` 为 `true` 的 `box` 和 `markdown`。
 - 容器的层数只数 `box` 和 `tabs`。页面顶层的容器是第 1 层，因此最多嵌套 8 层容器，第 8 层容器中还可以放
   非容器节点。
 - 排版块数由 `markdown`、`math` 和 `table` 共享，嵌套的块和生成的块也计入。
-- 元数据预算包括节点存储、文字、子节点索引、富文本段、链接目标、解析后的排版数据和图片的元数据，如帧标签、
+- 元数据预算包括节点存储、文字、子节点索引、富文本段、链接目标、`tree` 的项、解析后的排版数据和图片的元数据，如帧标签、
   名称和热点。内嵌图片的数据另计，见[其他能力](/docs/code-plugins/capabilities.md)中的 `winc/putImage`。
 - 整个窗口还有输入框文字合计 16000000 个字符（`windowFieldText`）和同时播放 4096 个播放控件
   （`playTimers`）的上限，见[渲染与局部更新](/docs/code-plugins/rendering.md#限额与丢弃)。
@@ -293,7 +303,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 无效的节点、放不进上限的节点和重复的必需 `id` 节点被丢弃，保留的节点继续显示。被丢弃的节点连同其子节点
   不再读取，只有这个节点本身计入被丢弃的节点数。
 - 保留的节点数达到 4096，或检查过的节点数达到 16384 时，该层剩下的节点全部被丢弃。
-- 被丢弃的节点数大于零时，Winc 在插件的输出记录中写一行，`页面 "<页面>" 有 N 个节点因无效或超出上限而被丢弃`。
+- 被丢弃的节点数大于零时，Winc 在插件的输出记录中写一行，`页面 "<页面>" 有 N 个节点或树形列表的项因无效或超出上限而被丢弃`。
   渲染本身不失败。
 - `tabs` 超过 64 个子节点时，多出的子节点被丢弃并计数。
 
@@ -303,7 +313,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
   页面保持原来的内容，Winc 在输出记录中写一行
   `已忽略一条消息：winc/update 的参数有误："node" 缺失或类型不对`，并计入无效消息。
 - 替换后整个页面会超出节点、层数、控件或元数据的上限时，更新同样不生效，Winc 在输出记录中写
-  `页面 "<页面>" 有 1 个节点因无效或超出上限而被丢弃`。
+  `页面 "<页面>" 有 1 个节点或树形列表的项因无效或超出上限而被丢弃`。
 - 替换后超出页面文字总量、窗口输入框文字总量或播放控件的限额时，受影响的标签保留原内容，Winc 在输出记录中写
   `页面「<页面>」超出文字或播放控件限额，受影响的标签保留原内容。`。
 - 页面中没有 `id` 对应的节点时，写 `已忽略 winc/update：页面 "<页面>" 没有打开的节点 "<id>"`。
@@ -474,6 +484,108 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
   "selected": null,
   "children": [{"type": "text", "muted": true, "text": "先读取配置文件。"}]
 }
+```
+
+### tree
+
+`tree` 用外观和操作与 Winc 文件树相同的行显示嵌套的项，适合文件列表、大纲和其他层级内容。各项是普通数据，不是节点，因此一个
+`tree` 不论有多少项，都只算一个节点和一个控件。能力修订 44 起支持。
+
+| 字段       | 类型           | 必需 | 默认     | 说明                                                                           |
+| ---------- | -------------- | ---- | -------- | ------------------------------------------------------------------------------ |
+| `id`       | 字符串         | 是   | 无       | 缺少合法且唯一的 `id` 时节点无效                                               |
+| `items`    | 对象数组       | 是   | 无       | 最上一级的各项，可以为空。不是数组时节点无效                                   |
+| `selected` | 字符串或 `null` | 否  | 无       | 选中项的 `id`，`null` 表示不选中任何项。其他类型的值使节点无效                 |
+
+每一项的字段如下。
+
+| 字段         | 类型           | 必需 | 默认    | 说明                                                                        |
+| ------------ | -------------- | ---- | ------- | --------------------------------------------------------------------------- |
+| `id`         | 字符串         | 是   | 无      | 1 到 1024 个字符，在这棵树中唯一。可以直接用文件路径                        |
+| `text`       | 字符串         | 是   | 无      | 名称                                                                        |
+| `detail`     | 字符串         | 否   | 无      | 名称之后的淡色文字                                                          |
+| `icon`       | 字符串         | 否   | 无      | 名称之前的图标，见[图标](#图标)。`winc:folder` 画成文件树的目录图标，展开时为打开的样子 |
+| `file`       | 字符串         | 否   | 无      | 文件名。没有 `icon` 或 `icon` 无法读取时，画出该文件名的文件类型图标。它只是一个名称，Winc 不查找也不打开这个文件 |
+| `mark`       | 字符串         | 否   | 无      | `added`、`modified`、`deleted`、`renamed`、`untracked`、`ignored` 或 `conflict`，与[文件标记](/docs/code-plugins/decorations.md#文件标记)的种类相同。其他值被忽略 |
+| `count`      | 非负整数       | 否   | 无      | 显示在右端的数字。其他值被忽略                                              |
+| `tooltip`    | 字符串         | 否   | 无      | 这一行的悬停提示                                                            |
+| `expanded`   | 布尔值         | 否   | 无      | 是否展开。没有给出时，项一开始是收起的                                      |
+| `expandable` | 布尔值         | 否   | `false` | 在子项尚未发来的项上画出箭头                                                |
+| `items`      | 对象数组       | 否   | 空      | 子项，这一项展开时显示在下一级                                              |
+
+#### 显示
+
+- 每行高 24 逻辑像素，每一级缩进 16 逻辑像素。没有 `icon` 和 `file` 时，名称从图标的位置开始。
+- `mark` 像文件树那样给名称着色，并在右端加上状态字母，有箭头的项加的是圆点。`ignored` 只让名称变暗。
+- 行宽不够时，Winc 先截短 `detail`，再让名称的末尾淡出，两者都不换行。标记和计数始终完整显示。项没有 `tooltip` 时，指针停在
+  没有完整显示的行上会显示完整的名称和说明。
+- 在侧栏页面、收缩栏页面、面板页面和停靠页面中，与正文列等宽的树铺到页面两侧，放在没有内边距的 `box` 中也一样。
+
+#### 展开与选中
+
+- 有子项的项带箭头。要按需加载子项，把 `expandable` 设为 `true`，用户展开这一项之后再发送带有子项的树。
+- 用户的点击和按键由 Winc 立即显示。页面渲染或更新后，展开和选中状态按项的 `id` 保留。
+- `expanded` 和 `selected` 只在与上一次渲染中的值不同时才采用。因此插件可以重复给出初始值，也可以不给出，用户的选择都会保留。
+  之后要改变状态，发送另一个值，或者在一次没有给出该值的渲染之后再次发送同一个值。
+- `selected` 重复 Winc 在最近一秒内报告过的项时，不会把选中移回去，因此迟到的回应不会覆盖用户更新的选择。
+- `selected` 指定的项还不在树中时，等它出现后再选中，除非用户在此之前选中了别的项。
+- 选中的项不再存在时，Winc 选中仍然存在的最近的上级，没有这样的上级时不选中任何项，并发出 `winc/change`。
+
+#### 树的事件
+
+| 通知          | 时机                               | 字段                                                                         |
+| ------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `winc/change` | 选中的项改变                       | `id` 为树的标识，`property` 为 `selected`，`value` 为项的 `id` 或 `null`。每帧最多一条 |
+| `winc/change` | 一项展开或收起                     | `id` 为树的标识，另有 `item`，`property` 为 `expanded`，`value` 为布尔值     |
+| `winc/click`  | 点击一行，或在它上面按回车或空格   | `id` 为树的标识，另有 `item`                                                 |
+
+`item` 是树中该项的 `id`。在一行上按下鼠标即选中它，在同一项上松开才算点击。点击有箭头的项还会展开或收起它。
+一次点击产生的通知依次为选中、展开和 `winc/click`。
+
+#### 树的键盘操作
+
+一棵树在 `Tab` 顺序中只占一个焦点，没有任何项的树被跳过。焦点在树上时，它使用以下按键。
+
+| 按键                | 作用                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| 上、下              | 选中上一行或下一行。没有选中的行时都选中第一行                                             |
+| Home、End           | 选中第一行或最后一行                                                                       |
+| PageUp、PageDown    | 把选中移动一屏                                                                             |
+| 右                  | 展开收起的项，已经展开时移到下一行                                                         |
+| 左                  | 收起展开的项，否则移到上级                                                                 |
+| 回车、空格          | 等于点击选中的行                                                                           |
+
+开启 Vim 模式时，`j`、`k`、`h`、`l`、`gg`、`G` 和 `o` 的作用与 Winc 自己的列表中相同。
+
+#### 树的上限
+
+- 一个页面中的各棵树合计最多 10000 项（`treeItems`），最多嵌套 32 层（`treeDepth`）。
+- `text`、`detail` 和 `file` 各自最多 2000 个字符（`treeItemText`），`tooltip` 最多 500 个，项的 `id` 最多 1024 个（`treeItemId`）。
+- `text`、`detail` 和 `tooltip` 计入页面的文字合计，各项和它们的图标计入页面的元数据。
+- 渲染时，没有合法 `id`、`id` 重复或没有 `text` 的项连同子项被丢弃，超出上限的项也被丢弃，它们与被丢弃的节点一起计数。
+  含有这样的项的局部更新整个被拒绝。
+
+```json
+{
+  "type": "tree",
+  "id": "changes",
+  "selected": "src/main.rs",
+  "items": [
+    {"id": "src", "text": "src", "icon": "winc:folder", "expanded": true, "items": [
+      {"id": "src/main.rs", "text": "main.rs", "file": "main.rs", "mark": "modified", "count": 3},
+      {"id": "src/view.rs", "text": "view.rs", "detail": "新文件", "file": "view.rs", "mark": "added"}
+    ]},
+    {"id": "target", "text": "target", "icon": "winc:folder", "mark": "ignored", "expandable": true}
+  ]
+}
+```
+
+用户点击 `target` 时，插件收到以下通知。
+
+```text
+winc/change {"page":"files","tab":12,"id":"changes","property":"selected","value":"target"}
+winc/change {"page":"files","tab":12,"id":"changes","item":"target","property":"expanded","value":true}
+winc/click {"page":"files","tab":12,"id":"changes","item":"target"}
 ```
 
 ### separator

@@ -5,7 +5,7 @@ weight: 120
 
 This page covers the nodes that display content: `heading`, `text`, `code`, `link`, `list`, `progress`, `markdown`,
 `math`, `table`, `image`, `svg` and `animation`. For the rules for `id`, units, colors, icons, limits and event fields,
-and for the containers `box`, `tabs` and `separator`, see [Page Nodes](/docs/code-plugins/nodes.md). For the
+and for the layout nodes `box`, `tabs`, `tree` and `separator`, see [Page Nodes](/docs/code-plugins/nodes.md). For the
 interactive `button`, `input`, `checkbox`, `select`, `slider` and `play`, see
 [Control Nodes](/docs/code-plugins/nodes-controls.md).
 

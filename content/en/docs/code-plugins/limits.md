@@ -36,14 +36,14 @@ aliases:
 | `pageRequests`     | 8                          | Number of `winc/save` and `winc/revert` requests awaiting a response in the same window at the same time |
 | `pageSeconds`      | 60 seconds                 | Time limit for `winc/save` to wait for a response                                                     |
 | `checkpointBytes`  | 65536 bytes (64 KiB)       | Limit on the UTF-8 bytes of the `checkpoint` of `winc/setDirty`                                       |
-| `pageMetadata`     | 8388608 bytes (8 MiB)      | Limit on the combined size of a page's node storage, text, child containers, indexes, rich text spans, link targets, layout data and image metadata |
+| `pageMetadata`     | 8388608 bytes (8 MiB)      | Limit on the combined size of a page's node storage, text, child containers, indexes, rich text spans, link targets, tree items, layout data and image metadata |
 | `pageBlocks`       | 4096                       | Combined layout blocks of Markdown, math and tables in one page, including nested and generated blocks |
 | `pageText`         | 1000000 characters         | Combined text of all nodes in one page, counting inputs and editable code boxes by their current value |
 | `windowFieldText`  | 16000000 characters        | Combined text of the inputs and editable code boxes in all tabs of one window, including pages whose process has detached |
 | `nodes`            | 4096                       | Number of nodes a page keeps                                                                          |
 | `scannedNodes`     | 16384                      | Maximum number of nodes examined in one message, counting invalid and nested nodes                    |
 | `depth`            | 8 levels                   | Nesting depth of nodes                                                                                |
-| `controls`         | 4096                       | Number of controls in a page, including buttons, inputs, editable code boxes, checkboxes, selects, sliders, play controls, links with an `id`, tab groups, animations and clickable containers |
+| `controls`         | 4096                       | Number of controls in a page, including buttons, inputs, editable code boxes, checkboxes, selects, sliders, play controls, links with an `id`, tab groups, trees, animations and clickable containers |
 | `inputs`           | 64                         | Number of plain inputs in a page                                                                      |
 | `codeInputs`       | 1024                       | Number of editable code boxes in a page                                                               |
 | `declaredKeys`     | 16                         | Maximum number of keys declared in the `keys` of an input                                             |
@@ -69,6 +69,10 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `language`      | 32 characters            | Length of the language identifier of a code block                              |
 | `listItems`     | 100                      | Number of items in one list                                                    |
 | `tabs`          | 64                       | Number of child nodes a tab group keeps                                        |
+| `treeItems`     | 10000                    | Combined items of all trees in one page                                        |
+| `treeDepth`     | 32 levels                | Nesting depth of the items of a tree                                           |
+| `treeItemId`    | 1024 characters          | Length of the `id` of a tree item, an item with a longer one is dropped        |
+| `treeItemText`  | 2000 characters          | Length of the `text`, `detail` and `file` of a tree item, each on its own      |
 | `gap`           | 64                       | Maximum spacing between container children, in logical pixels                  |
 | `options`       | 100                      | Number of options in a select control that is not a dropdown                   |
 | `dropdown`      | 1000                     | Number of options in a dropdown menu                                           |

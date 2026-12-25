@@ -5,7 +5,7 @@ weight: 60
 
 The plugin process and Winc communicate over JSON-RPC 2.0. Messages travel over standard input and standard output, each with a `Content-Length` header, in the same frame format as the Language Server Protocol (LSP). This page covers transport and framing, request identifiers, initialization and exit, error codes, cancellation, ordering and queuing, and a few messages that belong on no other page. At the end it gives an index of all messages in both directions and a complete example session. The parameters and responses of each message are described on the page listed in the index.
 
-The numbers on this page correspond to Winc with `capabilities.revision` 43. For the full list of limits, see [Protocol Limits](/docs/code-plugins/limits.md). For when a process starts, when it exits and what happens after a crash, see [Process Lifecycle](/docs/code-plugins/lifecycle.md). Each window runs at most one plugin process per plugin. The process starts the first time it is needed and is asked to exit after five minutes of idleness.
+The numbers on this page correspond to Winc with `capabilities.revision` 44. For the full list of limits, see [Protocol Limits](/docs/code-plugins/limits.md). For when a process starts, when it exits and what happens after a crash, see [Process Lifecycle](/docs/code-plugins/lifecycle.md). Each window runs at most one plugin process per plugin. The process starts the first time it is needed and is asked to exit after five minutes of idleness.
 
 ## Transport
 
@@ -140,11 +140,11 @@ Each key of `capabilities` is as follows.
 
 | Key               | Type             | Description                                                                                                    |
 | ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `revision`        | number           | Capability revision, currently 43. It increases each time a feature is added to the protocol, history in [Capability revisions](#capability-revisions) below |
-| `nodes`           | array of strings | The page node types, including `documentView`, `heading`, `text`, `separator`, `button`, `code`, `link`, `list`, `progress`, `input`, `checkbox`, `select`, `slider`, `play`, `markdown`, `math`, `table`, `image`, `svg`, `animation`, `box`, `tabs` |
-| `nodeProperties`  | object           | Keys are node types, values are arrays of the field names that type accepts. For what the fields mean, see [Page Nodes](/docs/code-plugins/nodes.md) |
+| `revision`        | number           | Capability revision, currently 44. It increases each time a feature is added to the protocol, history in [Capability revisions](#capability-revisions) below |
+| `nodes`           | array of strings | The page node types, including `documentView`, `heading`, `text`, `separator`, `button`, `code`, `link`, `list`, `progress`, `input`, `checkbox`, `select`, `slider`, `play`, `markdown`, `math`, `table`, `image`, `svg`, `animation`, `box`, `tabs`, `tree` |
+| `nodeProperties`  | object           | Keys are node types, values are arrays of the field names that type accepts. A dotted name denotes a field of a tree item, for example `items.text`. For what the fields mean, see [Page Nodes](/docs/code-plugins/nodes.md) |
 | `inputKeys`       | array of strings | The key names an input's `keys` can declare, including `up`, `down`, `tab`, `shift+tab`, `enter`, `escape`     |
-| `changeProperties`| object           | Keys are control types, values are the values the `property` of `winc/change` can take. `checkbox`, `select` and `slider` use `value`, `play` uses `value`, `playing` and `repeat`, and `tabs` uses `selected` |
+| `changeProperties`| object           | Keys are control types, values are the values the `property` of `winc/change` can take. `checkbox`, `select` and `slider` use `value`, `play` uses `value`, `playing` and `repeat`, `tabs` uses `selected`, and `tree` uses `selected` and `expanded` |
 | `notifications`   | array of strings | The notifications the plugin process can send to Winc, 19 in all                                               |
 | `requests`        | array of strings | The requests the plugin process can send to Winc and get responses to, 32 in all                               |
 | `events`          | array of strings | The notifications Winc sends to the plugin process, 41 in all, including `$/cancelRequest`                     |
@@ -178,8 +178,9 @@ Each key of `capabilities` is as follows.
 | 41       | Section pages, the `winc/openFolder` and `winc/getSymbols` requests, the `winc/worktreeCreated` event and `main.worktrees` |
 | 42       | `folders` of `winc/initialize`, the `winc/foldersChanged`, `winc/filesChanged`, `winc/selectionChanged` and `winc/decorationClicked` events, the `winc/watchFiles`, `winc/getSecret`, `winc/showTerminal` and `winc/closeTerminal` requests, and the `winc/watchSelection`, `winc/setBadge`, `winc/setDecorations` and `winc/setDiagnostics` notifications |
 | 43       | The `projects` permission, the `winc/getProjects` request, the `winc/projectsChanged` and `winc/message` events, the `winc/postMessage` notification, `main.messages`, `window` of `winc/initialize`, and `winc/openFolder` for listed projects |
+| 44       | The `tree` node, and `item` of the `winc/click` and `winc/change` events                                            |
 
-Use `fields` to detect optional fields. For example, `fields["winc/click"]` is currently `["tab", "id", "url", "version", "view", "snapshot", "position"]`, and older versions of Winc lack some of those names, so a plugin should not depend on them.
+Use `fields` to detect optional fields. For example, `fields["winc/click"]` is currently `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`, and older versions of Winc lack some of those names, so a plugin should not depend on them.
 
 ### Negotiating by name
 
@@ -519,7 +520,7 @@ The four tables below list every message in the protocol. `$/cancelRequest` appe
 | `winc/focused`             | The control with focus on the page changed                                       | [Page Events and Focus](/docs/code-plugins/events.md#wincfocused) |
 | `winc/scrolled`            | The page scrolled near the end or away from the end                              | [Page Events and Focus](/docs/code-plugins/events.md#wincscrolled) |
 | `winc/input`               | The text of an input changed                                                     | [Page Events and Focus](/docs/code-plugins/events.md#wincinput) |
-| `winc/change`              | The value of a checkbox, select, slider, play control or tabs changed            | [Page Events and Focus](/docs/code-plugins/events.md#wincchange) |
+| `winc/change`              | The value of a checkbox, select, slider, play control or tabs changed, or an item of a tree was selected, expanded or collapsed | [Page Events and Focus](/docs/code-plugins/events.md#wincchange) |
 | `winc/submit`              | Submitted in an input                                                            | [Page Events and Focus](/docs/code-plugins/events.md#wincsubmit) |
 | `winc/paste`               | An image was pasted into an input whose `images` is `true`                       | [Page Events and Focus](/docs/code-plugins/events.md#wincpaste) |
 | `winc/drop`                | Files were dropped on an input or container                                      | [Page Events and Focus](/docs/code-plugins/events.md#wincdrop) |

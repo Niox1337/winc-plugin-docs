@@ -112,7 +112,7 @@ confirms with `winc/setDirty` using the same version, including the one that ret
   confirmation, and Winc keeps the tab unsaved.
 
 **edits.** By default, changes to input boxes, checkboxes and select boxes are treated as modifying the document.
-Sliders, playback controls, tab selection and button clicks are temporary state and do not modify the document. With
+Sliders, playback controls, tab selection, changes of a tree and button clicks are temporary state and do not modify the document. With
 `edits`, this default is replaced by the listed identifiers, and only the listed controls and actions count as
 modifications. A control that is not in the list no longer counts, even if it is an input box. `edits` applies to
 `winc/input`, `winc/change`, `winc/click`, `winc/submit`, `winc/activate` and link clicks. For `winc/action`, when the
