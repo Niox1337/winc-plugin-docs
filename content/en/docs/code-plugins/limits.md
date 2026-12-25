@@ -110,7 +110,7 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 
 | Key                    | Value                       | Meaning                                                                                           |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `documentBytes`        | 16777216 bytes (16 MiB)     | Limit on the text read by `winc/getEditor`, the text inserted by `winc/applyEdit` and the tracked text buffers |
+| `documentBytes`        | 16777216 bytes (16 MiB)     | Limit on the text read by `winc/getEditor`, the text inserted by `winc/applyEdit`, the document of `winc/setSelection` and the tracked text buffers |
 | `edits`                | 1000                        | Number of changes in one `winc/applyEdit` or one `winc/format` response                           |
 | `editTabs`             | 1024                        | Separate limits on the number of pages and the number of documents examined when checking edit permission |
 | `editSeconds`          | 30 seconds                  | Time within which `winc/applyEdit` can be used after the user operates the plugin                 |
@@ -122,6 +122,7 @@ For the detailed rules of each node field, see [Page Nodes](/docs/code-plugins/n
 | `documentBytesPerTurn` | 16777216 bytes (16 MiB)     | Bytes of document text Winc submits to a process in each turn                                     |
 | `readBytesPerSecond`   | 33554432 bytes (32 MiB)     | Bytes per second each plugin can read with `winc/getEditor` and `winc/getSymbols` together. Each read counts the larger of the requested text and the retained storage, plus overhead |
 | `selections`           | 1000                        | Number of selections in one `winc/selectionChanged` |
+| `setSelections`        | 10000                       | Number of selections in one `winc/setSelection`     |
 | `selectionMs`          | 50 ms                       | Shortest time between two `winc/selectionChanged`   |
 
 ## Colors and markers

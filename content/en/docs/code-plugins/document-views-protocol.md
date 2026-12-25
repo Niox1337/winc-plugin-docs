@@ -15,7 +15,7 @@ The conventions are as follows.
 
 ## winc/viewLayout
 
-Opens a snapshot, and the plugin responds with the size of each page and the capabilities of this view. A preview page uses a new snapshot for every new version, and a file page also uses a new snapshot after a revert.
+Opens a snapshot, and the plugin responds with the size of each page and the capabilities of this view. A preview page uses a new snapshot for every new version and every new `layoutRevision` of the node, and a file page also uses a new snapshot after a revert.
 
 ### Layout request
 
@@ -56,7 +56,7 @@ The fields of `content` are as follows.
 - The plugin reads only `content.path` and must finish reading before it responds. After the response the snapshot can be deleted at any time.
 - `path` and `remote` describe the location of the file, for display, saving and resolving relative references. Typesetting itself does not need to read the original file again. The content of an SSH file has already been copied locally, so the plugin does not need to access the remote host.
 - When a file exceeds 256 MiB (`fileBytes`), Winc does not send a request and the view shows "Could not open the document view."
-- A `document` input has no file content. The plugin uses the text it keeps in sync through the document subscription, and `document` and `revision` identify the version of the source document to typeset. See the section on preview pages in [Document Views and Previews](/docs/code-plugins/document-views.md).
+- A `document` input has no file content. The plugin uses the text it keeps in sync through the document subscription, and `document` and `revision` identify the version of the source document to typeset. The same version is requested again with a new `snapshot` after the plugin changed the `layoutRevision` of the node, and the plugin then typesets it again instead of returning an earlier result. See the section on preview pages in [Document Views and Previews](/docs/code-plugins/document-views.md).
 
 ### Layout response
 
@@ -78,7 +78,7 @@ Each item of `pages` is as follows.
 | `height` | number | Yes | The page height, greater than 0 and at most 1000000 |
 | `stamp` | string | No | A mark of the page content, at most 64 characters. A preview page can use it to let Winc reuse tiles and text layers between old and new snapshots |
 
-The conventions for `stamp` are as follows. Within one preview view, pages with the same stamp and the same size promise identical pixels, text, links and link targets. When a stamp is unique in each of the two snapshots, the page can be reused even after it changes position. When a stamp is duplicated, reuse happens only when the page number is unchanged and the size is the same. A missing stamp, or one longer than 64 characters, is not reused.
+The conventions for `stamp` are as follows. Within one preview view, pages with the same stamp and the same size promise identical pixels, text, links and link targets. When a stamp is unique in each of the two snapshots, the page can be reused even after it changes position. When a stamp is duplicated, reuse happens only when the page number is unchanged and the size is the same. This also applies to a new layout of the same source version, so a page whose content changed because of an included file needs another stamp. A missing stamp, or one longer than 64 characters, is not reused.
 
 The extra requirements for an editable layout are as follows.
 

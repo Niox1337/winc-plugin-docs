@@ -33,7 +33,7 @@ below, regardless of the order in the manifest. A form that cannot be recognized
 | `{ "kind": "file", "scope": "all" }`                             | Read and write all accessible files on this machine and on the host of the workspace | Read and write all accessible files locally and on the workspace SSH host |
 | `"edit"`                                                         | Modify text files in the workspace through the editor buffer | Change files in this workspace                |
 | `"keys"`                                                         | Receive the keys typed in a text editor (`winc/editorKey`) | Read the keys you type in the editor            |
-| `"commands"`                                                     | Run editor commands (`winc/runCommand`) and type keys into the editor (`winc/sendKeys`) | Run editor commands and type keys into the editor |
+| `"commands"`                                                     | Run editor commands (`winc/runCommand`), type keys into the editor (`winc/sendKeys`) and set its selections (`winc/setSelection`) | Run editor commands and type keys into the editor |
 | `"projects"`                                                     | List the recent projects and the projects open in other windows (`winc/getProjects`), and open them (`winc/openFolder`) | See your recent projects and the projects open in other windows, and open them |
 | `"process"`                                                      | Start any program                                         | Start programs                                   |
 | `{ "kind": "process", "command": "<program name>" }`             | Start only this program, looked up through `PATH`         | Start \<program name>                             |
@@ -137,7 +137,7 @@ ends with error code `-32006` and does not continue against the old location.
 ### File permission
 
 Requests that read and write files (`winc/readFile`, `winc/writeFile`), that read and modify documents that have a disk
-path (`winc/getEditor`, `winc/applyEdit` and document subscriptions) and `winc/openFile` all need the file permission.
+path (`winc/getEditor`, `winc/applyEdit`, `winc/setSelection` and document subscriptions) and `winc/openFile` all need the file permission.
 The checks are as follows.
 
 - **Scope.** `file` (`workspace`) limits the scope to the workspace folder currently open in the window. When no folder
@@ -180,11 +180,13 @@ workspace (still inside the workspace after symbolic links are resolved), otherw
 
 - **`keys`.** Only the running processes of plugins granted `keys` receive `winc/editorKey`. A plugin without it receives no
   key presses from the text editor and gets no error.
-- **`commands`.** `winc/runCommand` and `winc/sendKeys` without a granted `commands` permission respond with `-32010`. Even
+- **`commands`.** `winc/runCommand`, `winc/sendKeys` and `winc/setSelection` without a granted `commands` permission respond with `-32010`. Even
   with it, `winc/runCommand` refuses commands that quit, close the window, create plugins, import settings, start terminals or
   programs, or sync with remote repositories, and `winc/sendKeys` skips Vim commands that write or open other files, open the
-  path under the cursor or close the window. Neither needs a user action. See
-  [Editor keys and commands](/docs/code-plugins/capabilities.md#editor-keys-and-commands).
+  path under the cursor or close the window. For a document with a disk path, `winc/setSelection` also needs the file permission.
+  None of them needs a user action. See
+  [Editor keys and commands](/docs/code-plugins/capabilities.md#editor-keys-and-commands) and
+  [winc/setSelection](/docs/code-plugins/documents.md#wincsetselection).
 
 ### Projects permission
 
@@ -260,6 +262,7 @@ or edit permission, even if a page is opened or becomes the active page as a res
 | `winc/lspServers`, `winc/lspRequest`                                  | The document must already be tracked by the process, and `workspace/executeCommand` also needs a 30 s user action |
 | `winc/editorKey`                                                      | `keys`                                                                               |
 | `winc/runCommand`, `winc/sendKeys`                                    | `commands`                                                                           |
+| `winc/setSelection`                                                   | `commands`, plus `file` for documents with a disk path                               |
 | `winc/format`                                                         | The document must be tracked by the process, so `file` for documents with a disk path |
 | `winc/getKeymap`, `winc/keymapChanged`, `winc/modeChanged`            | No permission needed                                                                 |
 | `winc/worktreeCreated`, `winc/foldersChanged`, `winc/selectionChanged`, `winc/postMessage`, `winc/message`                                                | No permission needed                                                                 |
@@ -296,8 +299,8 @@ message. After more than 1000 invalid messages accumulate, Winc stops the proces
   workspace, otherwise `-32006` is returned. A plugin that understands only `path` never encounters remote files.
 - **Connection state.** When the connection is not healthy, Winc sends `winc/connectionChanged` right after
   `winc/initialize`, and sends it again when the connection is lost, stalled or restored. A stalled connection rejects
-  new requests. After reconnecting, results from the previous connection are discarded. Remote `winc/getEditor` and
-  `winc/applyEdit` must run on the original connection even with the `all` permission.
+  new requests. After reconnecting, results from the previous connection are discarded. Remote `winc/getEditor`,
+  `winc/applyEdit` and `winc/setSelection` must run on the original connection even with the `all` permission.
 - **A write may have an unknown result.** When an SSH connection breaks, whether a write completed cannot be determined,
   and the output log reads "Winc could not confirm whether the SSH write completed. Check the file before retrying.",
   while command requests read "Winc could not confirm whether the SSH command ran. Check its effects before retrying.",

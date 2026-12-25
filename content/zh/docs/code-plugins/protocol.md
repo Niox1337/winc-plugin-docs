@@ -5,7 +5,7 @@ weight: 60
 
 插件进程与 Winc 之间使用 JSON-RPC 2.0 通信。消息经标准输入和标准输出传递，每条消息带 `Content-Length` 报头，帧格式与语言服务器协议（LSP）相同。本页说明传输与帧格式、请求标识、初始化与退出、错误码、取消、顺序与排队，以及不属于其他页面的几条消息，末尾给出两个方向上全部消息的索引和一个完整的会话示例。各消息的参数和应答由索引中所列的页面说明。
 
-本页的数值对应 `capabilities.revision` 为 44 的 Winc。限额的完整清单见[协议限额](/docs/code-plugins/limits.md)。进程何时启动、何时退出、崩溃后如何处理见[进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
+本页的数值对应 `capabilities.revision` 为 45 的 Winc。限额的完整清单见[协议限额](/docs/code-plugins/limits.md)。进程何时启动、何时退出、崩溃后如何处理见[进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
 
 ## 传输
 
@@ -140,13 +140,13 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `revision`        | 数字     | 能力修订号，目前为 44，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
+| `revision`        | 数字     | 能力修订号，目前为 45，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
 | `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs`、`tree` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，带点号的名称表示树的项的字段，例如 `items.text`，字段含义见[页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名，包括 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
 | `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值。`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected`，`tree` 为 `selected`、`expanded` |
 | `notifications`   | 字符串数组 | 插件进程可以发给 Winc 的通知，共 19 个                                                                 |
-| `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 32 个                                                       |
+| `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 33 个                                                       |
 | `events`          | 字符串数组 | Winc 发给插件进程的通知，共 41 个，含 `$/cancelRequest`                                                |
 | `hostRequests`    | 字符串数组 | Winc 发给插件进程的请求，包括 `winc/save`、`winc/revert`、`winc/viewLayout`、`winc/viewTile`、`winc/viewLayer`、`winc/viewEdit`、`winc/viewMap`、`winc/completion`、`winc/format` |
 | `largeMessages`   | 字符串数组 | 正文上限为 `limits.message` 的方法，包括 `winc/render`、`winc/update`、`winc/putImage`                      |
@@ -179,6 +179,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 42   | `winc/initialize` 的 `folders`，`winc/foldersChanged`、`winc/filesChanged`、`winc/selectionChanged`、`winc/decorationClicked` 事件，`winc/watchFiles`、`winc/getSecret`、`winc/showTerminal`、`winc/closeTerminal` 请求，以及 `winc/watchSelection`、`winc/setBadge`、`winc/setDecorations`、`winc/setDiagnostics` 通知 |
 | 43   | `projects` 权限，`winc/getProjects` 请求，`winc/projectsChanged` 与 `winc/message` 事件，`winc/postMessage` 通知，`main.messages`，`winc/initialize` 的 `window`，以及用 `winc/openFolder` 打开列表中的项目 |
 | 44   | `tree` 节点，以及 `winc/click` 与 `winc/change` 事件的 `item` |
+| 45   | `winc/setSelection` 请求，以及 `documentView` 的 `layoutRevision` |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "item", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
@@ -224,9 +225,9 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | 错误码  | 含义                                       | 可能返回它的请求和说明                                                                                                                                              |
 | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -32601  | 方法不存在                                 | 任何方法名不在 `capabilities.requests` 中的请求，错误说明为 `Method not found`。包括把通知的方法名当作请求发送                                                      |
-| -32602  | 参数无效                                   | 所有请求。缺少必需字段、类型或范围不对，`winc/runCommand` 指定了不能执行的命令，`winc/applyEdit` 中无效或重叠的修改、多于一处代码片段修改或无效的代码片段语法，分块读写的序列有误，`winc/focus` 和 `winc/reveal` 指定的节点标识在页面上不存在。同时计为无效消息 |
-| -32001  | 超过大小限制                               | 任何超过 1 MiB 的请求。`winc/getEditor`、`winc/getSymbols`、`winc/readFile`、`winc/writeFile` 的文本或文件超过 16 MiB。`winc/lspRequest` 的结果超过 4 MiB                              |
-| -32002  | 文档已关闭、已更改或暂时不可用             | `winc/getEditor`（无法复制文件句柄），`winc/applyEdit`（文档已关闭或版本号与读取时不符，或有代码片段修改时文档不是当前标签），`winc/getSymbols`、`winc/lspServers`、`winc/lspRequest`（文档没有被跟踪或版本已变），编辑权限下的 `winc/writeFile`（文件在另一个窗口中打开） |
+| -32602  | 参数无效                                   | 所有请求。缺少必需字段、类型或范围不对，`winc/runCommand` 指定了不能执行的命令，`winc/applyEdit` 中无效或重叠的修改、多于一处代码片段修改或无效的代码片段语法，`winc/setSelection` 的选区在文本之外，分块读写的序列有误，`winc/focus` 和 `winc/reveal` 指定的节点标识在页面上不存在。同时计为无效消息 |
+| -32001  | 超过大小限制                               | 任何超过 1 MiB 的请求。`winc/getEditor`、`winc/setSelection`、`winc/getSymbols`、`winc/readFile`、`winc/writeFile` 的文本或文件超过 16 MiB。`winc/lspRequest` 的结果超过 4 MiB                              |
+| -32002  | 文档已关闭、已更改或暂时不可用             | `winc/getEditor`（无法复制文件句柄），`winc/applyEdit`（文档已关闭或版本号与读取时不符，或有代码片段修改时文档不是当前标签），`winc/setSelection`（文档已关闭或版本号与读取时不符），`winc/getSymbols`、`winc/lspServers`、`winc/lspRequest`（文档没有被跟踪或版本已变），编辑权限下的 `winc/writeFile`（文件在另一个窗口中打开） |
 | -32003  | 文档只读                                   | `winc/applyEdit`，编辑权限下的 `winc/writeFile`                                                                                                                     |
 | -32004  | 没有可用的用户操作                         | `winc/applyEdit` 在用户操作插件之后 30 秒之外或已用过。`winc/lspRequest` 发送 `workspace/executeCommand` 时同理，不消耗这次机会                                      |
 | -32005  | 同类请求过多或空间不足                     | `winc/run`、`winc/readFile`、`winc/writeFile` 各自同时进行的请求已有 8 个。`winc/showDiff` 已有 8 个。`winc/lspRequest` 已有 8 个。插件已持有 32 个终端。`winc/getSecret` 已有 8 个在等待。待写出的应答占满了预留空间。编辑权限下尚未保留或撤销的基线达到 1024 个文件或 128 MiB |
@@ -593,6 +594,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/getEditor`      | 读取当前文本文档及其选区                                | [文本文档](/docs/code-plugins/documents.md#wincgeteditor) |
 | `winc/getSymbols`     | 读取被跟踪文档的符号                                    | [文本文档](/docs/code-plugins/documents.md#wincgetsymbols) |
 | `winc/applyEdit`      | 对文本文档应用一组修改                                  | [文本文档](/docs/code-plugins/documents.md#wincapplyedit) |
+| `winc/setSelection`   | 设置文本文档的选区                                      | [文本文档](/docs/code-plugins/documents.md#wincsetselection) |
 | `winc/readFile`       | 读取文件                                                | [读写文件](/docs/code-plugins/files.md#wincreadfile) |
 | `winc/writeFile`      | 写入文件，有编辑权限时经编辑器写入                      | [读写文件](/docs/code-plugins/files.md#wincwritefile) |
 | `winc/getBaseline`    | 读取文件首次被写入前的内容                              | [编辑权限与差异](/docs/code-plugins/edit-permission.md#wincgetbaseline) |

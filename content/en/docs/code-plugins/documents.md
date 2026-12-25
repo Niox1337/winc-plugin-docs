@@ -3,7 +3,7 @@ title: "Text Documents"
 weight: 150
 ---
 
-This page explains how a plugin process reads and modifies the text documents in the editor, tracks changes to documents, learns when the current tab changes, and opens files in the editor.
+This page explains how a plugin process reads and modifies the text documents in the editor, sets their selections, tracks changes to documents, learns when the current tab changes, and opens files in the editor.
 For how to write file locations and for file permissions, see [Reading and Writing Files](/docs/code-plugins/files.md). The
 [error codes](/docs/code-plugins/files.md#error-codes) and [limits](/docs/code-plugins/files.md#limits) tables at the end of that page also cover the messages on this page.
 For the transport, request identifiers and common error codes, see [Protocol](/docs/code-plugins/protocol.md). For writing through the editor buffer, baselines, review and diffs, see
@@ -16,6 +16,7 @@ The messages on this page are listed below. In the direction column, "plugin to 
 | `winc/getEditor`           | plugin to Winc  | request      | Read the current text document                       |
 | `winc/getSymbols`          | plugin to Winc  | request      | Read the symbols of a tracked document               |
 | `winc/applyEdit`           | plugin to Winc  | request      | Modify a text document as one undo unit              |
+| `winc/setSelection`        | plugin to Winc  | request      | Set the selections of a text document                |
 | `winc/documentOpened`      | Winc to plugin  | notification | Start tracking a document, with its full text        |
 | `winc/documentChanged`     | Winc to plugin  | notification | Incremental changes or full text of a tracked document |
 | `winc/documentClosed`      | Winc to plugin  | notification | Stop tracking a document                             |
@@ -24,7 +25,7 @@ The messages on this page are listed below. In the direction column, "plugin to 
 | `winc/modeChanged`         | Winc to plugin  | notification | The Vim state of the current text document changed   |
 | `winc/openFile`            | plugin to Winc  | notification | Open a file in the editor                            |
 
-`winc/getEditor`, `winc/getSymbols` and `winc/applyEdit` work on the text documents in the editor, that is, the tabs the user edits as text. Plugin pages, terminals, diffs, logs,
+`winc/getEditor`, `winc/getSymbols`, `winc/applyEdit` and `winc/setSelection` work on the text documents in the editor, that is, the tabs the user edits as text. Plugin pages, terminals, diffs, logs,
 images and hex views are not text documents. Line and column numbers in document positions both start at 1, and columns count characters (Unicode scalar values), not bytes or UTF-16 code units.
 
 ## winc/getEditor
@@ -163,6 +164,65 @@ one edit is allowed within 30 seconds (`editSeconds`), and the permit is used up
 ```json
 {"jsonrpc":"2.0","id":2,"result":{"applied":true}}
 ```
+
+## winc/setSelection
+
+Sets the selections of a text document. The document does not have to be the current tab, and the plugin does not have to track it.
+Supported since capability revision 45.
+
+The request needs the `commands` permission, see [Code Plugin Permissions](/docs/code-plugins/permissions.md#keys-and-commands-permissions). When the
+document corresponds to a file on disk, the plugin also needs access to that file, the same as for `winc/getEditor`. It needs no user action.
+
+| Field        | Type    | Required | Description                                                                              |
+| ------------ | ------- | -------- | ---------------------------------------------------------------------------------------- |
+| `document`   | integer | Yes      | The document identifier, taken from `winc/getEditor` or a document event                 |
+| `revision`   | integer | Yes      | The revision number when the plugin read the document. The request fails if the document revision has changed |
+| `selections` | array   | Yes      | The selections, 1 to 10000 items (`setSelections`), with the primary selection first     |
+
+The items of `selections` have the same form as in the response of [winc/getEditor](#wincgeteditor), so a plugin can send back selections it has read.
+
+| Field      | Type    | Required | Description                                                                             |
+| ---------- | ------- | -------- | --------------------------------------------------------------------------------------- |
+| `start`    | object  | Yes      | `{ line, column }`, the start, with line and column being integers from 1 to 4294967295 |
+| `end`      | object  | Yes      | `{ line, column }`, the end, which is not before the start. When it equals the start, the item is a cursor without selected text |
+| `reversed` | boolean | No       | Defaults to `false`. When `true`, the cursor is at the start of the selection, otherwise at the end |
+
+The response is `{ applied }`. `applied` is `true` when Winc set the selections. It is `false` when the plugin cannot move the cursor at the moment, and
+then nothing changes. This is the case in the following situations.
+
+- Keyboard focus is neither in the editor area nor on a plugin page, for example in the terminal panel.
+- A dialog or a menu is open, or the user is typing the new name of a symbol in the editor.
+- The current tab shows a file inside a `.git` folder.
+- The input method is composing, the user is dragging in the text, or the user is confirming the matches of a substitution in Vim mode.
+
+The following rules apply.
+
+- The new selections replace all existing ones. Overlapping selections are merged.
+- `column` can equal the length of the line plus 1, which is the end of the line.
+- Keyboard focus and the current tab stay as they are. When the document is shown in a pane, Winc scrolls it to the cursor of the primary selection.
+- The user can go back to the earlier selections with the command "Undo Cursor Change".
+- Read-only documents are accepted, and so are documents opened in large file mode that `winc/getEditor` can read.
+- When Vim mode applies to the document, keys of the user that do not form a complete command yet are discarded, so that they do not act on the new position.
+
+The failure cases are as follows.
+
+| Error code | Case                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| -32602     | Invalid parameters, including an empty array, more than 10000 items, an end before the start and a position outside the text |
+| -32001     | The document exceeds 16 MiB, measured as for `winc/getEditor`                                              |
+| -32002     | The document was closed, the revision number does not match the current revision, the document is no longer a text document, or it is in a temporary state |
+| -32006     | The workspace or the SSH connection changed                                                                |
+| -32010     | The plugin does not have the `commands` permission, the document corresponds to a file on disk and the plugin has no access to it, or the file is inside a `.git` folder |
+
+```json
+{"jsonrpc":"2.0","id":5,"method":"winc/setSelection","params":{"document":4,"revision":18,"selections":[{"start":{"line":3,"column":5},"end":{"line":3,"column":10},"reversed":false},{"start":{"line":10,"column":1},"end":{"line":10,"column":1}}]}}
+```
+
+```json
+{"jsonrpc":"2.0","id":5,"result":{"applied":true}}
+```
+
+You can detect this feature by checking whether `requests` contains `winc/setSelection`.
 
 ## Tracking documents
 

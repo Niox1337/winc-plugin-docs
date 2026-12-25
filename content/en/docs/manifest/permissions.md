@@ -19,7 +19,7 @@ decide whether to approve it. Winc loads only the entries that the permissions c
 | `{ "kind": "file", "scope": "all" }` | Read and write all accessible files on this machine and on the host of the workspace | Read and write all accessible files locally and on the workspace SSH host |
 | `"edit"` | Modify text files in the workspace through the editor | Change files in this workspace |
 | `"keys"` | Read the keys typed in a text editor | Read the keys you type in the editor |
-| `"commands"` | Run editor commands and type keys into the editor | Run editor commands and type keys into the editor |
+| `"commands"` | Run editor commands, type keys into the editor and set its selections | Run editor commands and type keys into the editor |
 | `"projects"` | List the recent projects and the projects open in other windows, and open them | See your recent projects and the projects open in other windows, and open them |
 
 - Process permissions apply to every entry that starts an external program: language servers, debug

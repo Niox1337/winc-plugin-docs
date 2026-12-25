@@ -21,6 +21,7 @@ weight: 230
 | [行标记](/docs/code-plugins/decorations.md#行标记) | `winc/setLineMarks` | 插件发给 Winc，通知 | 跟踪该文档 |
 | [行标注](/docs/code-plugins/decorations.md#行标注) | `winc/setDecorations`，`winc/decorationClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 跟踪该文档 |
 | [光标与选区](/docs/code-plugins/documents.md#wincwatchselection) | `winc/watchSelection`，`winc/selectionChanged` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
+| [设置选区](/docs/code-plugins/documents.md#wincsetselection) | `winc/setSelection` | 插件发给 Winc，请求 | `commands` 权限，带磁盘路径的文档另需 `file` 权限 |
 | [状态栏文字](#状态栏) | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
 | [侧栏圆点](#wincsetbadge) | `winc/setBadge` | 插件发给 Winc，通知 | 清单中有侧栏页面 |
 | [问题](#问题) | `winc/setDiagnostics` | 插件发给 Winc，通知 | 无 |
@@ -571,7 +572,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 ## 编辑区按键与命令
 
 插件可以读取用户在文本编辑区中键入的按键，执行编辑器命令，经 Vim 模式向文本编辑区输入按键，并读取快捷键。读取按键需要
-`keys` 权限，执行命令和输入按键需要 `commands` 权限，见[代码插件的权限](/docs/code-plugins/permissions.md)。读取快捷键不需要权限。
+`keys` 权限，执行命令和输入按键需要 `commands` 权限，见[代码插件的权限](/docs/code-plugins/permissions.md)。有这项权限的插件还可以设置文档的选区，见 [`winc/setSelection`](/docs/code-plugins/documents.md#wincsetselection)。读取快捷键不需要权限。
 当前文档的 Vim 状态见 [`winc/modeChanged`](/docs/code-plugins/documents.md#wincmodechanged)。
 
 ### `winc/editorKey`
@@ -695,7 +696,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 
 | 错误码 | 在这些能力中的含义 |
 | ------ | ------------ |
-| `-32001` | 语言服务器的结果超过 4 MiB |
+| `-32001` | 语言服务器的结果超过 4 MiB，或 `winc/setSelection` 的文档超过 16 MiB |
 | `-32002` | 文档已关闭、没有被跟踪，或 `revision` 不是当前版本 |
 | `-32004` | `workspace/executeCommand` 没有用户操作的许可 |
 | `-32005` | 同类请求已达上限，或等待发送的应答过多 |
@@ -703,9 +704,9 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `-32007` | 凭据存储不可用，程序或终端无法启动，终端已关闭或释放，`winc/openFolder` 指定的位置不是文件夹，或语言服务器超时、不可用 |
 | `-32008` | `winc/showPick`、`winc/showInput` 没有用户操作的许可，或 Winc 正在显示别的列表或对话框，或插件已有一个在等待 |
 | `-32009` | `winc/openFolder` 或 `winc/showTerminal` 没有用户操作的许可 |
-| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，`winc/watchFiles` 没有文件权限，没有 `projects` 权限时发出 `winc/getProjects`，`winc/getSecret` 指定的设置没有在清单中声明为机密，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys` |
+| `-32010` | `winc/run`、`winc/openTerminal` 或 `winc/openFolder` 的权限不足，终端标识不属于这个进程，`winc/watchFiles` 没有文件权限，没有 `projects` 权限时发出 `winc/getProjects`，`winc/getSecret` 指定的设置没有在清单中声明为机密，`winc/setSelection` 没有访问文档的权限，或没有 `commands` 权限时发出 `winc/runCommand`、`winc/sendKeys`、`winc/setSelection` |
 | `-32014` | `winc/sendKeys` 找不到开启了 Vim 模式的当前文本编辑区 |
-| `-32602` | 参数有误，或 `winc/runCommand` 指定了不能执行的命令 |
+| `-32602` | 参数有误，`winc/runCommand` 指定了不能执行的命令，或 `winc/setSelection` 的选区在文本之外 |
 | `-32800` | 请求已被取消 |
 
 ## 限额一览
@@ -748,6 +749,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":7,"result":{"platform":"macos","bindings"
 | `statusTooltip` | 500 | 状态栏项提示的字符数 |
 | `badgeTooltip` | 200 | `winc/setBadge` 的 `tooltip` 的字符数 |
 | `selections` | 1000 | 一条 `winc/selectionChanged` 的选区数 |
+| `setSelections` | 10000 | 一条 `winc/setSelection` 的选区数 |
 | `selectionMs` | 50 | 两条 `winc/selectionChanged` 之间的最短间隔，毫秒 |
 | `filePatterns` | 64 | `winc/watchFiles` 的模式数 |
 | `filePatternBytes` | 256 | 一个模式的字节数 |

@@ -33,7 +33,7 @@ For how file pages save, see [File Pages](/docs/code-plugins/file-pages.md). For
 ### Identifiers
 
 - `view` is the view number assigned by Winc. A view corresponds to one mounting of a `documentView` node in a page.
-- `snapshot` is the snapshot number assigned by Winc. A view has only one current snapshot at a time. A preview page switches to a new snapshot each time it typesets a new version, and a file page switches to a new snapshot after a revert.
+- `snapshot` is the snapshot number assigned by Winc. A view has only one current snapshot at a time. A preview page switches to a new snapshot each time it typesets a new version or a new `layoutRevision`, and a file page switches to a new snapshot after a revert.
 - `version` is the version of the annotation history. It is managed by the plugin and appears only in editable views.
 - `view` and `snapshot` are both positive integers no greater than 9007199254740991, and the plugin must treat them as integers. The plugin's own request ids and Winc's request ids are two independent sequences.
 
@@ -65,6 +65,7 @@ For how file pages save, see [File Pages](/docs/code-plugins/file-pages.md). For
 | 20 | An editable annotation layout must belong to a file page |
 | 22 | File pages are not bound by the manifest's file scope, and can read their own file and save to their own file or a Save As target |
 | 24 | Each pane keeps its own viewport and hit testing, and panes share snapshots, annotation history and tile requests |
+| 45 | `layoutRevision` of the node |
 
 `capabilities.revision` in `winc/initialize` is decided by the current Winc, and a plugin relies on the negotiated result in `capabilities.documentView` rather than judging by the revision number. For newer revisions, see [Capability revisions](/docs/code-plugins/protocol.md#capability-revisions).
 
@@ -148,6 +149,7 @@ A plugin should declare only the formats and features that are present in the ne
 | `features` | array of strings | No | The requested features, empty by default. Names other than `text`, `links`, `annotations` and `sourceMap` are ignored |
 | `maxTileRequests` | positive integer | No | The upper limit of concurrent tile requests for the same plugin process. The default and maximum are 4, a larger value is treated as 4, and it cannot raise the negotiated limit |
 | `height` | integer | No | The embedded height in logical pixels, from 96 to 4096. Omitting it means filling the page |
+| `layoutRevision` | integer | No | The number of the layout, from 0 to 9007199254740991, 0 by default. Another number asks for a new layout of the same source version. Effective only in previews, see [Refreshing an unchanged source](#refreshing-an-unchanged-source). Supported since capability revision 45 |
 | `tools` | array of objects | No | The annotation tools, at most 32. Effective only when `features` contains `annotations`. For the format, see [annotation tools](/docs/code-plugins/document-views-protocol.md) |
 
 The meaning of `formats` is as follows.
@@ -187,14 +189,14 @@ When `winc/render` and `winc/update` provide a node with the same `id` again, th
 - Whether `features` contains `text`, `links` and `sourceMap`.
 - Whether valid `tools` are declared.
 
-`height`, `maxTileRequests` and the appearance of tools, such as their titles, icons, colors, line widths and font sizes, can change without remounting. A selected tool stays selected if it still exists in the new tool list. When one of the conditions above changes, or the node disappears from the page, the old view is released and the new node is mounted as a new view.
+`height`, `maxTileRequests`, `layoutRevision` and the appearance of tools, such as their titles, icons, colors, line widths and font sizes, can change without remounting. A selected tool stays selected if it still exists in the new tool list. When one of the conditions above changes, or the node disappears from the page, the old view is released and the new node is mounted as a new view.
 
 ## Life cycle of a view
 
 1. When the page first draws the node, Winc mounts the view and assigns `view` and the initial `snapshot`. The plugin process must be running.
 2. After the view is still visible on the next frame, Winc sends `winc/viewLayout`. The content of a file input is first copied into a local staged snapshot, and the request is sent only after the copy completes.
 3. After a valid layout response, Winc sends requests for tiles, text layers and annotation layers by visible page.
-4. When a preview page has a new version, or a file page is reverted successfully, Winc switches to a new snapshot and sends `winc/releaseView {view, snapshot}` for the old snapshot. The old snapshot stays available until the new snapshot is ready.
+4. When a preview page has a new version or a new `layoutRevision`, or a file page is reverted successfully, Winc switches to a new snapshot and sends `winc/releaseView {view, snapshot}` for the old snapshot. The old snapshot stays available until the new snapshot is ready.
 5. When a view has not been drawn for 300 seconds (`hiddenSeconds`) in a row and can be released, Winc sends `winc/releaseView {view}` to release the whole view. When the view becomes visible again, Winc mounts a new `view`, sends `winc/viewLayout` again, and restores the scroll position, zoom and selected tool.
 6. A window can mount at most 32 views at the same time (`mounts`). When a 33rd view needs to be mounted, Winc first releases a hidden view that can be released. When none can be released, the new view cannot be opened and shows "Could not open the document view.".
 7. When the page closes, the node disappears, re-rendering invalidates the session, or the plugin process restarts, Winc cancels all requests of the view and, if the process is still the same launch, sends `winc/releaseView {view}`.
@@ -267,7 +269,7 @@ After a request times out, Winc writes "Document view request N timed out." in t
 ### Retry and cancellation
 
 - When the plugin responds with error code `-32005` (busy), Winc retries after 250 milliseconds and doubles the wait each time, up to 8 seconds. When a layout request is busy, Winc also releases ahead of time the hidden views on the same plugin that can be released.
-- When a layout request responds with `-32001` (limit exceeded), Winc releases another hidden view on the same plugin that can be released and retries. When no view can be released, it does not retry automatically, and the error message is shown in the view until one of that plugin's views is released.
+- When a layout request responds with `-32001` (limit exceeded), Winc releases another hidden view on the same plugin that can be released and retries. When no view can be released, it does not retry automatically, and the error message is shown in the view until one of that plugin's views is released. A preview also requests the layout again for a new version or a new `layoutRevision`.
 - When an edit request times out or is busy, Winc retries, and the retry keeps the original `version` and `sequence`. The plugin must reject an outdated version and must not apply the same edit twice.
 - When Winc cancels a request, it sends `$/cancelRequest {id}` and at the same moment stops later requests from waiting for it. A cancelled request still occupies the plugin's quota until the response arrives, the grace period (`cancelGraceSeconds`, 120 seconds) ends, or the process exits. A late response is discarded, and "Winc discarded the late response to document view request N." is written in the output log.
 - Cancellation is only a suggestion. The plugin can still respond as usual, or return error code `-32800`. When Winc cancels a layout request of a preview, it also sends `winc/releaseView` for that request's snapshot at the same time, and the plugin should release the half-finished typesetting state.
@@ -404,6 +406,30 @@ The key points are as follows.
 - When a page carries `stamp`, Winc can reuse identical tiles and text layers between the old and new snapshots. For the conditions, see the description of the layout response in [Document View Messages](/docs/code-plugins/document-views-protocol.md).
 - When the plugin has no permission to read the source document, the preview shows "The preview plugin cannot read this document. Check its file permissions.". For permissions, see [Code Plugin Permissions](/docs/code-plugins/permissions.md).
 
+### Refreshing an unchanged source
+
+The result of a preview can depend on more than the source document, for example on an included file, an image or a setting of the plugin. When such an input changes, the source document keeps its version and Winc sends no layout request on its own. The plugin asks for one by giving the node another `layoutRevision` with `winc/render` or `winc/update`.
+
+A typical case is an included file that changed. The plugin watches the files with [`winc/watchFiles`](/docs/code-plugins/capabilities.md#wincwatchfiles), discards what it keeps of the changed file when `winc/filesChanged` arrives, and renders the page again with the next number. In the example below, the preview shows snapshot 26 of version 109.
+
+```text
+-> winc/filesChanged {"files":[{"path":"/work/chapter.typ","remote":null}],"rescan":false}
+<- winc/render {"page":"typeset","tab":43,"nodes":[{"type":"documentView","id":"output","version":1,"formats":["svg","rgbaFile","rgbaBase64"],"features":["text","links","sourceMap"],"layoutRevision":1}]}
+-> winc/viewLayout #24 {"view":10,"snapshot":27,"page":"typeset","tab":43,"id":"output","input":{"kind":"document","document":17,"revision":109}}
+<- #24 {"pages":[{"width":595.3,"height":841.9}],"features":["text","links","sourceMap"],"version":0,"readOnly":true,"canUndo":false,"canRedo":false}
+-> winc/releaseView {"view":10,"snapshot":26}
+```
+
+- The value is an integer from 0 to 9007199254740991, and omitting it means 0. Any other value makes the node invalid. Winc only checks whether the number differs from the one of the last layout, so it does not have to increase. Keep sending the current number when the page is rendered for another reason, because leaving it out counts as a change to 0.
+- The new `winc/viewLayout` has the same `document` and `revision` as before and a new `snapshot`. It does not contain `layoutRevision`. The view and its zoom are kept, and the previous preview image stays on screen until the new snapshot is ready.
+- A layout request that is already running for the same version is not cancelled. Winc sends the next one after its response, and numbers that arrive in the meantime are combined into that one request.
+- When the source version changes as well, one layout request covers both.
+- A view that is not visible requests the layout when it is shown again.
+- After a layout that failed, a new number requests the layout again without a new version of the source document. The error bar stays until the response arrives. While Winc waits to retry a busy plugin (`-32005`), the wait still applies.
+- Only previews use the number. Views in file pages and in pages without a file ignore it.
+
+You can detect this feature by checking whether `nodeProperties["documentView"]` contains `layoutRevision`. Versions of Winc without it ignore the field.
+
 ### Diagnostics and the error bar
 
 When typesetting fails, the plugin returns an error for `winc/viewLayout` and can give diagnostics in `error.data.diagnostics`.
@@ -442,11 +468,13 @@ When typesetting fails, the plugin returns an error for `winc/viewLayout` and ca
 - Diagnostics that belong to the source document are also shown in the editor, with the plugin's identifier as the source. Diagnostics that do not belong to the source document appear only in the error bar's list.
 - When typesetting fails, the most recent successful snapshot stays displayed. An error bar appears at the top of the preview, with `error.message` as its text. When a successful snapshot exists, it changes to "Revision { revision } { message } Show diagnostics ({ count })", where the version is the one still displayed. When there is no successful snapshot, the error bar expands automatically.
 - Clicking the error bar expands or collapses the diagnostics list, the wheel scrolls the list, and clicking an entry jumps to the corresponding position. Entries that belong to other files are opened under the checking rules of `winc/openFile`. Each row of the list is 26 logical pixels high, and at most 100 rows are shown.
-- When a new version arrives, old errors and diagnostics are cleared. For how layout requests that return error code `-32005` or `-32001` are handled, see [Retry and cancellation](#retry-and-cancellation) above. Other error codes are not retried automatically, and it waits for the next version.
+- When a new version arrives, old errors and diagnostics are cleared. For how layout requests that return error code `-32005` or `-32001` are handled, see [Retry and cancellation](#retry-and-cancellation) above. Other error codes are not retried automatically, and it waits for the next version or a new `layoutRevision`.
 
 ### Position mapping
 
 A preview that declares `sourceMap` and keeps that feature in its layout can synchronize positions between preview scrolling, editor scrolling, clicks and jump commands. For the fields of the message `winc/viewMap`, see [Document View Messages](/docs/code-plugins/document-views-protocol.md). Scroll synchronization happens only in split display, and only when the preview shows the most recently delivered version of the source document. When the source fills only some of the pages, the layout response gives its start and end in `sourceRange`, so that the ends of the editor match the right pages.
+
+A new snapshot alone does not scroll the preview, whether it comes from a new version or from a new `layoutRevision`. The preview keeps its scroll position when the editor has not scrolled since the two sides were last aligned or the user last scrolled the preview. Otherwise the preview is aligned with the editor again.
 
 ## Limits
 

@@ -23,6 +23,7 @@ with declarative contributions, see [Actions](/docs/code-plugins/actions.md). Fo
 | [Line marks](/docs/code-plugins/decorations.md#line-marks) | `winc/setLineMarks` | Plugin to Winc, notification | The document is tracked |
 | [Line decorations](/docs/code-plugins/decorations.md#line-decorations) | `winc/setDecorations`, `winc/decorationClicked` | The plugin sends the former and Winc sends the latter, both notifications | The document is tracked |
 | [Caret and selections](/docs/code-plugins/documents.md#wincwatchselection) | `winc/watchSelection`, `winc/selectionChanged` | The plugin sends the former and Winc sends the latter, both notifications | None |
+| [Setting selections](/docs/code-plugins/documents.md#wincsetselection) | `winc/setSelection` | Plugin to Winc, request | The `commands` permission, and `file` for a document with a disk path |
 | [Status bar text](#status-bar) | `winc/setStatus`, `winc/statusClicked` | The plugin sends the former and Winc sends the latter, both notifications | None |
 | [Sidebar badge](#wincsetbadge) | `winc/setBadge` | Plugin to Winc, notification | A sidebar page in the manifest |
 | [Problems](#problems) | `winc/setDiagnostics` | Plugin to Winc, notification | None |
@@ -576,7 +577,7 @@ The following is taken from the official plugin ipynb, which adds an image and r
 
 A plugin can read the keys the user types in the text editor, run editor commands, type keys into the text editor through Vim mode,
 and read the keymap. Reading keys needs the `keys` permission, and running commands and typing keys need the `commands` permission,
-see [Code Plugin Permissions](/docs/code-plugins/permissions.md). Reading the keymap needs no permission. For the Vim state of the
+see [Code Plugin Permissions](/docs/code-plugins/permissions.md). The same permission lets a plugin set the selections of a document, see [`winc/setSelection`](/docs/code-plugins/documents.md#wincsetselection). Reading the keymap needs no permission. For the Vim state of the
 current document, see [`winc/modeChanged`](/docs/code-plugins/documents.md#wincmodechanged).
 
 ### `winc/editorKey`
@@ -698,7 +699,7 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 
 | Error code | Meaning in these capabilities |
 | ------ | ------------ |
-| `-32001` | The language server's result exceeds 4 MiB |
+| `-32001` | The language server's result exceeds 4 MiB, or the document of `winc/setSelection` exceeds 16 MiB |
 | `-32002` | The document is closed, not tracked, or `revision` is not the current revision |
 | `-32004` | `workspace/executeCommand` has no user action permission |
 | `-32005` | The limit for requests of the same kind has been reached, or too many responses are waiting to be sent |
@@ -706,9 +707,9 @@ The error codes used by the capabilities in the [overview](#overview-of-capabili
 | `-32007` | The credential store is not available, the program or terminal cannot be started, the terminal was closed or released, `winc/openFolder` names a location that is not a folder, or the language server timed out or is unavailable |
 | `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
 | `-32009` | `winc/openFolder` or `winc/showTerminal` has no user action permission |
-| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, `winc/watchFiles` has no file permission, `winc/getProjects` is sent without the `projects` permission, `winc/getSecret` names a setting the manifest does not declare as secret, or `winc/runCommand` or `winc/sendKeys` is sent without the `commands` permission |
+| `-32010` | `winc/run`, `winc/openTerminal` or `winc/openFolder` lacks permission, a terminal identifier does not belong to the process, `winc/watchFiles` has no file permission, `winc/getProjects` is sent without the `projects` permission, `winc/getSecret` names a setting the manifest does not declare as secret, `winc/setSelection` has no access to the document, or `winc/runCommand`, `winc/sendKeys` or `winc/setSelection` is sent without the `commands` permission |
 | `-32014` | `winc/sendKeys` finds no current text editor with Vim mode on |
-| `-32602` | The parameters are invalid, or `winc/runCommand` names a command it cannot run |
+| `-32602` | The parameters are invalid, `winc/runCommand` names a command it cannot run, or a selection of `winc/setSelection` is outside the text |
 | `-32800` | The request was canceled |
 
 ## Limits
@@ -751,6 +752,7 @@ The following table summarizes the limit names of the capabilities in the [overv
 | `statusTooltip` | 500 | The number of characters of a status bar item tooltip |
 | `badgeTooltip` | 200 | The number of characters of the `tooltip` of `winc/setBadge` |
 | `selections` | 1000 | The number of selections in one `winc/selectionChanged` |
+| `setSelections` | 10000 | The number of selections in one `winc/setSelection` |
 | `selectionMs` | 50 | The shortest time between two `winc/selectionChanged`, in milliseconds |
 | `filePatterns` | 64 | The number of patterns of `winc/watchFiles` |
 | `filePatternBytes` | 256 | The byte count of one pattern |

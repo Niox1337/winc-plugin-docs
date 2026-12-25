@@ -26,7 +26,7 @@ weight: 40
 | `{ "kind": "file", "scope": "all" }`                             | 读写本机以及工作区所在主机上所有可访问的文件              | 读写本机和工作区 SSH 主机上所有可访问的文件      |
 | `"edit"`                                                         | 经编辑器缓冲区修改工作区内的文本文件                      | 修改工作区内的文件                               |
 | `"keys"`                                                         | 接收在文本编辑区中键入的按键（`winc/editorKey`）          | 读取在编辑区中键入的按键                         |
-| `"commands"`                                                     | 执行编辑器命令（`winc/runCommand`），向编辑区输入按键（`winc/sendKeys`） | 执行编辑器命令，向编辑区输入按键  |
+| `"commands"`                                                     | 执行编辑器命令（`winc/runCommand`），向编辑区输入按键（`winc/sendKeys`），设置选区（`winc/setSelection`） | 执行编辑器命令，向编辑区输入按键  |
 | `"projects"`                                                     | 列出最近的项目和其他窗口打开的项目（`winc/getProjects`），并打开它们（`winc/openFolder`） | 查看最近的项目和其他窗口打开的项目，并打开它们 |
 | `"process"`                                                      | 启动任意程序                                              | 启动程序                                         |
 | `{ "kind": "process", "command": "<程序名>" }`                   | 只启动按 `PATH` 查找的这个程序                            | 启动 <程序名>                                    |
@@ -108,8 +108,8 @@ weight: 40
 
 ### 文件权限
 
-读写文件的请求（`winc/readFile`、`winc/writeFile`）、读取与修改带磁盘路径的文档（`winc/getEditor`、`winc/applyEdit`
-以及文档订阅）和 `winc/openFile` 都须有文件权限，检查如下。
+读写文件的请求（`winc/readFile`、`winc/writeFile`）、读取与修改带磁盘路径的文档（`winc/getEditor`、`winc/applyEdit`、
+`winc/setSelection` 以及文档订阅）和 `winc/openFile` 都须有文件权限，检查如下。
 
 - **范围。** `file`（`workspace`）把范围限定在窗口当前打开的工作区目录。没有打开目录时它不授予任何访问。
   `{ "kind": "file", "scope": "all" }` 不限目录，包括本机其他位置和工作区所在主机上其他位置。
@@ -139,10 +139,11 @@ weight: 40
 ### 按键与命令权限
 
 - **`keys`。** 只有授予了 `keys` 的插件的运行中进程才收到 `winc/editorKey`。没有它的插件收不到文本编辑区中的按键，也不会收到错误。
-- **`commands`。** 没有授予 `commands` 时，`winc/runCommand` 和 `winc/sendKeys` 应答 `-32010`。即使有它，`winc/runCommand`
+- **`commands`。** 没有授予 `commands` 时，`winc/runCommand`、`winc/sendKeys` 和 `winc/setSelection` 应答 `-32010`。即使有它，`winc/runCommand`
   也拒绝退出、关闭窗口、新建插件、导入设置、启动终端或程序、与远程仓库同步的命令，`winc/sendKeys` 跳过写入或打开其他文件、
-  打开光标处的路径和关闭窗口的 Vim 命令。两者都不需要用户操作。见
-  [编辑区按键与命令](/docs/code-plugins/capabilities.md#编辑区按键与命令)。
+  打开光标处的路径和关闭窗口的 Vim 命令。对带磁盘路径的文档，`winc/setSelection` 还需要文件权限。三者都不需要用户操作。见
+  [编辑区按键与命令](/docs/code-plugins/capabilities.md#编辑区按键与命令)和
+  [winc/setSelection](/docs/code-plugins/documents.md#wincsetselection)。
 
 ### 项目权限
 
@@ -207,6 +208,7 @@ weight: 40
 | `winc/lspServers`、`winc/lspRequest`                                  | 文档须已被进程跟踪，`workspace/executeCommand` 另需 30 秒用户操作                    |
 | `winc/editorKey`                                                      | `keys`                                                                               |
 | `winc/runCommand`、`winc/sendKeys`                                    | `commands`                                                                           |
+| `winc/setSelection`                                                   | `commands`，对带磁盘路径的文档另需 `file`                                            |
 | `winc/format`                                                         | 文档须被进程跟踪，因此带磁盘路径的文档需要 `file`                                    |
 | `winc/getKeymap`、`winc/keymapChanged`、`winc/modeChanged`            | 不需要权限                                                                           |
 | `winc/worktreeCreated`、`winc/foldersChanged`、`winc/selectionChanged`、`winc/postMessage`、`winc/message`                                                | 不需要权限                                                                           |
@@ -237,7 +239,7 @@ weight: 40
   第一段，如 `/C:/Users/me`。`remote` 的主机必须是窗口工作区所在、已连接的主机，否则返回 `-32006`。只认识 `path` 的插件
   不会碰到远程文件。
 - **连接状态。** 连接不正常时，Winc 在 `winc/initialize` 之后立即发送 `winc/connectionChanged`，连接丢失、卡住或恢复时再次发送，
-  卡住的连接拒绝新的请求。重新连接之后，前一个连接上的结果被丢弃。远程的 `winc/getEditor` 与 `winc/applyEdit` 即使有
+  卡住的连接拒绝新的请求。重新连接之后，前一个连接上的结果被丢弃。远程的 `winc/getEditor`、`winc/applyEdit` 与 `winc/setSelection` 即使有
   `all` 权限也须在原来的连接上进行。
 - **写入结果可能未知。** SSH 写入在连接中断时无法确定是否完成，输出记录写「SSH 写入中断，无法确定写入结果。请先检查文件再重试。」，
   命令类请求则写「无法确认 SSH 命令是否已执行。请先检查执行结果再重试。」，应答错误码为 `-32006` 或 `-32007`。

@@ -102,6 +102,7 @@ The following table lists the permission each request needs.
 | `winc/writeFile` with `saveToken`                   | None, relies on the credential from the save request                                             |
 | `winc/writeFile` other writes                       | `file`. With the `edit` permission and only `text`, the write goes through the editor instead    |
 | `winc/getEditor`, `winc/applyEdit`, document tracking | `file` when the document corresponds to a file on disk, not needed for unnamed documents       |
+| `winc/setSelection`                                 | `commands`, and `file` when the document corresponds to a file on disk                           |
 | `winc/openFile`                                     | `file`. Without it the request is ignored, and the output log records "The plugin does not have permission for this request." |
 | `winc/documentSaved`, `winc/activeEditorChanged`    | None, and they need not be declared in the manifest                                              |
 
@@ -109,7 +110,7 @@ Documents are checked as follows. On the host where the file is located, Winc ob
 document's source file, compares them with the source of the loaded buffer, and checks the document's current path on every request.
 When the document changes its path, language or source file, the existing subscription is closed and re-established if it still
 qualifies. `winc/getEditor` must pass this check even when it only asks for metadata (`text` is `false`). For documents on an SSH
-host, `winc/getEditor` and `winc/applyEdit` must use the original connection, even if the plugin has the `all` scope permission.
+host, `winc/getEditor`, `winc/applyEdit` and `winc/setSelection` must use the original connection, even if the plugin has the `all` scope permission.
 
 ### Files the user hands to the plugin
 
@@ -269,12 +270,12 @@ The error codes used by the requests on this page, on [Text Documents](/docs/cod
 
 | Code   | Meaning                                                                                      | Appears in                                           |
 | ------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| -32001 | The file or document is larger than 16 MiB, or the response exceeds the budget               | Reads, writes, `winc/getEditor`, `winc/applyEdit`    |
-| -32002 | The document is closed, the version does not match, it is no longer a text document, or the file handle cannot be duplicated | `winc/getEditor`, `winc/applyEdit` |
+| -32001 | The file or document is larger than 16 MiB, or the response exceeds the budget               | Reads, writes, `winc/getEditor`, `winc/applyEdit`, `winc/setSelection`    |
+| -32002 | The document is closed, the version does not match, it is no longer a text document, or the file handle cannot be duplicated | `winc/getEditor`, `winc/applyEdit`, `winc/setSelection` |
 | -32003 | The document is read-only                                                                    | `winc/applyEdit`                                     |
 | -32004 | No user action is available                                                                  | `winc/applyEdit`                                     |
 | -32005 | Too many requests of the same kind, or too many pending responses                            | Reads, writes                                        |
-| -32006 | The location is not on this machine or this window's host, or the workspace or connection changed | Reads, writes, `winc/getEditor` and `winc/applyEdit` on remote documents |
+| -32006 | The location is not on this machine or this window's host, or the workspace or connection changed | Reads, writes, `winc/getEditor`, `winc/applyEdit` and `winc/setSelection` on remote documents |
 | -32007 | The file cannot be read or written, the path is not a regular file, the request timed out, or the SSH write result is unknown | Reads, writes |
 | -32010 | No permission, the path is outside the granted scope, the save credential is invalid, or the page cannot be located | Reads, writes, document requests, `winc/focus`, `winc/reveal` |
 | -32011 | The file conflicts with changes in the page or the target file, or an input method is composing text | Writes, `winc/focus`, `winc/reveal`              |
@@ -296,6 +297,7 @@ The following table collects the limits used by this page, [Text Documents](/doc
 | `replyBytes`            | 33554432 (32 MiB)     | Total of responses awaiting sending                       |
 | `readBytesPerSecond`    | 33554432 (32 MiB)     | Rate of editor reads                                      |
 | `edits`                 | 1000                  | Number of changes in one `winc/applyEdit`                 |
+| `setSelections`         | 10000                 | Number of selections in one `winc/setSelection`           |
 | `editSeconds`           | 30                    | Time after using the plugin during which changing documents is allowed |
 | `interactionSeconds`    | 5                     | Time after using the plugin during which `winc/openFile` is allowed |
 | `changes`               | 256                   | Above this number of changes, a full-text snapshot is sent instead |

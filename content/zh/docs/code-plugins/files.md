@@ -89,13 +89,14 @@ Winc 处理的请求，不会限制插件进程自己启动的程序，也不会
 | `winc/writeFile` 带 `saveToken`                     | 不需要，凭保存请求的凭据                                                                         |
 | `winc/writeFile` 其他写入                           | `file`。有 `edit` 权限且只带 `text` 时改为经编辑器写入                                           |
 | `winc/getEditor`、`winc/applyEdit`、文档跟踪        | 文档对应磁盘上的文件时需要 `file`，未命名的文档不需要                                            |
+| `winc/setSelection`                                 | `commands`，文档对应磁盘上的文件时另需 `file`                                                    |
 | `winc/openFile`                                     | `file`。没有时请求被忽略，输出记录中写下「插件没有执行此请求的权限。」                           |
 | `winc/documentSaved`、`winc/activeEditorChanged`    | 不需要，也不必在清单中声明                                                                       |
 
 文档的核对方式如下。Winc 在文件所在的主机上取得该文档来源文件的真实路径和文件标识，与已加载缓冲区的来源比较，
 并在每次请求时核对文档当前的路径。文档改了路径、语言或来源文件，原有的订阅关闭，仍符合条件时重新建立。
-`winc/getEditor` 即使只要元数据（`text` 为 `false`）也要通过这项核对。SSH 主机上的文档，`winc/getEditor` 和
-`winc/applyEdit` 须使用原来的连接，即使插件有 `all` 范围的权限也是如此。
+`winc/getEditor` 即使只要元数据（`text` 为 `false`）也要通过这项核对。SSH 主机上的文档，`winc/getEditor`、
+`winc/applyEdit` 和 `winc/setSelection` 须使用原来的连接，即使插件有 `all` 范围的权限也是如此。
 
 ### 用户交给插件的文件
 
@@ -232,12 +233,12 @@ Winc 处理的请求，不会限制插件进程自己启动的程序，也不会
 
 | 错误码 | 含义                                                                                         | 出现在                                               |
 | ------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| -32001 | 文件或文档超过 16 MiB，或应答超出预算                                                        | 读取、写入、`winc/getEditor`、`winc/applyEdit`       |
-| -32002 | 文档已关闭、版本不符、不再是文本文档，或无法复制文件句柄                                     | `winc/getEditor`、`winc/applyEdit`                   |
+| -32001 | 文件或文档超过 16 MiB，或应答超出预算                                                        | 读取、写入、`winc/getEditor`、`winc/applyEdit`、`winc/setSelection`       |
+| -32002 | 文档已关闭、版本不符、不再是文本文档，或无法复制文件句柄                                     | `winc/getEditor`、`winc/applyEdit`、`winc/setSelection`                   |
 | -32003 | 文档只读                                                                                     | `winc/applyEdit`                                     |
 | -32004 | 没有可用的用户操作                                                                           | `winc/applyEdit`                                     |
 | -32005 | 同类请求过多，或等待发送的应答过多                                                           | 读取、写入                                           |
-| -32006 | 位置不在本机或本窗口主机上，工作区或连接已变化                                               | 读取、写入、远端文档的 `winc/getEditor` 和 `winc/applyEdit` |
+| -32006 | 位置不在本机或本窗口主机上，工作区或连接已变化                                               | 读取、写入、远端文档的 `winc/getEditor`、`winc/applyEdit` 和 `winc/setSelection` |
 | -32007 | 文件无法读写，路径不是普通文件，请求超时，或 SSH 写入结果未知                                | 读取、写入                                           |
 | -32010 | 没有权限，路径在授权范围之外，保存凭据无效，或页面不可定位                                   | 读取、写入、文档请求、`winc/focus`、`winc/reveal`    |
 | -32011 | 文件与页面或目标文件的更改冲突，或输入法正在组字                                             | 写入、`winc/focus`、`winc/reveal`                    |
@@ -259,6 +260,7 @@ Winc 处理的请求，不会限制插件进程自己启动的程序，也不会
 | `replyBytes`            | 33554432 (32 MiB)     | 等待发送的应答总量                                        |
 | `readBytesPerSecond`    | 33554432 (32 MiB)     | 编辑器读取的速率                                          |
 | `edits`                 | 1000                  | 一条 `winc/applyEdit` 中的修改数                          |
+| `setSelections`         | 10000                 | 一条 `winc/setSelection` 中的选区数                       |
 | `editSeconds`           | 30                    | 使用插件之后允许修改文档的时间                            |
 | `interactionSeconds`    | 5                     | 使用插件之后允许 `winc/openFile` 的时间                   |
 | `changes`               | 256                   | 超过这个修改数改发全文快照                                |

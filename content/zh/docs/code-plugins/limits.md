@@ -110,7 +110,7 @@ aliases:
 
 | 键                     | 值                          | 含义                                                                                              |
 | ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `documentBytes`        | 16777216 字节（16 MiB）     | `winc/getEditor` 读取和 `winc/applyEdit` 插入的文字，以及跟踪的文本缓冲区的上限                   |
+| `documentBytes`        | 16777216 字节（16 MiB）     | `winc/getEditor` 读取和 `winc/applyEdit` 插入的文字、`winc/setSelection` 的文档，以及跟踪的文本缓冲区的上限                   |
 | `edits`                | 1000 处                     | 一条 `winc/applyEdit` 或一个 `winc/format` 应答的修改数                                           |
 | `editTabs`             | 1024 个                     | 核对编辑权限时检查的页面数和文档数各自的上限                                                      |
 | `editSeconds`          | 30 秒                       | 用户操作插件之后，`winc/applyEdit` 可以使用的时限                                                 |
@@ -122,6 +122,7 @@ aliases:
 | `documentBytesPerTurn` | 16777216 字节（16 MiB）     | Winc 每一轮提交给进程的文档文字的字节数                                                           |
 | `readBytesPerSecond`   | 33554432 字节（32 MiB）     | `winc/getEditor` 与 `winc/getSymbols` 合计每个插件每秒读取的字节数。每次读取按请求的文字和保留的存储中较大者加开销计      |
 | `selections`           | 1000 个                     | 一条 `winc/selectionChanged` 的选区数                                                     |
+| `setSelections`        | 10000 个                    | 一条 `winc/setSelection` 的选区数                                                         |
 | `selectionMs`          | 50 毫秒                     | 两条 `winc/selectionChanged` 之间的最短间隔                                               |
 
 ## 颜色与标记
