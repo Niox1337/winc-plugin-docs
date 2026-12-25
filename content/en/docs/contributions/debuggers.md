@@ -8,7 +8,7 @@ Each entry in `debuggers` provides a debug adapter for a language. Winc talks to
 
 Debugging is an experimental module and is off by default. Adapters provided by plugins are used only after the
 "Debugger" module is turned on in "Settings". Winc's own language plugins provide the types `python`, `go`, `node` and
-`lldb`, and Winc installs them when they are needed. Other plugins provide further types.
+`lldb`, and Winc offers to install a missing one when debugging starts. Other plugins provide further types.
 
 | Field       | Type            | Required | Description                                                                 |
 | ----------- | --------------- | -------- | --------------------------------------------------------------------------- |
