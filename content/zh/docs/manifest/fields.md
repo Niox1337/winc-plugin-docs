@@ -57,6 +57,7 @@ weight: 10
 | `version` | 字符串 | 是 | 插件版本 |
 | `winc` | 字符串 | 是 | 支持的 Winc 版本范围 |
 | `description` | 字符串 | 否 | 插件说明 |
+| `categories` | 数组 | 否 | 插件列表中的分类，见 [categories](#categories) |
 | `permissions` | 数组 | 否 | 权限列表，见[权限](/docs/manifest/permissions.md) |
 | `platforms` | 数组 | 否 | 支持的系统，见[系统与按系统取值](/docs/manifest/platforms.md) |
 | `requires` | 数组 | 否 | 插件需要的程序，见[需要的程序](/docs/manifest/requires.md) |
@@ -116,6 +117,36 @@ weight: 10
 
 下限应写成你开发和测试时所用的最低版本。旧版 Winc 把不认识的字段当作未知字段忽略，下限过低时插件看起来
 加载了，却缺少一部分用法。写了正确的下限时，旧版 Winc 把插件标为「不兼容」，用户能看到原因。
+
+## categories
+
+`categories` 声明插件所属的分类，可以写多个。
+
+```jsonc
+"categories": ["languages", "formatters"]
+```
+
+| 值 | Winc 中显示的名称 |
+| ---- | ---- |
+| `languages` | 编程语言 |
+| `localizations` | 界面语言 |
+| `themes` | 主题与图标 |
+| `snippets` | 代码片段 |
+| `formatters` | 格式化 |
+| `debuggers` | 调试 |
+| `source-control` | 版本管理 |
+| `viewers` | 文件查看 |
+| `databases` | 数据库 |
+| `ai` | 人工智能 |
+| `tools` | 工具 |
+
+- 插件详情显示分类的名称。
+- 列表中至少有一个插件写了分类时，用户可以选择一个分类，只看其中的插件。搜索框也能按分类名称找到插件。
+- 应选择与用户需求相符的分类。分类不影响插件能做什么。
+- 未知或重复的值作为错误报告并忽略，其余的值仍然有效。
+- 没有写 `categories` 的插件仍出现在完整列表中，选择某个分类后不显示。
+
+Winc 0.3.1030 及更早的版本把 `categories` 作为未知字段忽略。
 
 ## contributes
 

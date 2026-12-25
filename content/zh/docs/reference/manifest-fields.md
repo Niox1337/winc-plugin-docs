@@ -19,6 +19,7 @@ weight: 10
 | `version` | 字符串 | 是 | 三段式语义化版本 |
 | `winc` | 字符串 | 是 | 所需的 Winc 版本范围 |
 | `description` | 字符串 | 否 | 一行说明 |
+| `categories` | 数组 | 否 | 插件列表中的分类，见[基本字段](/docs/manifest/fields.md#categories) |
 | `platforms` | 数组 | 否 | 支持的系统，见[系统与按系统取值](/docs/manifest/platforms.md) |
 | `permissions` | 数组 | 否 | 见[权限](/docs/manifest/permissions.md) |
 | `requires` | 数组 | 否 | 见[需要的程序](/docs/manifest/requires.md) |
@@ -32,6 +33,8 @@ permissions   "process" | "file" | "edit" | "keys" | "commands" | "projects" | {
               scope    "workspace" | "all"，只用于 file 权限
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
+categories    ["languages" | "localizations" | "themes" | "snippets" | "formatters" | "debuggers"
+               | "source-control" | "viewers" | "databases" | "ai" | "tools"]
 main          { command, platforms?, documents?, completion?, formatting?, worktrees?, messages?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }

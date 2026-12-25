@@ -21,6 +21,7 @@ also rely on completion and checking from the schema, see
 | `version` | string | Yes | A three-part semantic version |
 | `winc` | string | Yes | The range of Winc versions required |
 | `description` | string | No | A one-line description |
+| `categories` | array | No | The categories in the plugin list, see [Basic Fields](/docs/manifest/fields.md#categories) |
 | `platforms` | array | No | The supported platforms, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | `permissions` | array | No | See [Permissions](/docs/manifest/permissions.md) |
 | `requires` | array | No | See [Required Programs](/docs/manifest/requires.md) |
@@ -34,6 +35,8 @@ permissions   "process" | "file" | "edit" | "keys" | "commands" | "projects" | {
               scope    "workspace" | "all", used only for file permissions
 requires      [{ program, fallback?, message?, url?, install? }]
 platforms     ["macos" | "linux" | "windows"]
+categories    ["languages" | "localizations" | "themes" | "snippets" | "formatters" | "debuggers"
+               | "source-control" | "viewers" | "databases" | "ai" | "tools"]
 main          { command, platforms?, documents?, completion?, formatting?, worktrees?, messages?, binaries? }
               completion   { languages?, triggerCharacters?, transform? }
               formatting   { languages }

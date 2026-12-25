@@ -58,6 +58,7 @@ and arrays. The file size cannot exceed 1 MiB.
 | `version` | string | Yes | The plugin version |
 | `winc` | string | Yes | The range of supported Winc versions |
 | `description` | string | No | The plugin description |
+| `categories` | array | No | The categories in the plugin list, see [categories](#categories) |
 | `permissions` | array | No | The list of permissions, see [Permissions](/docs/manifest/permissions.md) |
 | `platforms` | array | No | The supported platforms, see [Platforms and Per-Platform Values](/docs/manifest/platforms.md) |
 | `requires` | array | No | The programs the plugin needs, see [Required Programs](/docs/manifest/requires.md) |
@@ -125,6 +126,37 @@ Write the lower bound as the lowest version you developed and tested with. An ol
 does not recognize as unknown fields. If the lower bound is too low, the plugin appears to load but is missing
 some of its contributions. With a correct lower bound, an older Winc marks the plugin as "Incompatible" and
 the user can see the reason.
+
+## categories
+
+`categories` states the categories of the plugin. A plugin can have several of them.
+
+```jsonc
+"categories": ["languages", "formatters"]
+```
+
+| Value | Name in Winc |
+| ---- | ---- |
+| `languages` | Programming Languages |
+| `localizations` | Interface Languages |
+| `themes` | Themes and Icons |
+| `snippets` | Snippets |
+| `formatters` | Formatters |
+| `debuggers` | Debuggers |
+| `source-control` | Source Control |
+| `viewers` | File Viewers |
+| `databases` | Databases |
+| `ai` | AI |
+| `tools` | Tools |
+
+- The plugin details show the names of the categories.
+- When at least one plugin in the list has a category, users can choose a category to show only its plugins. The
+  search box also finds plugins by the name of a category.
+- Choose the categories that describe what users look for. They have no effect on what the plugin can do.
+- An unknown or repeated value is reported as an error and ignored. The other values still apply.
+- A plugin without `categories` still appears in the full list, but not when a category is chosen.
+
+Winc 0.3.1030 and earlier ignore `categories` as an unknown field.
 
 ## contributes
 
