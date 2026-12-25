@@ -23,7 +23,7 @@ decide whether to approve it. Winc loads only the entries that the permissions c
 | `"projects"` | List the recent projects and the projects open in other windows, and open them | See your recent projects and the projects open in other windows, and open them |
 
 - Process permissions apply to every entry that starts an external program: language servers, debug
-  adapters, formatters, fixers, commands, the listing commands of options, and the `main` of a code plugin. This page describes
+  adapters, formatters, fixers, commands, the listing commands of options, the commands of Quick Open sources, and the `main` of a code plugin. This page describes
   process permissions.
 - `file`, `edit`, `keys`, `commands` and `projects` matter only for code plugins. They limit the requests a code plugin makes through the
   protocol, see [Code Plugin Permissions](/docs/code-plugins/permissions.md).

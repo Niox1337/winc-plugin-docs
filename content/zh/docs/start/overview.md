@@ -40,6 +40,7 @@ aliases:
 | [命令](/docs/contributions/commands.md) | `commands` | 在命令面板中增加运行程序的命令，可引用当前文件 | 是 |
 | [菜单](/docs/contributions/menus.md) | `menus` | 在文件树、标签、编辑区和 Git 视图的右键菜单中加入命令 | 否 |
 | [按钮](/docs/contributions/buttons.md) | `buttons` | 在插件栏、标签栏和状态栏上加入运行命令的按钮 | 否 |
+| [快速打开来源](/docs/contributions/quick-open.md) | `pickerProviders` | 在快速打开中列出一条命令的输出，选中一项后运行另一条命令 | 是 |
 | [设置](/docs/contributions/settings.md) | `settings` | 声明可由用户修改、可在命令中引用的设置项 | 否 |
 | [运行时输入](/docs/contributions/inputs.md) | `inputs` | 声明命令运行前向用户询问的值，可按项目记住 | 否 |
 | [对话框](/docs/contributions/dialogs.md) | `dialogs` | 在一个对话框中集中修改设置和输入，并提供运行命令的按钮 | 否 |
@@ -50,7 +51,8 @@ aliases:
 - 在 Winc 进程内运行代码。需要代码时使用代码插件，它的进程在 Winc 之外运行。
 - 声明式插件没有自定义面板和视图。菜单项、按钮和对话框的布局与样式由 Winc 决定。自己的界面由代码插件的
   页面提供。
-- 声明式插件不能在运行时生成内容，例如按项目动态列出任务。命令输出中的问题位置可以用
+- 声明式插件不能在运行时生成菜单、按钮或命令。只有在运行时才能得知的列表，例如项目中的任务，可以在
+  [快速打开](/docs/contributions/quick-open.md)中提供。命令输出中的问题位置可以用
   [问题模式](/docs/contributions/problem-patterns.md)声明，设置和输入的候选值可以用
   [查找候选值](/docs/contributions/discover.md)列出。
 - Winc 不审核社区插件，也不自动安装更新。从 Git 安装的插件可以每天检查一次更新，是否更新由用户决定，

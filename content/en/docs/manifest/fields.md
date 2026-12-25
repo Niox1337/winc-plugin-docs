@@ -39,6 +39,7 @@ and arrays. The file size cannot exceed 1 MiB.
     "commands": [],
     "menus": [],
     "buttons": [],
+    "pickerProviders": [],
     "settings": [],
     "inputs": [],
     "dialogs": [],

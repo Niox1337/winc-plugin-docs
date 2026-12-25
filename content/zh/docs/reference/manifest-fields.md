@@ -59,6 +59,7 @@ main          { command, platforms?, documents?, documentPatterns?, completion?,
 | `commands` | [命令](/docs/contributions/commands.md) |
 | `menus` | [菜单](/docs/contributions/menus.md) |
 | `buttons` | [按钮](/docs/contributions/buttons.md) |
+| `pickerProviders` | [快速打开来源](/docs/contributions/quick-open.md) |
 | `settings` | [设置](/docs/contributions/settings.md) |
 | `inputs` | [运行时输入](/docs/contributions/inputs.md) |
 | `dialogs` | [对话框](/docs/contributions/dialogs.md) |
@@ -92,6 +93,10 @@ contributes
 │                      output   去向的名称，或 { to, path?, language?, title? }
 ├── menus              [{ command, where, title?, icon?, position?, when? }]
 ├── buttons            [{ command, where, title, icon?, when? }]
+├── pickerProviders    [{ id, title, trigger?, mode?, command, accept }]                    启动程序
+│                      command  { command, args?, cwd?, env?, shell?, platforms? }
+│                      accept   { command, args?, cwd?, env?, shell?, in?, stdin?, output?, save?,
+│                                 problemPattern?, platforms?, confirm?, requires? }
 ├── settings           [{ key, title, description?, type, default?, placeholder?, multiline?,
 │                         extensions?, options?, optionLabels?, min?, max?, integer?,
 │                         pattern?, patternMessage?, flag?, offFlag?, discover? }]
@@ -131,6 +136,7 @@ problemPattern   内置模式或命名模式的名称，或下面的模式对象
 | 设置的 `type` | `string` `boolean` `number` `choice` `flags` `file` `folder` `secret` |
 | 输入的 `type` | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `discover` 的 `browse` | `file` `folder` |
+| 快速打开来源的 `mode` | `load` `query` |
 | 对话框底部按钮的 `action` | `apply` |
 | 页面的 `where` | `tab` `sidebar` `section` `panel` `dock` `preview` |
 | 片段文件的 `language` | 语言标识，或表示所有语言的 `*` |

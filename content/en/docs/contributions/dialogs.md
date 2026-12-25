@@ -88,7 +88,7 @@ The rules for footer buttons are as follows.
 
 The `command` of a button row or footer button can only run commands. You can write a command identifier of this
 plugin, the full identifier of a plugin command, or a built-in command identifier, in the form described in
-[Command Targets](/docs/manifest/targets.md). The `snippet:`, `dialog:`, `page:` and `main:` targets cannot be used,
+[Command Targets](/docs/manifest/targets.md). The `snippet:`, `dialog:`, `page:`, `main:` and `picker:` targets cannot be used,
 and `${input:...}` cannot appear. When a command does not exist, the dialog is unavailable. The plugin page reports
 that the button's command is neither a built-in command nor a command of an enabled plugin, and the problem starts with
 `dialogs[<index>]`.

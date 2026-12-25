@@ -34,12 +34,15 @@ weight: 60
 | `${git:stash}` | Git 菜单所指的储藏，例如 `stash@{0}` |
 | `${setting:<键>}` | 本插件设置项的当前值，见[设置](/docs/contributions/settings.md) |
 | `${input:<键>}` | 用户在运行时填写的值，见[运行时输入](/docs/contributions/inputs.md) |
+| `${picker:query}` | 快速打开来源中的查询，见[快速打开来源](/docs/contributions/quick-open.md) |
+| `${picker:value}`、`${picker:label}`、`${picker:detail}` | 快速打开来源中选中项的值、文字和说明 |
 
 ## 可以使用的位置
 
 | 位置 | 可用的变量 |
 | ---- | ---------- |
-| 插件命令的 `command`、`args`、`cwd`、`env` | 全部变量，个别变量另有限制，见下文各节 |
+| 插件命令的 `command`、`args`、`cwd`、`env` | 除 `${picker:...}` 外的全部变量，个别变量另有限制，见下文各节 |
+| 快速打开来源的 `command` 和 `accept` | 见[快速打开来源](/docs/contributions/quick-open.md) |
 | 语言服务器和调试适配器的 `command`、`args`，格式化和修复的 `command` | 只有 `${setting:<键>}` |
 | `requires` 的 `program` | 只有整个值为 `${setting:<键>}` 的写法，见[需要的程序](/docs/manifest/requires.md#引用设置) |
 | `when.gitHosts` 的一项 | 只有整个值为 `${setting:<键>}` 的写法，见[条件](/docs/manifest/when.md) |
@@ -48,7 +51,7 @@ weight: 60
 - 格式化和修复的命令行使用各自的占位符，例如 `{file}`。语言服务器、调试适配器、格式化和修复的命令行中出现 `${file:...}`、`${files:...}`、
   `${project:...}`、`${selection:...}`、`${host:...}`、`${plugin:...}` 或 `${input:...}` 时，该条目被丢弃并
   报告，说明中列出该处可用的写法。格式化和修复的命令行中 `${file:path}` 是个例外，与 `{file}` 相同。
-- `file:`、`files:`、`project:`、`selection:`、`host:`、`plugin:` 或 `git:` 之后的名称不在上表中时，该条目被
+- `file:`、`files:`、`project:`、`selection:`、`host:`、`plugin:`、`git:` 或 `picker:` 之后的名称不在上表中时，该条目被
   丢弃并报告。引用未声明的设置项时同样如此。
 - 其他形式的 `${...}`，例如 `${HOME}`，不做替换，交由 shell 处理。`command` 中同时引用了变量时不能写
   `${HOME}`，可以写成 `$HOME`，见[命令](/docs/contributions/commands.md#执行方式)。

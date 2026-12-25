@@ -61,6 +61,7 @@ main          { command, platforms?, documents?, documentPatterns?, completion?,
 | `commands` | [Commands](/docs/contributions/commands.md) |
 | `menus` | [Menus](/docs/contributions/menus.md) |
 | `buttons` | [Buttons](/docs/contributions/buttons.md) |
+| `pickerProviders` | [Quick Open Sources](/docs/contributions/quick-open.md) |
 | `settings` | [Settings](/docs/contributions/settings.md) |
 | `inputs` | [Runtime Inputs](/docs/contributions/inputs.md) |
 | `dialogs` | [Dialogs](/docs/contributions/dialogs.md) |
@@ -94,6 +95,10 @@ contributes
 │                      output   the name of a destination, or { to, path?, language?, title? }
 ├── menus              [{ command, where, title?, icon?, position?, when? }]
 ├── buttons            [{ command, where, title, icon?, when? }]
+├── pickerProviders    [{ id, title, trigger?, mode?, command, accept }]                    starts programs
+│                      command  { command, args?, cwd?, env?, shell?, platforms? }
+│                      accept   { command, args?, cwd?, env?, shell?, in?, stdin?, output?, save?,
+│                                 problemPattern?, platforms?, confirm?, requires? }
 ├── settings           [{ key, title, description?, type, default?, placeholder?, multiline?,
 │                         extensions?, options?, optionLabels?, min?, max?, integer?,
 │                         pattern?, patternMessage?, flag?, offFlag?, discover? }]
@@ -133,6 +138,7 @@ problemPattern   the name of a built-in or named pattern, or a pattern object be
 | `type` of a setting | `string` `boolean` `number` `choice` `flags` `file` `folder` `secret` |
 | `type` of an input | `text` `number` `boolean` `choice` `flags` `file` `folder` `saveFile` `secret` |
 | `browse` of `discover` | `file` `folder` |
+| `mode` of a Quick Open source | `load` `query` |
 | `action` of a dialog footer button | `apply` |
 | `where` of a page | `tab` `sidebar` `section` `panel` `dock` `preview` |
 | `language` of a snippet file | A language identifier, or `*` for all languages |

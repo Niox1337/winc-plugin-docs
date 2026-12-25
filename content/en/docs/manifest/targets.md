@@ -17,10 +17,11 @@ what runs when it is triggered.
 | `dialog:<plugin identifier>.<dialog identifier>` | Opens a dialog | `dialog:acme.lua.setup` |
 | `page:<plugin identifier>.<page identifier>` | Opens a page of a code plugin | `page:acme.notes.editor` |
 | `main:<plugin identifier>.<action identifier>` | Hands an action to the process of a code plugin | `main:acme.notes.capture` |
+| `picker:<plugin identifier>.<source identifier>` | Opens a Quick Open source | `picker:acme.branches.switch` |
 
 ## Targets available in each place
 
-| Location | Commands | `snippet:` | `dialog:` | `page:` and `main:` |
+| Location | Commands | `snippet:` | `dialog:` | `page:`, `main:` and `picker:` |
 | ---- | ---- | ---------- | --------- | ------------------ |
 | Keybindings | Available | Available | Available | Available |
 | Menus | Available | Only for `"editor"` and `"selection"` | Available | Available |
@@ -53,6 +54,12 @@ what runs when it is triggered.
 
 `dialog:<plugin identifier>.<dialog identifier>` opens that dialog when triggered, see
 [Dialogs](/docs/contributions/dialogs.md).
+
+## Quick Open sources
+
+`picker:` opens Quick Open with a source that this plugin declares in `contributes.pickerProviders`, and closes it when it already shows
+that source. It can only point to the plugin itself, needs no `main`, and is invalid and reported when the source is not declared. See
+[Quick Open Sources](/docs/contributions/quick-open.md).
 
 ## Pages and actions
 

@@ -46,6 +46,7 @@ the two, see [Choosing between them](/docs/code-plugins/overview.md#choosing-bet
 | [Commands](/docs/contributions/commands.md) | `commands` | Adds commands that run programs to the command palette, and can refer to the current file | Yes |
 | [Menus](/docs/contributions/menus.md) | `menus` | Adds commands to the context menus of the file tree, tabs, the editor area and the Git view | No |
 | [Buttons](/docs/contributions/buttons.md) | `buttons` | Adds buttons that run commands to the plugin bar, the tab bar and the status bar | No |
+| [Quick Open Sources](/docs/contributions/quick-open.md) | `pickerProviders` | Lists the output of a command in Quick Open and runs another command with the chosen item | Yes |
 | [Settings](/docs/contributions/settings.md) | `settings` | Declares settings that users can change and commands can refer to | No |
 | [Runtime Inputs](/docs/contributions/inputs.md) | `inputs` | Declares values to ask the user for before a command runs, optionally remembered per project | No |
 | [Dialogs](/docs/contributions/dialogs.md) | `dialogs` | Changes settings and inputs together in one dialog, with buttons that run commands | No |
@@ -56,8 +57,8 @@ the two, see [Choosing between them](/docs/code-plugins/overview.md#choosing-bet
 - Run code inside the Winc process. When you need code, use a code plugin, whose process runs outside Winc.
 - A declarative plugin has no custom panels or views. Winc decides the layout and style of menu items, buttons and
   dialogs. Your own interface is provided by the pages of a code plugin.
-- A declarative plugin cannot generate content at run time, for example listing tasks dynamically for each project.
-  Problem locations in command output can be declared with
+- A declarative plugin cannot generate its menus, buttons or commands at run time. Lists that are only known at run time, such as the tasks of
+  a project, can be offered in [Quick Open](/docs/contributions/quick-open.md). Problem locations in command output can be declared with
   [Problem Patterns](/docs/contributions/problem-patterns.md), and candidate values for settings and inputs can be
   listed with [discovering candidate values](/docs/contributions/discover.md).
 - Winc does not review community plugins and does not install updates automatically. A plugin installed from Git

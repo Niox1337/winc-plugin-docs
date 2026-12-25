@@ -35,6 +35,7 @@ complete `plugin.json`. Rules shared by all contributions are in [Manifest](/doc
 | [Keybindings](/docs/contributions/keybindings.md) | `keybindings` | Bind keys to commands, snippets or several steps in order |
 | [Menus](/docs/contributions/menus.md) | `menus` | Items in context menus, project menus and Git menus |
 | [Buttons](/docs/contributions/buttons.md) | `buttons` | Buttons in the plugin bar, tab bar and status bar |
+| [Quick Open Sources](/docs/contributions/quick-open.md) | `pickerProviders` | Lists from a command that the user picks from in Quick Open |
 
 ## Settings and inputs
 

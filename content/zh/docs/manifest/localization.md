@@ -28,6 +28,7 @@ weight: 50
 | `inputs` | `title`、`description`、`placeholder`、`patternMessage`、`optionLabels` |
 | `commands` | `title`、`confirm`，`requires` 中的 `message` |
 | `menus`、`buttons` | `title` |
+| `pickerProviders` | `title`，`accept` 的 `confirm` |
 | `dialogs` | `title`、`description`，按钮行的 `title`、`description`、`label`，底部按钮的 `title` |
 | `pages` | `title` |
 

@@ -77,7 +77,7 @@ weight: 160
 ## 命令目标
 
 按钮行和底部按钮的 `command` 只能运行命令，可以写本插件的命令标识、插件命令的完整标识，或内置命令标识，
-写法见[命令目标](/docs/manifest/targets.md)。不能使用 `snippet:`、`dialog:`、`page:` 和 `main:` 目标，也不能含有
+写法见[命令目标](/docs/manifest/targets.md)。不能使用 `snippet:`、`dialog:`、`page:`、`main:` 和 `picker:` 目标，也不能含有
 `${input:...}`。命令不存在时，该对话框
 不可用，插件页面中报告该按钮的命令既不是内置命令，也不是已启用插件的命令，问题以 `dialogs[<序号>]` 开头。
 

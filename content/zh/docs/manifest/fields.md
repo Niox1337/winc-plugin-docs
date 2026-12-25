@@ -38,6 +38,7 @@ weight: 10
     "commands": [],
     "menus": [],
     "buttons": [],
+    "pickerProviders": [],
     "settings": [],
     "inputs": [],
     "dialogs": [],

@@ -35,12 +35,15 @@ the current file, project, setting or a value the user entered.
 | `${git:stash}` | The stash that the Git menu refers to, for example `stash@{0}` |
 | `${setting:<key>}` | The current value of a setting of this plugin, see [Settings](/docs/contributions/settings.md) |
 | `${input:<key>}` | The value the user entered at run time, see [Runtime Inputs](/docs/contributions/inputs.md) |
+| `${picker:query}` | The query in a Quick Open source, see [Quick Open Sources](/docs/contributions/quick-open.md) |
+| `${picker:value}`, `${picker:label}`, `${picker:detail}` | The value, label and detail of the item chosen in a Quick Open source |
 
 ## Where variables can be used
 
 | Location | Available variables |
 | ---- | ---------- |
-| `command`, `args`, `cwd` and `env` of a plugin command | All variables, with extra limits on a few, see the sections below |
+| `command`, `args`, `cwd` and `env` of a plugin command | All variables except `${picker:...}`, with extra limits on a few, see the sections below |
+| `command` and `accept` of a Quick Open source | See [Quick Open Sources](/docs/contributions/quick-open.md) |
 | `command` and `args` of a language server or debug adapter, `command` of a formatter or fixer | Only `${setting:<key>}` |
 | `program` of `requires` | Only the form where the whole value is `${setting:<key>}`, see [Required Programs](/docs/manifest/requires.md#referencing-settings) |
 | An item of `when.gitHosts` | Only the form where the whole value is `${setting:<key>}`, see [Conditions](/docs/manifest/when.md) |
@@ -51,7 +54,7 @@ the current file, project, setting or a value the user entered.
   `${input:...}` appears in the command line of a language server, debug adapter, formatter or fixer, the entry is discarded and reported, and the description lists the forms that
   are available there. `${file:path}` in the command line of a formatter or fixer is an exception and is the
   same as `{file}`.
-- When the name after `file:`, `files:`, `project:`, `selection:`, `host:`, `plugin:` or `git:` is not in the
+- When the name after `file:`, `files:`, `project:`, `selection:`, `host:`, `plugin:`, `git:` or `picker:` is not in the
   table above, the entry is discarded and reported. The same holds when it references a setting that is not
   declared.
 - Other forms of `${...}`, such as `${HOME}`, are not substituted and are left to the shell. When a `command`

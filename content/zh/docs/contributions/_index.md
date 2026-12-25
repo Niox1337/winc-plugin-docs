@@ -34,6 +34,7 @@ weight: 30
 | [快捷键](/docs/contributions/keybindings.md) | `keybindings` | 把按键绑定到命令、片段或依次执行的多个步骤 |
 | [菜单](/docs/contributions/menus.md) | `menus` | 右键菜单、项目菜单和 Git 菜单中的条目 |
 | [按钮](/docs/contributions/buttons.md) | `buttons` | 插件栏、标签栏和状态栏的按钮 |
+| [快速打开来源](/docs/contributions/quick-open.md) | `pickerProviders` | 由命令列出、供用户在快速打开中选择的内容 |
 
 ## 设置与输入
 

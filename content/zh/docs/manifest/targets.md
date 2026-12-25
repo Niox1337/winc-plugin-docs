@@ -16,10 +16,11 @@ weight: 80
 | `dialog:<插件标识>.<对话框标识>` | 打开对话框 | `dialog:acme.lua.setup` |
 | `page:<插件标识>.<页面标识>` | 打开代码插件的页面 | `page:acme.notes.editor` |
 | `main:<插件标识>.<动作标识>` | 把动作交给代码插件的进程 | `main:acme.notes.capture` |
+| `picker:<插件标识>.<来源标识>` | 打开快速打开来源 | `picker:acme.branches.switch` |
 
 ## 各处可用的目标
 
-| 位置 | 命令 | `snippet:` | `dialog:` | `page:` 与 `main:` |
+| 位置 | 命令 | `snippet:` | `dialog:` | `page:`、`main:` 与 `picker:` |
 | ---- | ---- | ---------- | --------- | ------------------ |
 | 快捷键 | 可用 | 可用 | 可用 | 可用 |
 | 菜单 | 可用 | 只能用于 `"editor"` 和 `"selection"` | 可用 | 可用 |
@@ -46,6 +47,11 @@ weight: 80
 ## 对话框
 
 `dialog:<插件标识>.<对话框标识>` 在触发时打开该对话框，见[对话框](/docs/contributions/dialogs.md)。
+
+## 快速打开来源
+
+`picker:` 打开快速打开，并列出本插件在 `contributes.pickerProviders` 中声明的来源，已在显示该来源时关闭快速打开。它只能指向本插件，
+不需要 `main`，来源未声明时条目无效并报告。见[快速打开来源](/docs/contributions/quick-open.md)。
 
 ## 页面与动作
 
