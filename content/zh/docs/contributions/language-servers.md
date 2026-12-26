@@ -29,6 +29,8 @@ weight: 50
 - 用户已为该语言设置服务器命令时，使用用户的命令，见[优先级与冲突](/docs/usage/priority.md)。
 - 清单写了 `requires` 时，服务器启动前先查找这些程序，见[需要的程序](/docs/manifest/requires.md#何时查找)。
 - 语言服务器设置中对应语言的行注明「来自 <插件名称>」。
+- 插件在设置项中写 `"page": "languageServers"`，即可把自己的设置列在「设置 → 语言服务器」中，
+  见[设置](/docs/contributions/settings.md#语言服务器页)。
 
 ## 支持的功能
 

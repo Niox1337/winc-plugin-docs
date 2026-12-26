@@ -29,6 +29,7 @@ and `when.settings` uses it to decide whether an entry takes effect.
 | `integer`     | boolean    | No              | When `true` for `number`, only integers are accepted                                                   |
 | `pattern`     | string     | No              | A regular expression that the whole value of `string` and `secret` must match, at most 1 KiB           |
 | `patternMessage` | string  | No              | Description shown when the value does not match `pattern`, see [Localization](/docs/manifest/localization.md). Can only be used together with `pattern` |
+| `page`        | string     | No              | `languageServers` also lists the setting in "Settings → Language Servers", in a group with the name of the plugin. See below |
 
 | `type`    | Value              | Control on the settings page |
 | --------- | ------------------ | ---------------------------- |
@@ -53,6 +54,13 @@ and `when.settings` uses it to decide whether an entry takes effect.
   dialog, "Apply" and the buttons that run commands are unavailable.
 - An entry is invalid when its `default` does not match the type or does not satisfy the constraints, its `options` are wrong, it contains a field that type does not allow, its `pattern` cannot be compiled, or its `key`
   is duplicated. `pattern` must compile on its own, for example `a)|(b` is invalid. Unknown fields are ignored and reported as problems, and the entry still loads.
+
+## Language Servers page
+
+A setting with `"page": "languageServers"` is listed in two places: in the settings of the plugin, and in "Settings → Language Servers" in a group whose title is the name of the plugin.
+Both rows change the same value. The second row is shown only while the plugin is on and provides a [language server](/docs/contributions/language-servers.md).
+
+"Settings → Language Servers" and "Settings → Debugger" appear only when at least one plugin provides a language server or a debug adapter.
 
 ## Storage
 

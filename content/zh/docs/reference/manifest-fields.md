@@ -104,7 +104,7 @@ contributes
 │                                 problemPattern?, platforms?, confirm?, requires? }
 ├── settings           [{ key, title, description?, type, default?, placeholder?, multiline?,
 │                         extensions?, options?, optionLabels?, min?, max?, integer?,
-│                         pattern?, patternMessage?, flag?, offFlag?, discover? }]
+│                         pattern?, patternMessage?, flag?, offFlag?, discover?, page? }]
 ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
 │                         placeholder?, pattern?, patternMessage?, min?, max?, integer?,
 │                         options?, optionLabels?, extensions?, flag?, offFlag?, discover? }]

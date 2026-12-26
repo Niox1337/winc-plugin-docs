@@ -36,6 +36,8 @@ permission.
 - When the manifest has `requires`, those programs are looked up before the server starts. See
   [Required Programs](/docs/manifest/requires.md#when-programs-are-looked-up).
 - In the language server settings, the row for the language notes "From \<plugin name>".
+- A plugin can add its own rows to "Settings → Language Servers" by writing `"page": "languageServers"` in a
+  setting, see [Settings](/docs/contributions/settings.md#language-servers-page).
 
 ## Supported features
 
