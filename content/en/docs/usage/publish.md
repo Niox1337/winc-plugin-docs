@@ -5,8 +5,8 @@ aliases:
   - "/docs/publish/"
 ---
 
-A plugin can be published as a Git repository or as a `.zip` archive, and both can be used at the same time. A plugin
-published in a public GitHub repository can also appear in "Marketplace".
+A plugin can be published as a Git repository or as a `.zip` archive, and both can be used at the same time. A declarative
+plugin in a public GitHub repository can also be listed in Winc.
 
 ## Checks before publishing
 
@@ -35,7 +35,7 @@ The top level of the plugin folder can hold three kinds of documentation files, 
 
 | File | Name in the interface | Purpose |
 | ---- | ------------ | ---- |
-| `OVERVIEW.md` or `OVERVIEW.<language tag>.md` | "Overview" | A few paragraphs on what the plugin is for, the software it needs and the platforms it supports. The "Plugins" tab of the marketplace also shows it |
+| `OVERVIEW.md` or `OVERVIEW.<language tag>.md` | "Overview" | A few paragraphs on what the plugin is for, the software it needs and the platforms it supports |
 | `README.md` or `README` | "README" | The full description |
 | `CHANGELOG.md` | "Release Notes" | The changes in each version, which users can read first when updating a plugin |
 
@@ -74,7 +74,7 @@ For example, when the interface is Simplified Chinese, the order is `zh-CN`, `zh
 
 - Push the plugin to any repository that supports HTTPS cloning. Put `plugin.json` at the repository root or in one
   first-level subfolder. See [Installing, Updating and Removing](/docs/usage/install.md#installing-from-a-git-repository).
-- A user's installation and "Update from Git" always take the latest commit of the default branch, so the default
+- A user's installation and "Update Plugin" always take the latest commit of the default branch, so the default
   branch should always be in a releasable state. Work in progress should be done on other branches.
 - Winc does not download submodules or Git LFS files, so the files a plugin needs must be committed directly to the
   repository.
@@ -100,36 +100,37 @@ git archive --format=zip --prefix=acme-zig/ -o acme-zig-1.2.0.zip HEAD
 
 ## Listing in the marketplace
 
-The "Marketplace" tab of "Settings → Plugins" lists repositories with the `winc-plugin` topic through GitHub's
-search API. See [Installing, Updating and Removing](/docs/usage/install.md#marketplace). The steps to list a plugin are as
-follows.
+The "Browse" tab of "Settings → Plugins" shows the plugins registered in
+[Winc Registry](https://github.com/DEEIX-AI/winc-registry). See
+[Installing, Updating and Removing](/docs/usage/install.md#marketplace). Only declarative plugins can be registered for now.
 
-1. Following [Publishing as a Git repository](#publishing-as-a-git-repository), publish the plugin as a public, non-archived,
-   non-fork GitHub repository.
-2. In the About settings on the repository home page, add `winc-plugin` to Topics. You can also use the GitHub CLI.
+1. Put the plugin in `plugins/<name>/` of a public GitHub repository, with `plugin.json`, `README.md`, `LICENSE` and all
+   files it refers to. The README is shown in the details of the plugin.
+2. Merge it into the default branch.
+3. Open a pull request in Winc Registry with one file, `plugins/<plugin id>.toml`, which names the repository, folder,
+   version and full commit id. The
+   [registration guide](https://github.com/DEEIX-AI/winc-registry/blob/main/.github/CONTRIBUTING.md) describes the fields.
+
+The command-line tool [wp](https://github.com/Niox1337/wp) checks the plugin and prepares the pull request. It needs a
+signed-in GitHub CLI and asks before it opens the pull request.
 
 ```sh
-gh repo edit acme/winc-zig --add-topic winc-plugin
+npm install -g winc-wp
+wp publish plugins/zig
 ```
 
-3. Fill in the repository description in About. When the repository contains only one plugin, the marketplace shows
-   the `name` and `description` from `plugin.json`, and shows the repository name and description when they cannot
-   be obtained. A repository that contains several plugins always shows the repository name and description.
-   Control characters in the description are removed, and an overly long description is truncated.
-4. Place a README at the repository root and an overview in each plugin folder. The "Details" tab of the marketplace
-   shows the repository's README, and the "Plugins" tab shows the overview of each plugin.
-
-The marketplace sorts by star count and shows at most the first 100 repositories. After the user confirms loading,
-Winc requests GitHub the first time the marketplace is opened after each launch and whenever the refresh button is
-clicked. Newly added repositories appear after GitHub's search index is updated.
+The plugin appears in Winc after the maintainers have reviewed and merged the pull request. Ids that start with `winc.`
+are reserved for official plugins.
 
 ## Publishing an update
 
 1. Change `version`. When a newer Winc is needed, change `winc` as well.
 2. Describe the changes in `CHANGELOG.md`, listing new or changed permissions separately.
 3. Push the changes to the default branch, or publish a new archive.
+4. For a listed plugin, open another pull request in Winc Registry with the new `version` and `commit`. Users of the
+   plugin list get the new version only after it is merged. `wp release` and `wp publish` cover these steps.
 
-Users get the new version through "Update", "Update from Git" or by reinstalling. See
+Users get the new version through "Update", "Update Plugin" or by reinstalling. See
 [Installing, Updating and Removing](/docs/usage/install.md#updating). After the version changes the plugin returns to the
 off state, and the user must confirm turning it on again. See
 [Enabling and Approving](/docs/usage/enable-approve.md#approval). Do not change the `key` of a setting casually, because

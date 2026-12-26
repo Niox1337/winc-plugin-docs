@@ -66,7 +66,7 @@ The first table is the fallback. When `Host` receives `winc/initialize`, it sele
 ### Overview files `OVERVIEW.<language>.md`
 
 Besides `OVERVIEW.md`, the top level of the plugin folder can contain one `OVERVIEW.<language tag>.md` per language, for example `OVERVIEW.zh-CN.md` and `OVERVIEW.en-US.md`.
-The "Overview" in "Settings → Plugins" and in the marketplace picks one of them by interface language.
+The "Overview" in "Settings → Plugins" picks one of them by interface language.
 
 - The `OVERVIEW` and `.md` in the file name are case-insensitive, and the language tag is validated as BCP 47 and normalized, so `OVERVIEW.zh-cn.md` is treated as `zh-CN`. Among files whose tags are the same after normalization, only the one whose file name sorts first is used.
 - The selection order is: a tagged file in the same language as the interface language (first an identical tag, then other tags of the same language), the untagged `OVERVIEW.md`, `en-US`, `en`, and finally other tagged files.

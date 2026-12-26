@@ -21,7 +21,7 @@ After the module is turned on, the "Plugins" page appears in settings. The top o
 
 | Tab | Contents |
 | ---- | ---- |
-| "Marketplace" | The community plugin list. See [Installing, Updating and Removing](/docs/usage/install.md#marketplace) |
+| "Browse" | The plugin list of Winc, with official and community plugins. See [Installing, Updating and Removing](/docs/usage/install.md#marketplace) |
 | "Installed (N)" | Installed plugins, with the list on the left and the details of the selected plugin on the right |
 | "Settings" | The "Sources and Updates" group, with the "Check for Plugin Updates" switch and "GitHub Token" |
 
@@ -30,7 +30,7 @@ current tab by name, id and description, and Esc clears it. The "Add Plugin" men
 "Choose ZIP Archive", "Install from Git URL", "Load Development Plugin", "New Plugin", "New Code Plugin" and
 "Open Plugins Folder".
 
-![The plugins page](/images/g9-plugins-page.png)
+![The plugins page](/images/settings-plugins-browse.png)
 
 ### Installed plugins
 
@@ -58,7 +58,7 @@ The "⋯" menu offers the following actions.
 - "Open Folder".
 - "Overview", "README" and "Release Notes", shown according to the files that exist in the plugin folder. See
   [Publishing](/docs/usage/publish.md#documentation-files).
-- "Update from Git", shown only for plugins installed from Git.
+- "Update Plugin", shown only for plugins installed from the plugin list or from Git.
 - "Restart process" and "Show Output", shown only for code plugins.
 - "Remove".
 - Revoking or restoring a single permission. See [Revoking a single permission](#revoking-a-single-permission).
@@ -67,12 +67,7 @@ Settings opens in a separate window. Document tabs and output logs opened from t
 commands that are run, are opened or executed by the most recently active editor window, and a new one is created
 if there is no editor window.
 
-When no plugin is installed yet, "Installed" shows two more rows besides the hint.
-
-- "Install…" of "Official Plugins" installs official plugins from `https://github.com/DEEIX-AI/winc-plugins`,
-  through the same flow as "Install from Git URL", where you first choose the plugins to install. See
-  [Installing, Updating and Removing](/docs/usage/install.md#multiple-plugins-in-one-source).
-- "Browse" of "Community Plugins" loads the community plugin list and switches to "Marketplace".
+When no plugin is installed yet, "Installed" shows a hint and a "Browse" button, which opens the plugin list.
 
 ## Plugin states
 

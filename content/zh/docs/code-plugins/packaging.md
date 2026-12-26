@@ -66,7 +66,7 @@ let messages = Messages::new(
 ### 介绍文件 `OVERVIEW.<语言>.md`
 
 插件目录顶层除 `OVERVIEW.md` 外，还可以为每种语言放一份 `OVERVIEW.<语言标记>.md`，例如 `OVERVIEW.zh-CN.md`、`OVERVIEW.en-US.md`。
-「设置 → 插件」和市场中的「介绍」按界面语言选择其中一份。
+「设置 → 插件」中的「介绍」按界面语言选择其中一份。
 
 - 文件名中的 `OVERVIEW` 与 `.md` 不区分大小写，语言标记按 BCP 47 校验并规范化，例如 `OVERVIEW.zh-cn.md` 视为 `zh-CN`。规范化后标记相同的文件只取文件名排在前面的一份。
 - 选择顺序依次为与界面语言同一语言的带标记文件（先完全相同的标记，再同一语言的其他标记），不带标记的 `OVERVIEW.md`，`en-US`，`en`，最后是其他带标记的文件。

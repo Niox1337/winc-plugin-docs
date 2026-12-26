@@ -5,8 +5,8 @@ aliases:
   - "/docs/install/"
 ---
 
-Users install plugins from a folder, a ZIP archive or a Git repository. They can also browse community-published
-plugins in "Marketplace".
+Users install plugins from a folder, a ZIP archive or a Git repository. They can also browse the
+official plugin list of Winc.
 
 ## Installing
 
@@ -151,100 +151,76 @@ this record is deleted with it. Records of other plugins from the same repositor
 
 ## Marketplace
 
-The "Marketplace" tab of "Settings → Plugins" lists plugin repositories published by the community. They can be
-installed directly through Git, and the search box at the top of the page filters them. The first time you use it,
-click "Load Plugin List". Winc accesses GitHub only after you confirm.
+The "Browse" tab of "Settings → Plugins" lists the plugins of [Winc Registry](https://github.com/DEEIX-AI/winc-registry),
+both official ones and those of the community. On first use, click "Get Plugins". Winc accesses GitHub only after you
+confirm, and from then on loads the list when the plugins page is opened.
 
-### Requirements for listing in the marketplace
+### Requirements for listing
 
-To list a plugin in the marketplace, an author only needs to meet the following requirements.
+- The plugin is a declarative plugin in the folder `plugins/<name>/` of a public GitHub repository, with `plugin.json`,
+  `README.md` and `LICENSE`.
+- It is registered in Winc Registry through a pull request, which the maintainers review. See
+  [Listing in the marketplace](/docs/usage/publish.md#listing-in-the-marketplace).
 
-- Publish the plugin as a public, non-archived, non-fork GitHub repository, and place a valid `plugin.json` in the
-  repository as described in [Installing from a Git repository](#installing-from-a-git-repository).
-- Add the `winc-plugin` topic to the GitHub repository's Topics.
+Code plugins are not in the list yet. Install them from Git, a folder or an archive.
 
-The marketplace shows public repositories with this topic, sorted by star count. Winc does not review their
-contents. A repository whose file tree was read successfully but contains no plugin is not shown, while a
-repository whose file tree cannot be read is still shown. Repositories under `DEEIX-AI` carry an "Official" badge
-after the name. Before a user turns on a plugin installed from the marketplace, the plugin must still pass the
-community plugin confirmation. The confirmation dialog lists what the plugin provides and the programs it can
-start, so the user can see what the plugin will add before turning it on. See
+Each listed version belongs to one fixed commit. Winc downloads the archive of that commit, compares the files of the
+plugin with the checksum in the registry and installs only that plugin. When they differ, "Plugin verification failed.
+Installation cancelled." is shown.
+
+Plugins from `DEEIX-AI/winc-plugins` carry an "Official" badge. Before a plugin of another author is turned on, the user
+still confirms the community plugin dialog, which lists what the plugin provides and the programs it can start. See
 [Enabling and Approving](/docs/usage/enable-approve.md#approval).
 
 ### List and details
 
-The marketplace shows the repository list on the left and the details of the selected repository on the right.
+The list is on the left and the details of the selected plugin are on the right.
 
-- Each row of the list shows the name, star count, a one-line description and the author. An installed repository is
-  marked "Installed" at the lower right, and one with an available update is marked "Updates".
-- The top of the details shows the name and the repository address. Click the address to open the repository home
-  page in the browser. Below it, the "Details" tab shows the repository's README and the "Plugins" tab shows the
-  overview of each plugin in the repository. The primary button and the "⋯" menu are on the right.
-- The "⋯" menu offers "Install", "Open in Browser", "README" and "Overview". The last two open in read-only
-  reading tabs titled "\<repository> README" and "\<repository> Overview".
+- The search box filters the plugins. The menu to the right of the tabs shows only the plugins of one
+  [category](/docs/manifest/fields.md#categories), and the button next to it refreshes the list.
+- Each row of the list shows the name, version, a one-line description and the repository. The lower right shows
+  "Installed", "Update" or "Different source" when it applies.
+- The top of the details shows the name, repository, version, date of the commit and categories. Click the repository to
+  open it in the browser.
+- The "Details" tab shows the README of the plugin and the "Repository" tab the README of the repository.
+- The "⋯" menu offers "Install", "Open in Browser", "README" and "Repository README". The last two open in read-only
+  reading tabs.
 
-The primary button changes with the installation state.
+The main button changes with the installation state.
 
 | Button | Situation |
 | ---- | ---- |
 | Install | Not installed |
-| Update | Installed, with an available update. See [Update prompts](#update-prompts) |
-| Open | Installed, with no available update. Opens the plugin's settings page |
+| Downloading… | Being downloaded. Click it to cancel |
+| Update | Installed from the list, with a newer version. See [Update prompts](#update-prompts) |
+| Open | Installed from the list, with no newer version. Shows the plugin in "Installed" |
+| Replace | A plugin with the same id was installed from a folder, an archive or a Git address |
 
-A repository that contains several plugins always shows "Install". Choose the plugins to install first. Installed
-plugins show their installed versions. See [Multiple plugins in one source](#multiple-plugins-in-one-source).
+![The plugin list](/images/settings-plugins-browse.png)
 
-![Community plugins in the marketplace](/images/settings-plugins-community-list.png)
+When the connection fails, requests are too frequent or the returned content is invalid, the reason and a retry button
+are shown.
 
-When the connection fails, requests are too frequent or the returned content is invalid, the list shows the reason
-and a retry button.
+### Names, descriptions and README
 
-![The community plugin list failed to load](/images/settings-plugins-community-error.png)
+- The name and description come from the `plugin.json` of the listed version, in the interface language when the plugin
+  has a translation for it.
+- The README is read from the listed commit. For the plugin, `README.<language tag>.md` of the interface language is
+  tried first and then `README.md`. It is at most 1 MiB. Relative links and images with relative paths are neither
+  resolved nor loaded.
 
-### Names and descriptions
+### Deprecated and withdrawn plugins
 
-The name and description default to the repository name and the repository description. In the following cases the
-plugin's name is shown instead.
-
-- When the repository contains only one plugin, the name and description come from that plugin's `plugin.json`. A
-  name or description written as `%key%` is taken from the language files in `locales/` according to the interface
-  language. For the lookup order, see [Localization](/docs/manifest/localization.md#lookup-order). An item that cannot
-  be resolved, for example because the value is empty or the required translation does not exist, still shows the
-  repository name or the repository description. A repository that contains several plugins shows the repository
-  name and the repository description.
-- When the repository root is the plugin and the plugin folder has that plugin installed from the same address, the
-  name is the name of the installed plugin.
-
-Names and descriptions are fetched when the list loads. For each repository, the file tree of the default branch is
-read once. This is one API request, and the manifest and language files are read from `raw.githubusercontent.com`,
-which does not count toward the API rate limit. The results are cached per repository for the current run, and are
-not requested again while the repository's last push time is unchanged. After the interface language changes, the
-list only uses the cache to resolve names in the new language and sends no API requests. When requests are limited or
-the connection fails, the file trees of the remaining repositories are not read, and they stay in the list with
-the repository name and the repository description.
-
-### README and overview
-
-- The README is read through GitHub and is at most 1 MiB. Relative links and images with relative paths in it are
-  neither resolved nor loaded. When reading fails, the reason and a retry button are shown, and the message for
-  too-frequent requests or a failed connection is the same as in the list.
-- The overview comes from the folder of each plugin in the repository. The plugin folders are determined by the
-  rules in [Multiple plugins in one source](#multiple-plugins-in-one-source). The overview is a regular file in the top level
-  of the plugin folder named `OVERVIEW.md` or `OVERVIEW.<language tag>.md`, matched case-insensitively and at most
-  64 KiB. One file is chosen per plugin according to the interface language, using the rules in
-  [Documentation files](/docs/usage/publish.md#documentation-files). When no file matches the interface language,
-  `OVERVIEW.md` is used.
-- The overview is read only when it is viewed and not when the list loads. One API request reads the file tree of the
-  default branch, and the overview files are read from `raw.githubusercontent.com`, which does not count toward the
-  API rate limit.
-- With one plugin, its overview is shown as is. With several plugins, the overviews are shown in turn with the
-  folder name as the title. A plugin that has no overview, whose overview exceeds 64 KiB or is not UTF-8 text shows
-  "No overview". When no plugin has an overview, "This repository has no overview." is shown.
+| State | Effect |
+| ---- | ---- |
+| Deprecated | The list says so and can name a plugin to use instead. Installing it needs another confirmation |
+| Unlisted | The plugin is no longer in the list. Installed copies can still be used |
+| Blocked | The plugin or one of its versions was withdrawn for security reasons. Winc turns off installed copies |
 
 ### GitHub rate limit
 
-Without signing in, the GitHub API allows only a small number of requests per IP address per hour, so refreshing the
-list often (one file tree request per repository) or viewing READMEs may hit the limit. Winc looks for a GitHub
+Without signing in, the GitHub API allows only a small number of requests per IP address per hour, so viewing
+many READMEs may hit the limit. The plugin list is read from `raw.githubusercontent.com` and does not count. Winc looks for a GitHub
 token in the following order and uses the first one it finds.
 
 1. "GitHub Token" in the "Sources and Updates" group of the "Settings" tab in "Settings → Plugins".
@@ -279,7 +255,13 @@ When the `winc` of the new version does not match the running Winc, Winc does no
 says which Winc version the new version requires. A plugin that is not yet installed is not subject to this
 restriction, and shows "Incompatible" after installation.
 
-A plugin installed from Git has "Update from Git" in its "⋯" menu. Winc clones the recorded address again, takes
+A plugin installed from the plugin list or from Git has "Update Plugin" in its "⋯" menu.
+
+For a plugin from the list, Winc installs the version in the list when it is newer than the installed one, whatever the
+latest commit of the repository is. When the author or repository of the plugin has changed, the confirmation shows both
+sources. Replacing the plugin then clears its saved secrets and requires a new approval.
+
+For a plugin installed from a Git address, Winc clones the recorded address again, takes
 the plugin from the recorded subfolder and checks the id. If the subfolder does not exist or has a different id,
 Winc looks for the id in the repository root and the first-level subfolders. If it is found, the recorded subfolder
 is updated. If not, Winc reports that the plugin is no longer in the repository. The update has the following
@@ -298,7 +280,10 @@ number in the confirmation dialog. Publishers should change `version` with every
 
 ### Update prompts
 
-Winc checks in the background whether plugins installed from Git have new commits. It first reads only the commit
+Winc checks for updates in the background. Plugins from the plugin list are compared with the version in the list, so an
+update appears after the new version is registered.
+
+For plugins installed from a Git address, Winc looks for new commits. It first reads only the commit
 of the remote default branch and does not clone the repository. If the commit differs from the record, and the
 plugin is in a subfolder of the repository and a tree object id was recorded, Winc then makes a shallow clone
 without downloading file contents and compares the tree object id of the plugin's subfolder. When the subfolder is
@@ -323,10 +308,10 @@ Reading the commit waits at most 20 seconds, and reading the file tree waits at 
 
 The following prompts appear when an update is found.
 
-- The details of the plugin in "Installed" show an "Update" button at the top, which behaves like "Update from
-  Git". When the remote `version` is higher than the installed version, the version is written as "1.0.0 → 1.1.0".
-  When the remote version is lower or equal, no arrow is shown, and the "Update" button is still shown. "Update from
-  Git" in the "⋯" menu is marked "Update Available".
+- The details of the plugin in "Installed" show an "Update" button at the top, which behaves like "Update
+  Plugin". When the remote `version` is higher than the installed version, the version is written as "1.0.0 → 1.1.0".
+  When the remote version is lower or equal, no arrow is shown, and the "Update" button is still shown. "Update
+  Plugin" in the "⋯" menu is marked "Update Available".
 - The top of the plugins page shows "N plugins can be updated." and an "Update All" button. "Update All" updates each
   plugin in turn, and clones each repository only once. Plugins whose content changed still show a replacement
   confirmation one by one, and canceling one continues with the next. Canceling in the clone progress dialog stops

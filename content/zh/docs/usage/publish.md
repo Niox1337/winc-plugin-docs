@@ -5,8 +5,8 @@ aliases:
   - "/docs/publish/"
 ---
 
-插件可以以 Git 仓库或 `.zip` 压缩包发布，两种方式可以同时采用。发布到 GitHub 的公开仓库还可以出现在
-「市场」中。
+插件可以以 Git 仓库或 `.zip` 压缩包发布，两种方式可以同时采用。声明式插件放在 GitHub 的公开仓库中时，
+还可以列入 Winc 的插件列表。
 
 ## 发布前检查
 
@@ -30,7 +30,7 @@ aliases:
 
 | 文件 | 界面中的名称 | 用途 |
 | ---- | ------------ | ---- |
-| `OVERVIEW.md` 或 `OVERVIEW.<语言标记>.md` | 「介绍」 | 用几段文字说明插件的用途、所需的软件和支持的系统。市场的「包含插件」标签也显示它 |
+| `OVERVIEW.md` 或 `OVERVIEW.<语言标记>.md` | 「介绍」 | 用几段文字说明插件的用途、所需的软件和支持的系统 |
 | `README.md` 或 `README` | 「README」 | 完整的说明 |
 | `CHANGELOG.md` | 「更新日志」 | 各版本的变化，更新插件时用户可以先阅读 |
 
@@ -65,7 +65,7 @@ aliases:
 
 - 将插件推送到任意支持 HTTPS 克隆的仓库。`plugin.json` 放在仓库根目录，或放在第一层的一个子目录中，见
   [安装、更新与移除](/docs/usage/install.md#从-git-仓库安装)。
-- 用户安装与「从 Git 更新」始终取默认分支的最新提交，因此默认分支应始终处于可发布的状态。尚未完成的修改应在
+- 用户安装与「更新插件」始终取默认分支的最新提交，因此默认分支应始终处于可发布的状态。尚未完成的修改应在
   其他分支上进行。
 - Winc 不下载子模块和 Git LFS 文件，插件所需的文件须直接提交到仓库中。
 - 在说明文档中给出仓库的 HTTPS 克隆地址，例如 `https://github.com/acme/winc-zig.git`。用户在
@@ -85,32 +85,34 @@ git archive --format=zip --prefix=acme-zig/ -o acme-zig-1.2.0.zip HEAD
 
 ## 列入市场
 
-「设置 → 插件」的「市场」标签通过 GitHub 的搜索接口列出带有 `winc-plugin` 标签的仓库，见
-[安装、更新与移除](/docs/usage/install.md#市场)。列入市场的步骤如下。
+「设置 → 插件」的「浏览」标签显示在 [Winc Registry](https://github.com/DEEIX-AI/winc-registry) 中登记的插件，见
+[安装、更新与移除](/docs/usage/install.md#市场)。目前只能登记声明式插件。
 
-1. 按[以 Git 仓库发布](#以-git-仓库发布)将插件发布为 GitHub 上公开、未归档且不是复刻（fork）的仓库。
-2. 在仓库主页的 About 设置中，向 Topics 添加 `winc-plugin`。也可以使用 GitHub CLI。
+1. 把插件放在公开的 GitHub 仓库的 `plugins/<名称>/` 目录中，包含 `plugin.json`、`README.md`、`LICENSE` 和引用的全部
+   文件。README 显示在插件的详情中。
+2. 合并到默认分支。
+3. 在 Winc Registry 中提交一个拉取请求，其中只有一个文件 `plugins/<插件标识>.toml`，写明仓库、目录、版本和完整的
+   提交号。各字段见[登记说明](https://github.com/DEEIX-AI/winc-registry/blob/main/.github/CONTRIBUTING.zh-CN.md)。
+
+命令行工具 [wp](https://github.com/Niox1337/wp) 可以检查插件并准备拉取请求。它需要已登录的 GitHub CLI，提交拉取请求
+之前会先询问。
 
 ```sh
-gh repo edit acme/winc-zig --add-topic winc-plugin
+npm install -g winc-wp
+wp publish plugins/zig
 ```
 
-3. 在 About 中填写仓库说明。仓库只含一个插件时，市场显示 `plugin.json` 中的 `name` 和 `description`，取不到时
-   显示仓库名和仓库说明。含有多个插件的仓库总是显示仓库名和仓库说明。说明中的控制字符会被移除，过长的说明会被
-   截断。
-4. 在仓库根目录放置 README，并在每个插件目录中放置介绍。市场的「详情」标签显示仓库的 README，「包含插件」标签
-   显示各插件的介绍。
-
-市场按星标数排序，最多显示前 100 个仓库。用户确认加载后，Winc 在每次启动后首次打开市场以及点击刷新按钮时请求 GitHub，
-新加入的仓库在 GitHub 的搜索索引更新之后出现。
+维护者审查并合并拉取请求之后，插件出现在 Winc 中。以 `winc.` 开头的标识保留给官方插件。
 
 ## 发布更新
 
 1. 修改 `version`。需要更高版本的 Winc 时同时修改 `winc`。
 2. 在 `CHANGELOG.md` 中写明变化，新增或变更的权限单独列出。
 3. 将修改推送到默认分支，或发布新的压缩包。
+4. 已列入市场的插件，再向 Winc Registry 提交一个拉取请求，写入新的 `version` 和 `commit`。合并之后，从插件列表安装的
+   用户才能获得新版本。`wp release` 和 `wp publish` 可以完成这些步骤。
 
-用户通过「更新」「从 Git 更新」或重新安装获得新版本，见[安装、更新与移除](/docs/usage/install.md#更新)。版本变化
+用户通过「更新」「更新插件」或重新安装获得新版本，见[安装、更新与移除](/docs/usage/install.md#更新)。版本变化
 后插件回到关闭状态，用户须再次确认开启，见[启用与批准](/docs/usage/enable-approve.md#批准)。设置项的 `key` 不应
 随意更改，更改后用户原有的设置值不再生效。
 
