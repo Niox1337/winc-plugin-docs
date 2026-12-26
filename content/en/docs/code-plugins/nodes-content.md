@@ -366,7 +366,8 @@ Display works as follows.
   is shown in the secondary color. The same happens when the referenced `key` has not been sent yet, and the image
   appears automatically once it is sent.
 - A bitmap larger than 16000000 pixels is not decoded. A bitmap whose long side exceeds 2560 pixels is scaled down to
-  2560 pixels and kept, while the node's size still follows the original image.
+  2560 pixels and kept, while the node's size still follows the original image. A tall bitmap that would become narrower
+  than 1440 pixels keeps more pixels, so its text stays readable.
 
 Hotspots are rectangular areas on an image that can be clicked and can show hover tooltips. Every frame of `image`,
 `svg` and an animation can carry them.
